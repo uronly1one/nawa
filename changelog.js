@@ -6,14 +6,6 @@
 // =====================================================================
 window.NAWA_CHANGELOG = [
   {
-    v: '2.1', t: '29 November 2026',
-    add: [],
-    fix: [
-      'Logo diam di layar pembuka dihapus, aplikasi langsung menampilkan logo beranimasi',
-      'Kotak logo bersudut tajam tidak muncul lagi saat membuka aplikasi'
-    ]
-  },
-  {
     v: '2.0', t: '29 November 2026',
     add: [
       'Kartu bertumpuk di Beranda: Agenda, Jadwal Sholat, Kalender Hijriyah, dan Penghitung Sholawat. Berganti sendiri atau saat disentuh',

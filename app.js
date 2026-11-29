@@ -1,4 +1,4 @@
-/* Nawa — v2.1 */
+/* Nawa — v2.0 */
 (() => {
 'use strict';
 const C = window.NAWA_CONFIG;
@@ -140,7 +140,7 @@ function installSheet(kind) {
   if (standalone() || lsGet('nawa_installed') || $('#isheet')) return;
   const prompt = kind === 'prompt' && dip;
   const e = document.createElement('div'); e.id = 'isheet'; e.className = 'isheet';
-  e.innerHTML = `<img src="tile.png" alt=""><div class="tx"><b>Pasang Aplikasi Nawa</b><small>${prompt ? 'Pasang di layar utama HP agar lebih mudah dibuka, seperti aplikasi biasa.' : 'Ketuk tombol di bawah untuk melihat cara memasangnya di layar utama HP.'}</small></div>
+  e.innerHTML = `<img src="icon-192.png" alt=""><div class="tx"><b>Pasang Aplikasi Nawa</b><small>${prompt ? 'Pasang di layar utama HP agar lebih mudah dibuka, seperti aplikasi biasa.' : 'Ketuk tombol di bawah untuk melihat cara memasangnya di layar utama HP.'}</small></div>
     <div class="acts"><button class="btn" id="is-go">Install Aplikasi</button></div>`;
   document.body.appendChild(e); document.body.classList.add('hasinst');
   requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('on')));
@@ -718,7 +718,7 @@ function playYt(t, id) {
 }
 function postHtml(p) {
   return `<article class="post" data-id="${p.id}">
-    <div class="ph"><img src="tile.png" alt=""><div><b>Nawa</b><small>${ago(p.created_at)}</small></div>${S.admin ? `<div class="adm"><button class="dl" data-a="delpost:${p.id}" aria-label="Hapus">${ic('trash', 18)}</button></div>` : ''}</div>
+    <div class="ph"><img src="icon-192.png" alt=""><div><b>Nawa</b><small>${ago(p.created_at)}</small></div>${S.admin ? `<div class="adm"><button class="dl" data-a="delpost:${p.id}" aria-label="Hapus">${ic('trash', 18)}</button></div>` : ''}</div>
     ${p.youtube_id ? ytHtml(p.youtube_id) : p.gambar_url ? `<img class="pimg" loading="lazy" src="${esc(p.gambar_url)}" alt="">` : ''}
     ${p.isi ? `<p class="pt">${esc(p.isi)}</p>` : ''}
     <div class="pa"><button data-a="like:${p.id}" class="${p.liked ? 'liked' : ''}" aria-label="Suka">${ic('heart', 22)}<span>${p.likes}</span></button><button data-a="coms:${p.id}" aria-label="Komentar">${ic('comment', 22)}<span>${p.coms}</span></button></div>

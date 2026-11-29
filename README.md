@@ -15,7 +15,6 @@ PWA nirlaba untuk jama'ah sholawat. Fondasi: **Supabase** + **GitHub Pages**.
 | `update-v1.9.sql` | Tambahan database v1.9 (mode tamu) |
 | `update-v2.0.sql` | Tambahan database v2.0 (Penghitung Sholawat) |
 | `icon-maskable-512.png` | Ikon layar utama Android |
-| `logo.png`, `tile.png` | Logo di dalam aplikasi. `icon-192/512.png` sengaja transparan agar layar pembuka Android polos |
 
 ## Catatan update aplikasi yang sudah terpasang
 Mulai v1.2, aplikasi yang sudah terinstal memperbarui diri otomatis (muat ulang sendiri sekali saat ada versi baru). Tombol **Periksa Pembaruan** ada di Profil. Untuk perangkat yang masih tersangkut versi lama: unggah v1.2 ke GitHub, lalu buka aplikasi, tutup penuh, dan buka lagi satu kali.
