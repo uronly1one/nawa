@@ -355,7 +355,9 @@ audio{width:100%;margin-top:10px}
 
 /* Layar pembuka */
 #splash{background:radial-gradient(120% 60% at 50% 0%,var(--t0),var(--bg) 70%)}
-#splash img{border-radius:28px}
+#splash img{border-radius:0;box-shadow:none;background:none}
+:root[data-theme=dark] #splash img{filter:brightness(1.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #splash img{filter:brightness(1.35)}}
 .sp-t{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.2px}
 .tkw{padding-bottom:16px;background:linear-gradient(var(--bg) 70%,transparent)}
 
@@ -389,3 +391,98 @@ audio{width:100%;margin-top:10px}
 .rb{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--sf2);color:var(--mu);transition:transform .15s var(--ease)}
 .rb:active{transform:scale(.9)}
 .md .links{max-width:none}
+
+/* =====================================================================
+   v2.0 — Kartu bertumpuk, lonceng, offline
+   ===================================================================== */
+:root{--cb1:#43666d;--cb2:#314f56;--cc1:#1b2540;--cc2:#33426a;--cd1:#e6cd96;--cd2:#d2ad6d;--cdt:#3a2c10;--cd-btn:#3a2c10;--cd-btt:#f3e3bd}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--cb1:#2f474d;--cb2:#3f5f68;--cd1:#5d4b2a;--cd2:#7b6335;--cdt:#f4ead4;--cd-btn:#f4ead4;--cd-btt:#4a3a1c}}
+:root[data-theme=dark]{--cb1:#2f474d;--cb2:#3f5f68;--cd1:#5d4b2a;--cd2:#7b6335;--cdt:#f4ead4;--cd-btn:#f4ead4;--cd-btt:#4a3a1c}
+
+/* Sapaan + lonceng */
+.greet{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.greet .gt{min-width:0}
+.bell{position:relative;flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--sf);border:1px solid var(--bd);box-shadow:var(--sh);color:var(--pr);transition:transform .15s var(--ease)}
+.bell:active{transform:scale(.92)}
+.nb{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--dn);color:#fff;font:700 11px/16px system-ui,sans-serif;text-align:center;font-style:normal;border:2px solid var(--bg)}
+.nb[hidden]{display:none}
+.nl{display:grid;gap:10px;max-height:58vh;overflow:auto;margin-top:6px}
+.ni{display:flex;gap:12px;align-items:center;text-align:left;padding:10px;border-radius:20px;background:var(--sf2)}
+.ni.new{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--pr) 45%,transparent)}
+.ni .dt{flex:none;width:42px;height:42px;display:grid;place-items:center}
+.ni small{display:block;color:var(--mu);font-size:12px}
+.ni b{font-size:14.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Tumpukan kartu */
+.stk-w{margin:2px 0 0}
+.stack{position:relative;height:244px}
+.sc{position:absolute;left:0;right:0;top:0;height:214px;margin:0;padding:18px 20px;border-radius:30px;overflow:hidden;color:#fff;box-shadow:var(--sh);transform-origin:50% 100%;transition:transform .62s var(--ease),opacity .45s ease;will-change:transform,opacity}
+.sc[data-p="0"]{transform:none;opacity:1;z-index:5}
+.sc[data-p="1"]{transform:translate3d(0,15px,0) scale(.945);opacity:1;z-index:4}
+.sc[data-p="2"]{transform:translate3d(0,29px,0) scale(.89);opacity:.92;z-index:3}
+.sc[data-p="3"]{transform:translate3d(0,29px,0) scale(.89);opacity:0;z-index:2}
+.sc[data-p="out"]{transform:translate3d(0,-34px,0) scale(1.02);opacity:0;z-index:6;transition:transform .45s var(--ease),opacity .4s ease}
+.sc .chip{background:rgba(255,255,255,.2);color:inherit}
+.sc.banner{padding:18px 20px}
+.sc.banner h3{margin:8px 0 6px;font-size:22px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sc.banner .meta{margin-bottom:10px}
+.sc.banner .bpill{padding:9px 16px}
+.sdots{display:flex;justify-content:center;gap:0;margin:0 0 6px}
+.sdots button{position:relative;width:22px;height:22px}
+.sdots button::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--bd);transition:transform .3s var(--ease),background .3s}
+.sdots button.on::after{background:var(--pr);transform:scale(1.45)}
+
+/* Kartu jadwal sholat */
+.c-sholat{background:linear-gradient(145deg,var(--cb1),var(--cb2))}
+.sp-h{display:flex;justify-content:space-between;align-items:center}
+.sp-h small{opacity:.95;font-size:12.5px}
+.sp-n{margin:8px 0 10px}
+.sp-n small{font-size:13.5px;opacity:.96}
+.sp-n h3{font-family:var(--serif);font-size:42px;line-height:1.05;font-weight:600;margin:2px 0 0;letter-spacing:-.5px}
+.sp-n span{font-size:13px;opacity:.92}
+.sp-r{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.sp-r div{text-align:center;padding:6px 0 5px;border-radius:14px}
+.sp-r small{display:block;font-size:10.5px;opacity:.95}
+.sp-r b{font-size:13px;font-weight:700}
+.sp-r .on{background:rgba(255,255,255,.22)}
+
+/* Kartu Hijriyah */
+.c-hijri{background:linear-gradient(160deg,var(--cc1),var(--cc2));color:#f6efe0}
+.hj-sky{position:absolute;left:0;right:0;top:0;height:100px}
+.hj-arc{position:absolute;inset:0;width:100%;height:100%}
+.hj-arc path{fill:none;stroke:rgba(245,233,200,.3);stroke-width:1.4;stroke-dasharray:2 6;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.hj-moon{position:absolute;left:0;top:0;width:44px;height:44px;will-change:transform}
+.hj-st{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.3;animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.2}50%{opacity:.95}}
+.hj-tx{position:absolute;left:20px;right:20px;bottom:18px}
+.hj-tx h3{font-family:var(--serif);font-size:25px;line-height:1.2;font-weight:600;margin:8px 0 2px}
+.hj-tx small{font-size:13px;opacity:.88}
+
+/* Kartu penghitung sholawat */
+.c-sh{background:linear-gradient(145deg,var(--cd1),var(--cd2));color:var(--cdt)}
+.c-sh .chip{background:rgba(255,255,255,.35)}
+.sh-w{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.sh-w small{display:block;font-size:13px;opacity:.9}
+.sh-n{display:block;font-family:var(--serif);font-size:40px;line-height:1.1;font-weight:700;letter-spacing:-.5px;transition:transform .18s var(--ease);transform-origin:0 50%}
+.sh-n.bump{transform:scale(1.07)}
+.sh-me{display:block;margin-top:8px;font-size:12.5px;opacity:.88}
+.sh-btn{flex:none;width:98px;height:98px;border-radius:50%;background:var(--cd-btn);color:var(--cd-btt);font-family:var(--serif);font-size:28px;font-weight:700;line-height:1.05;display:grid;place-content:center;justify-items:center;box-shadow:0 10px 22px rgba(0,0,0,.22),0 0 0 9px rgba(255,255,255,.2);transition:transform .14s var(--ease)}
+.sh-btn small{font:600 11px system-ui,sans-serif;opacity:.85;margin-top:1px}
+.sh-btn:active{transform:scale(.92)}
+.sh-fl{position:absolute;right:50px;bottom:92px;font-weight:800;font-size:22px;pointer-events:none;animation:fl .9s var(--ease) forwards}
+@keyframes fl{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(0,-58px,0)}}
+
+/* Offline */
+.offb{display:none;margin:8px 16px 0;padding:7px 14px;border-radius:99px;background:var(--sf2);border:1px solid var(--bd);color:var(--mu);font-size:12.5px;text-align:center}
+.offb.on{display:block}
+.offb span{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d49a3a;margin-right:8px;vertical-align:1px}
+
+/* Popup instal: kini selalu terlihat di browser, di atas menu bawah */
+.isheet{z-index:40;bottom:calc(var(--sab) + 92px)}
+.isheet .btn:first-child,.isheet .btn{flex:1}
+body.hasinst .view{padding-bottom:150px}
+
+@media (prefers-reduced-motion:reduce){.sc,.sc[data-p="out"]{transition:none}.hj-st{animation:none}}
+
+/* v2.0 — teks kecil di kartu mengikuti warna kartu (kontras mode terang) */
+.sc small,.sc span:not(.chip){color:inherit}

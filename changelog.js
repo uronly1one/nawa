@@ -6,6 +6,24 @@
 // =====================================================================
 window.NAWA_CHANGELOG = [
   {
+    v: '2.0', t: '29 November 2026',
+    add: [
+      'Kartu bertumpuk di Beranda: Agenda, Jadwal Sholat, Kalender Hijriyah, dan Penghitung Sholawat. Berganti sendiri atau saat disentuh',
+      'Jadwal Sholat Pulau Bawean, dihitung di HP sehingga tetap jalan tanpa internet',
+      'Kalender Hijriyah dengan animasi bulan yang bergeser sesuai tanggal',
+      'Penghitung Sholawat bersama: setiap ketukan anggota menambah total jama\'ah',
+      'Mode offline: Beranda, Jadwal, Pustaka, dan Support tetap terbuka dengan data terakhir',
+      'Audio dan ebook bisa disimpan untuk dibuka tanpa internet',
+      'Tombol lonceng notifikasi di Beranda'
+    ],
+    fix: [
+      'Anggota yang membuka aplikasi tanpa internet tidak lagi dianggap tamu',
+      'Layar pembuka tanpa kotak bersudut tajam',
+      'Popup install: pilihan Nanti saja dihapus, tombol menjadi Install Aplikasi',
+      'Arsip dihapus dari Pustaka, dan Jadwal & Lokasi disingkat menjadi Jadwal'
+    ]
+  },
+  {
     v: '1.9', t: '28 November 2026',
     add: [
       'Aplikasi bisa dibuka gratis tanpa akun: Beranda dan Jadwal terbuka untuk umum',

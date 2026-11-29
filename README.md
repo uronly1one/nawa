@@ -1,4 +1,4 @@
-# Nawa · Tambak Bersholawat
+# Nawa
 
 PWA nirlaba untuk jama'ah sholawat. Fondasi: **Supabase** + **GitHub Pages**.
 
@@ -13,6 +13,8 @@ PWA nirlaba untuk jama'ah sholawat. Fondasi: **Supabase** + **GitHub Pages**.
 | `update-v1.1.sql` | Tambahan database v1.1 (postingan, like, komentar) |
 | `update-v1.8.sql` | Tambahan database v1.8 (video YouTube di postingan) |
 | `update-v1.9.sql` | Tambahan database v1.9 (mode tamu) |
+| `update-v2.0.sql` | Tambahan database v2.0 (Penghitung Sholawat) |
+| `icon-maskable-512.png` | Ikon layar utama Android |
 
 ## Catatan update aplikasi yang sudah terpasang
 Mulai v1.2, aplikasi yang sudah terinstal memperbarui diri otomatis (muat ulang sendiri sekali saat ada versi baru). Tombol **Periksa Pembaruan** ada di Profil. Untuk perangkat yang masih tersangkut versi lama: unggah v1.2 ke GitHub, lalu buka aplikasi, tutup penuh, dan buka lagi satu kali.
@@ -30,3 +32,6 @@ Mulai v1.2, aplikasi yang sudah terinstal memperbarui diri otomatis (muat ulang 
 ## Catatan
 - Lupa PIN menampilkan PIN lama (sesuai permintaan). PIN disimpan di schema `private`, dibatasi 5 percobaan / 15 menit per nomor WA.
 - Gambar postingan dikecilkan otomatis di HP admin hingga maks. 1 MB, dan database juga menolak file di atas 1 MB.
+
+- `HIJRI_OFFSET` di `config.js` menggeser tanggal Hijriyah (-1, 0, atau 1) bila berbeda dengan penetapan Kemenag.
+- Jadwal sholat dihitung di HP (Pulau Bawean, standar Kemenag RI), bisa selisih 1-2 menit dari jadwal resmi.

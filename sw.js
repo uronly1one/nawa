@@ -1,13 +1,20 @@
-const CACHE = 'nawa-v1.9';
+const CACHE = 'nawa-v2.0';
+const IMG = 'nawa-img';     // gambar yang pernah dibuka (foto, avatar, thumbnail video)
+const FILES = 'nawa-files'; // audio/ebook yang disimpan manual oleh pengguna
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'changelog.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
 
 // Pasang: ambil file TERBARU langsung dari server (lewati cache browser), lalu aktif seketika
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(CACHE)
-      .then(c => Promise.all(SHELL.map(u =>
-        fetch(new Request(u, { cache: 'reload' })).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); })
-      )))
+      .then(async c => {
+        await Promise.all(SHELL.map(u =>
+          fetch(new Request(u, { cache: 'reload' })).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); })
+        ));
+        // Pustaka Supabase ikut disimpan agar aplikasi bisa dibuka tanpa internet
+        try { const r = await fetch(CDN); if (r.ok) await c.put(CDN, r); } catch { }
+      })
       .then(() => self.skipWaiting())
   );
 });
@@ -15,23 +22,45 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== IMG && k !== FILES).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
+
+async function trim(c, max) {
+  const ks = await c.keys();
+  if (ks.length > max) await Promise.all(ks.slice(0, ks.length - max).map(k => c.delete(k)));
+}
+
+// Gambar: tampilkan yang tersimpan dulu, perbarui di belakang layar
+async function imgFetch(e, req) {
+  const c = await caches.open(IMG);
+  const hit = await c.match(req);
+  const net = fetch(req).then(r => {
+    if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone()).then(() => trim(c, 150)).catch(() => { });
+    return r;
+  }).catch(() => null);
+  if (hit) { e.waitUntil(net); return hit; }
+  return (await net) || Response.error();
+}
 
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Data & file Supabase: langsung ke jaringan
+  if (req.destination === 'image' && (url.hostname.endsWith('supabase.co') || url.hostname === 'i.ytimg.com')) {
+    e.respondWith(imgFetch(e, req));
+    return;
+  }
+
+  // Data & file Supabase lainnya: langsung ke jaringan
   if (url.hostname.endsWith('supabase.co')) return;
 
   // Pustaka CDN: dari cache dulu (jarang berubah)
   if (url.hostname === 'cdn.jsdelivr.net') {
     e.respondWith(caches.open(CACHE).then(async c => {
-      const hit = await c.match(req);
+      const hit = await c.match(req) || await c.match(CDN);
       if (hit) return hit;
       const r = await fetch(req);
       if (r && r.ok) c.put(req, r.clone());

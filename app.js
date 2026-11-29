@@ -1,4 +1,4 @@
-/* Nawa · Tambak Bersholawat — v1.0 */
+/* Nawa — v2.0 */
 (() => {
 'use strict';
 const C = window.NAWA_CONFIG;
@@ -30,6 +30,7 @@ const I = {
   pin: '<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   logout: '<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  bell: '<path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
   refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
   comment: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
@@ -51,6 +52,20 @@ const DEF = { pustaka: 'teks', komunitas: 'user', dukung: 'program' };
 const ORDER = ['beranda', 'jadwal', 'pustaka', 'komunitas', 'dukung', 'profil'];
 const NAV = [['beranda', 'Beranda', 'home'], ['jadwal', 'Jadwal', 'calendar'], ['pustaka', 'Pustaka', 'book'], ['komunitas', 'Komunitas', 'users'], ['dukung', 'Support', 'heart']];
 const app = $('#app');
+
+/* ---------- Offline: simpan data terakhir di HP ---------- */
+const LSK = 'nawa_c_', ME = 'nawa_me';
+const PERSIST = ['pengumuman', 'agenda', 'pustaka', 'kelompok', 'galeri', 'program', 'donasi', 'laporan', 'usulan'];
+const lsRead = k => { try { return JSON.parse(localStorage.getItem(LSK + k)); } catch { return null; } };
+const lsSave = (k, v) => { try { localStorage.setItem(LSK + k, JSON.stringify(v)); } catch { } };
+const lsMe = () => { try { return JSON.parse(localStorage.getItem(ME)); } catch { return null; } };
+// Hapus data khusus anggota dari HP (saat keluar); kabar & agenda bersifat umum
+function lsWipe() { try { Object.keys(localStorage).filter(k => k.startsWith(LSK) && !['pengumuman', 'agenda'].includes(k.slice(LSK.length))).forEach(k => localStorage.removeItem(k)); localStorage.removeItem(ME); } catch { } }
+let OFF = !navigator.onLine;
+const OFFB = document.createElement('div'); OFFB.className = 'offb'; OFFB.innerHTML = '<span></span>Offline · menampilkan data terakhir';
+const isNet = e => !navigator.onLine || /Failed to fetch|NetworkError|Load failed|network/i.test((e && e.message) || String(e || ''));
+function setOff(v) { OFF = !!v; OFFB.classList.toggle('on', OFF); }
+const needNet = () => { if (navigator.onLine) return false; toast('Perlu internet untuk ini'); return true; };
 
 /* ---------- Tema ---------- */
 function applyTheme() {
@@ -120,21 +135,20 @@ addEventListener('appinstalled', () => {
 });
 
 // Popup Instal: muncul di browser (bukan di aplikasi yang sudah terpasang), hilang setelah terpasang
-function hideSheet() { const e = $('#isheet'); if (!e) return; e.classList.remove('on'); setTimeout(() => e.remove(), 400); }
+function hideSheet() { const e = $('#isheet'); document.body.classList.remove('hasinst'); if (!e) return; e.classList.remove('on'); setTimeout(() => e.remove(), 400); }
 function installSheet(kind) {
-  if (standalone() || lsGet('nawa_installed') || ssGet('nawa_inst_later') || $('#isheet')) return;
+  if (standalone() || lsGet('nawa_installed') || $('#isheet')) return;
   const prompt = kind === 'prompt' && dip;
   const e = document.createElement('div'); e.id = 'isheet'; e.className = 'isheet';
   e.innerHTML = `<img src="icon-192.png" alt=""><div class="tx"><b>Pasang Aplikasi Nawa</b><small>${prompt ? 'Pasang di layar utama HP agar lebih mudah dibuka, seperti aplikasi biasa.' : 'Ketuk tombol di bawah untuk melihat cara memasangnya di layar utama HP.'}</small></div>
-    <div class="acts"><button class="btn" id="is-go">${prompt ? 'Instal' : 'Lihat Caranya'}</button><button class="btn ghost" id="is-no">Nanti saja</button></div>`;
-  document.body.appendChild(e);
+    <div class="acts"><button class="btn" id="is-go">Install Aplikasi</button></div>`;
+  document.body.appendChild(e); document.body.classList.add('hasinst');
   requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('on')));
-  $('#is-no', e).onclick = () => { ssSet('nawa_inst_later', '1'); hideSheet(); };
   $('#is-go', e).onclick = async () => {
-    if (prompt && dip) {
-      const d = dip; dip = null; hideSheet();
-      try { d.prompt(); const r = await d.userChoice; if (r.outcome !== 'accepted') ssSet('nawa_inst_later', '1'); } catch { }
-    } else { ssSet('nawa_inst_later', '1'); hideSheet(); installHelp(); }
+    if (dip) {
+      const d = dip; dip = null;
+      try { d.prompt(); const r = await d.userChoice; if (r.outcome === 'accepted') hideSheet(); } catch { }
+    } else installHelp();
   };
 }
 // Peramban yang tidak punya tombol instal otomatis (iPhone/iPad, Firefox Android): tampilkan petunjuk
@@ -145,7 +159,7 @@ function installHelp() {
     ? '<div><b>iPhone / iPad (Safari)</b><ol><li>Ketuk tombol Bagikan (kotak dengan panah ke atas) di bagian bawah layar</li><li>Geser ke bawah, pilih "Tambah ke Layar Utama"</li><li>Ketuk Tambah</li></ol><small style="margin-top:8px">Jika bukan Safari, buka dulu link aplikasi ini di Safari.</small></div>'
     : '<div><b>Android</b><ol><li>Ketuk menu ⋮ (tiga titik) di pojok kanan atas browser</li><li>Pilih "Instal aplikasi" atau "Tambahkan ke layar utama"</li><li>Ketuk Instal</li></ol></div>';
   const m = modal(`<h3>Cara Install Aplikasi</h3>${standalone() ? '<p>Aplikasi sudah terpasang di perangkat ini.</p>' : `
-    ${dip ? '<button class="btn" id="do-inst">Install Sekarang</button>' : ''}
+    ${dip ? '<button class="btn" id="do-inst">Install Aplikasi</button>' : ''}
     <div class="steps">${steps}</div>`}`);
   const b = $('#do-inst', m.el);
   if (b) b.onclick = async () => { const d = dip; dip = null; m.close(); try { d.prompt(); await d.userChoice; } catch { } };
@@ -169,7 +183,6 @@ function guestMode() { S.user = null; S.profile = null; S.admin = false; stopPre
 
 // Login / registrasi sebagai popup mini (muncul saat tamu membuka fitur yang dikunci)
 function authModal(mode = 'login') {
-  hideSheet();
   if (!authRef || !modals.includes(authRef.entry)) authRef = modal('<div id="authbody"></div>');
   const body = $('#authbody', authRef.el), reg = mode === 'register';
   body.innerHTML = `<h3>${reg ? 'Registrasi' : 'Masuk'}</h3>
@@ -250,21 +263,42 @@ function lupaPin() {
 
 /* ---------- Masuk ke aplikasi (tamu atau anggota) ---------- */
 async function enter() {
-  const { data: { session } } = await sb.auth.getSession();
-  if (!session) { guestMode(); hideSplash(); return; }
-  S.user = session.user;
-  const [p, a] = await Promise.all([
-    sb.from('profiles').select('*').eq('id', S.user.id).maybeSingle(),
-    sb.from('admins').select('user_id').eq('user_id', S.user.id).maybeSingle()
-  ]);
-  S.profile = p.data; S.admin = !!a.data;
-  if (!S.profile && !S.admin) {
-    await sb.auth.signOut(); guestMode(); hideSplash();
-    toast(p.error ? msg(p.error) : 'Data akun tidak ditemukan'); return;
+  let session = null;
+  try { ({ data: { session } } = await sb.auth.getSession()); } catch { }
+  if (!session) {
+    // Tanpa internet: anggota yang pernah masuk tetap dikenali dari data tersimpan
+    const me = !navigator.onLine && lsMe();
+    if (me) {
+      S.user = { id: me.id, email: me.email }; S.profile = me.profile; S.admin = !!me.admin; S.offMember = true; S.recover = true;
+      setOff(true); shell(); hideSplash(); return;
+    }
+    guestMode(); hideSplash(); return;
   }
-  shell(); startPresence(); hideSplash();
+  S.user = session.user; S.offMember = false;
+  let p, a;
+  try {
+    [p, a] = await Promise.all([
+      sb.from('profiles').select('*').eq('id', S.user.id).maybeSingle(),
+      sb.from('admins').select('user_id').eq('user_id', S.user.id).maybeSingle()
+    ]);
+  } catch (e) { p = { error: e }; a = {}; }
+  const err = p.error || a.error;
+  if (err) {
+    // Gagal mengambil data akun (jaringan): pakai data tersimpan, jangan dikeluarkan dari akun
+    const me = lsMe();
+    if (me && me.id === S.user.id) { S.profile = me.profile; S.admin = !!me.admin; S.recover = true; if (isNet(err)) setOff(true); }
+    else { S.user = null; S.recover = true; guestMode(); hideSplash(); toast(msg(err)); return; }
+  } else {
+    S.profile = p.data; S.admin = !!a.data; S.recover = false; setOff(false);
+    if (!S.profile && !S.admin) {
+      await sb.auth.signOut(); guestMode(); hideSplash();
+      toast('Data akun tidak ditemukan'); return;
+    }
+    try { localStorage.setItem(ME, JSON.stringify({ id: S.user.id, email: S.user.email, profile: S.profile, admin: S.admin })); } catch { }
+  }
+  shell(); startPresence(); hideSplash(); shFlush();
   if (PENDING) { const t = PENDING; PENDING = null; if (t.r && t.r !== 'beranda') go(t.r, t.arg); }
-  if (!S.admin && !S.profile.foto_url) gate();
+  if (!S.admin && S.profile && !S.profile.foto_url && !S.offMember && !OFF) gate();
 }
 
 /* =====================================================================
@@ -290,6 +324,7 @@ function shell() {
   $('#b-prof').onclick = () => go('profil');
   $('.bot').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.r !== S.route) go(b.dataset.r); };
   $('#main').onclick = onAction;
+  OFFB.classList.toggle('on', OFF);
   S.route = 'beranda';
   history.replaceState({ r: 'beranda', a: null }, '');
   go('beranda', undefined, false, true);
@@ -308,7 +343,7 @@ function go(r, arg, still, fromPop) {
   const v = document.createElement('div');
   v.className = 'view' + (still ? ' still' : '');
   v.style.setProperty('--dx', (ORDER.indexOf(r) >= prev ? 14 : -14) + 'px');
-  main.replaceChildren(v);
+  main.replaceChildren(OFFB, v);
   V[r](v); stagger(v);
   main.scrollTop = still ? st : 0;
 }
@@ -316,11 +351,13 @@ const refresh = () => go(S.route, S.arg, true);
 
 /* ---------- Data ---------- */
 function load(t, cb) {
+  if (!cache[t] && PERSIST.includes(t)) { const c = lsRead(t); if (Array.isArray(c)) cache[t] = c; }
   if (cache[t]) cb(cache[t]);
   sb.from(t).select('*').order('created_at', { ascending: false }).then(({ data, error }) => {
-    if (error) { if (!cache[t]) cb(null, error); return; }
-    if (!cache[t] || JSON.stringify(cache[t]) !== JSON.stringify(data)) { cache[t] = data; cb(data); }
-  });
+    if (error) { if (isNet(error)) setOff(true); if (!cache[t]) cb(null, error); return; }
+    if (navigator.onLine) setOff(false);
+    if (!cache[t] || JSON.stringify(cache[t]) !== JSON.stringify(data)) { cache[t] = data; if (PERSIST.includes(t)) lsSave(t, data); cb(data); }
+  }, err => { if (isNet(err)) setOff(true); if (!cache[t]) cb(null, err); });
 }
 const SK = '<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
 function fill(el, tb, rows, err, render, empty) {
@@ -343,8 +380,8 @@ const T = {
     { k: 'hari', l: 'Hari (untuk rutinan, mis. Malam Jumat)' }, { k: 'tanggal', l: 'Tanggal (untuk acara tertentu)', t: 'date' },
     { k: 'waktu', l: 'Jam' }, { k: 'lokasi', l: 'Lokasi' }, { k: 'keterangan', l: 'Keterangan', t: 'textarea' }] },
   pustaka: { label: 'Pustaka', fields: [
-    { k: 'judul', l: 'Judul', req: 1 }, { k: 'kategori', l: 'Kategori', t: 'select', o: ['teks', 'ebook', 'audio', 'arsip'] },
-    { k: 'isi', l: 'Teks (untuk kategori teks)', t: 'textarea' }, { k: 'url', l: 'Tautan file (ebook / audio / arsip)', t: 'file' }] },
+    { k: 'judul', l: 'Judul', req: 1 }, { k: 'kategori', l: 'Kategori', t: 'select', o: ['teks', 'ebook', 'audio'] },
+    { k: 'isi', l: 'Teks (untuk kategori teks)', t: 'textarea' }, { k: 'url', l: 'Tautan file (ebook / audio)', t: 'file' }] },
   kelompok: { label: 'Kelompok', fields: [{ k: 'nama', l: 'Nama kelompok', req: 1 }, { k: 'info', l: 'Info', t: 'textarea' }, { k: 'kontak', l: 'Kontak' }] },
   galeri: { label: 'Foto', fields: [{ k: 'judul', l: 'Keterangan' }, { k: 'foto_url', l: 'Foto', t: 'file', img: 1, req: 1 }] },
   usulan: { label: 'Usulan', fields: [{ k: 'judul', l: 'Judul usulan', req: 1 }, { k: 'isi', l: 'Isi usulan', t: 'textarea' }] },
@@ -366,6 +403,7 @@ async function upload(file) {
   return sb.storage.from('media').getPublicUrl(p).data.publicUrl;
 }
 function editor(tb, row) {
+  if (needNet()) return;
   const c = T[tb];
   const m = modal(`<h3>${row ? 'Ubah' : 'Tambah'} ${c.label}</h3><form>${c.fields.map(f => fld(f, row?.[f.k] ?? '')).join('')}<button class="btn">Simpan</button></form>`);
   $('form', m.el).onsubmit = async e => {
@@ -395,6 +433,7 @@ function onAction(e) {
   else if (a === 'add') editor(x);
   else if (a === 'ed') editor(x, ROWS[x + ':' + y]);
   else if (a === 'del') confirmBox('Hapus item ini?', async () => {
+    if (needNet()) return;
     const { error } = await sb.from(x).delete().eq('id', y);
     if (error) return toast(msg(error));
     cache[x] = (cache[x] || []).filter(r => r.id !== y); toast('Dihapus'); refresh();
@@ -410,9 +449,10 @@ function onAction(e) {
   else if (a === 'update') cekUpdate();
   else if (a === 'install') installHelp();
   else if (a === 'info') infoVersi();
+  else if (a === 'notif') openNotif();
   else if (a === 'photo') changePhoto();
   else if (a === 'theme') { localStorage.setItem('nawa_theme', x); applyTheme(); refresh(); }
-  else if (a === 'logout') confirmBox('Keluar dari aplikasi?', async () => { S.user = null; stopPresence(); await sb.auth.signOut(); Object.keys(cache).forEach(k => delete cache[k]); FEED = null; guestMode(); }, 'Keluar');
+  else if (a === 'logout') confirmBox('Keluar dari aplikasi?', async () => { S.user = null; stopPresence(); await sb.auth.signOut(); Object.keys(cache).forEach(k => delete cache[k]); FEED = null; lsWipe(); S.offMember = false; S.recover = false; guestMode(); }, 'Keluar');
 }
 
 /* =====================================================================
@@ -426,14 +466,19 @@ V.beranda = el => {
               ['Galeri', 'image', 'go:komunitas:galeri'], ['Donasi', 'heart', 'go:dukung:donasi'], ['Usulan', 'users', 'go:komunitas:usulan']];
   el.innerHTML = `<div class="tkw"><div class="ticker"><div class="tk-ic">📢</div><div class="tk-win st" id="tk">Memuat kabar…</div></div></div>
     <div class="pad stg">
-      <div class="greet"><small>Assalamu'alaikum,</small><h2>${esc(name)}</h2><small class="tg">Bersholawat bersama, hati jadi tenang</small></div>
-      <div class="banner" id="bn"><span class="chip">Agenda Terdekat</span><h3>Memuat…</h3></div>
+      <div class="greet"><div class="gt"><small>Assalamu'alaikum,</small><h2>${esc(name)}</h2><small class="tg">Bersholawat bersama, hati jadi tenang</small></div>
+        <button class="bell" data-a="notif" aria-label="Notifikasi">${ic('bell', 22)}<i class="nb" id="nb" hidden></i></button></div>
+      <div class="stk-w"><div class="stack" id="stk">
+        <div class="sc banner" id="bn"><span class="chip">Agenda Terdekat</span><h3>Memuat…</h3></div>
+        <div class="sc c-sholat"></div><div class="sc c-hijri"></div><div class="sc c-sh"></div></div>
+        <div class="sdots" id="sdots">${[0, 1, 2, 3].map(i => `<button aria-label="Kartu ${i + 1}"></button>`).join('')}</div></div>
       <h2 class="sec">Akses Cepat</h2>
       <div class="grid">${qa.map(([l, i, a], n) => `<button class="qa" data-a="${a}"><i class="t${n % 3}">${ic(i, 22)}</i>${l}</button>`).join('')}</div>
       ${dzikirCard()}
       <div class="sec-row"><h2 class="sec">Kabar Jama'ah</h2>${S.admin ? `<button class="mini" data-a="post">${ic('plus', 14)} Postingan</button>` : ''}</div>
       <div class="feed" id="feed">${FSK}</div>
     </div>`;
+  stackInit(el); updNotif();
   loadFeed();
   load('pengumuman', (rows, err) => {
     const tk = $('#tk', el); if (!tk) return;
@@ -442,7 +487,8 @@ V.beranda = el => {
       const rep = Math.max(1, Math.ceil(140 / txt.length));
       const half = `<span>${esc((txt + '  ✦  ').repeat(rep))}</span>`;
       tk.className = 'tk-win'; tk.innerHTML = `<div class="track" style="--d:${Math.max(18, txt.length * rep * 0.2)}s">${half}${half}</div>`;
-    } else { tk.className = 'tk-win st'; tk.textContent = 'Belum ada pengumuman'; }
+    } else { tk.className = 'tk-win st'; tk.textContent = err ? 'Kabar belum bisa dimuat' : 'Belum ada pengumuman'; }
+    updNotif();
   });
   load('agenda', rows => {
     const bn = $('#bn', el); if (!bn) return;
@@ -451,11 +497,12 @@ V.beranda = el => {
     bn.innerHTML = next
       ? `<span class="chip">Agenda Terdekat</span><h3>${esc(next.judul)}</h3><div class="meta"><span>${ic('calendar', 14)} ${esc(next.tanggal ? fmtDate(next.tanggal) : next.hari || '')}${next.waktu ? ' · ' + esc(next.waktu) : ''}</span>${next.lokasi ? `<span>${ic('pin', 14)} ${esc(next.lokasi)}</span>` : ''}</div><button class="bpill" data-a="go:jadwal">Lihat Jadwal →</button>`
       : '<span class="chip">Agenda Terdekat</span><h3>Belum ada agenda</h3>';
+    updNotif();
   });
 };
 
 V.jadwal = el => {
-  el.innerHTML = head('Jadwal & Lokasi', 'Majelis rutin dan acara tahunan') + `<div class="pad stg" id="ls">${SK}</div>` + fab('agenda');
+  el.innerHTML = head('Jadwal', 'Majelis rutin dan acara tahunan') + `<div class="pad stg" id="ls">${SK}</div>` + fab('agenda');
   load('agenda', (rows, err) => {
     const ls = $('#ls', el); if (!ls) return;
     const today = new Date().toISOString().slice(0, 10);
@@ -472,24 +519,45 @@ V.jadwal = el => {
 
 V.pustaka = el => {
   const cur = S.arg;
-  el.innerHTML = head('Pustaka', 'Teks, ebook, audio, dan arsip jama\'ah') +
-    seg([['teks', 'Teks Sholawat'], ['ebook', 'Ebook'], ['audio', 'Audio'], ['arsip', 'Arsip']], cur) +
+  el.innerHTML = head('Pustaka', 'Teks, ebook, dan audio jama\'ah') +
+    seg([['teks', 'Teks Sholawat'], ['ebook', 'Ebook'], ['audio', 'Audio']], cur) +
     `<div class="pad stg" id="ls">${SK}</div>` + fab('pustaka');
   load('pustaka', (rows, err) => {
     const ls = $('#ls', el); if (!ls) return;
     const list = rows ? rows.filter(r => r.kategori === cur) : rows;
-    const icon = { teks: 'book', ebook: 'file', audio: 'music', arsip: 'file' }[cur];
+    const icon = { teks: 'book', ebook: 'file', audio: 'music' }[cur];
     fill(ls, 'pustaka', list, err, r => `<div class="card row tap" data-a="open:pustaka:${r.id}"><div class="dt">${ic(icon, 24)}</div><div class="bd"><b>${esc(r.judul)}</b><small>${r.isi ? esc(r.isi.slice(0, 70)) + '…' : esc(r.kategori)}</small></div>${admBtns('pustaka', r)}</div>`, 'Belum ada isi pada kategori ini');
   });
 };
 function openItem(r) {
   if (!r) return;
+  const file = (r.kategori === 'audio' || r.kategori === 'ebook') && /^https?:/i.test(r.url || '');
   let body = '';
   if (r.kategori === 'teks') body = `<div class="txt arab" dir="auto">${esc(r.isi || '')}</div>`;
-  else if (r.kategori === 'audio' && r.url) body = `<audio controls preload="none" src="${esc(r.url)}"></audio>`;
-  else if (r.url) body = `<a class="btn" style="display:block;text-align:center;text-decoration:none" href="${esc(r.url)}" target="_blank" rel="noopener">Buka ${esc(r.kategori)}</a>`;
+  else if (r.kategori === 'audio' && r.url) body = `<audio controls preload="none" src="${esc(r.url)}" id="au"></audio>`;
+  else if (r.url) body = `<a class="btn" id="ob" style="display:block;text-align:center;text-decoration:none" href="${esc(r.url)}" target="_blank" rel="noopener">Buka ${esc(r.kategori)}</a>`;
   if (r.kategori !== 'teks' && r.isi) body = `<p class="txt">${esc(r.isi)}</p>` + body;
-  modal(`<h3>${esc(r.judul)}</h3>${body || '<p class="mu">Belum ada isi.</p>'}`);
+  if (file) body += `<button class="btn ghost" id="sv" style="margin-top:12px">Simpan untuk offline</button><small class="mu" id="svn" style="display:block;text-align:center;margin-top:8px"></small>`;
+  const m = modal(`<h3>${esc(r.judul)}</h3>${body || '<p class="mu">Belum ada isi.</p>'}`);
+  if (!file) return;
+  const sv = $('#sv', m.el), note = $('#svn', m.el); let objUrl = null;
+  const useBlob = blob => { objUrl && URL.revokeObjectURL(objUrl); objUrl = blob ? URL.createObjectURL(blob) : null; const au = $('#au', m.el), ob = $('#ob', m.el); if (au) au.src = objUrl || r.url; if (ob) { ob.href = objUrl || r.url; } };
+  const mark = saved => { sv.textContent = saved ? 'Hapus dari HP' : 'Simpan untuk offline'; note.textContent = saved ? 'Tersimpan di HP, bisa dibuka tanpa internet' : (OFF ? 'Butuh internet untuk membuka file ini' : ''); };
+  fileGet(r.url).then(b => { if (b) useBlob(b); mark(!!b); });
+  sv.onclick = async () => {
+    sv.disabled = true;
+    try {
+      const c = await caches.open(FILES);
+      if (await c.match(r.url)) { await c.delete(r.url); useBlob(null); mark(false); }
+      else {
+        if (needNet()) return;
+        sv.textContent = 'Menyimpan…';
+        const resp = await fetch(r.url); if (!resp.ok) throw new Error('x');
+        await c.put(r.url, resp.clone()); useBlob(await resp.blob()); mark(true); toast('Tersimpan untuk offline');
+      }
+    } catch { toast('File ini tidak bisa disimpan'); mark(false); }
+    sv.disabled = false;
+  };
 }
 
 V.komunitas = el => {
@@ -548,7 +616,7 @@ function renderUsers() {
       (rows.length ? rows.map(r => userCard(r, ONLINE.has(r.id), true)).join('') : '<div class="empty">Belum ada user terdaftar</div>');
   } else {
     const list = [...ONLINE.entries()].map(([id, m]) => ({ id, nama: m.nama, foto_url: m.foto })).sort((a, b) => (a.id === S.user.id ? -1 : b.id === S.user.id ? 1 : a.nama.localeCompare(b.nama)));
-    html = `<div class="sumline"><b>${list.length}</b> user sedang aktif</div>` + (list.length ? list.map(r => userCard(r, true, false, r.id === S.user.id)).join('') : '<div class="empty">Memuat…</div>');
+    html = `<div class="sumline"><b>${list.length}</b> user sedang aktif</div>` + (list.length ? list.map(r => userCard(r, true, false, r.id === S.user.id)).join('') : '<div class="empty">' + (OFF ? 'Perlu internet untuk melihat user aktif' : 'Memuat…') + '</div>');
   }
   const first = !ls.dataset.p; ls.dataset.p = 1;
   if (!first) ls.classList.add('nostg');
@@ -681,12 +749,14 @@ async function fetchFeed() {
   return posts.map(p => ({ ...p, likes: L.filter(x => x.post_id === p.id).length, liked: L.some(x => x.post_id === p.id && x.user_id === S.user.id), coms: K.filter(x => x.post_id === p.id).length }));
 }
 function loadFeed() {
-  if (FEED) renderFeed();
-  fetchFeed().then(f => { if (!FEED || JSON.stringify(FEED) !== JSON.stringify(f)) { FEED = f; renderFeed(); } })
-    .catch(err => { if (!FEED) { const b = $('#feed'); if (b) b.innerHTML = `<div class="empty">Gagal memuat postingan.<br>${esc(msg(err))}</div>`; } });
+  if (!FEED) { const c = lsRead('feed'); if (Array.isArray(c)) FEED = c; }
+  if (FEED) { renderFeed(); updNotif(); }
+  fetchFeed().then(f => { if (navigator.onLine) setOff(false); if (!FEED || JSON.stringify(FEED) !== JSON.stringify(f)) { FEED = f; lsSave('feed', f); renderFeed(); } updNotif(); })
+    .catch(err => { if (isNet(err)) setOff(true); if (!FEED) { const b = $('#feed'); if (b) b.innerHTML = `<div class="empty">Gagal memuat postingan.<br>${esc(msg(err))}</div>`; } });
 }
 async function toggleLike(id) {
   if (!S.user) return needLogin();
+  if (needNet()) return;
   const p = FEED?.find(x => x.id === id); if (!p || busy.has(id)) return;
   busy.add(id); const was = p.liked;
   p.liked = !was; p.likes += was ? -1 : 1; paintPost(p);
@@ -722,6 +792,7 @@ async function shrink(file) {
   return null;
 }
 function composePost() {
+  if (needNet()) return;
   let blob = null;
   const m = modal(`<h3>Buat Postingan</h3><form>
     <label class="fld"><span>Tulisan</span><textarea name="isi" rows="4" maxlength="2000"></textarea></label>
@@ -760,12 +831,13 @@ function composePost() {
       const { error } = await sb.from('posts').insert(row);
       if (error) throw error;
       m.close(); toast('Terposting');
-      fetchFeed().then(f => { FEED = f; renderFeed(); });
+      fetchFeed().then(f => { FEED = f; lsSave('feed', f); renderFeed(); updNotif(); });
     } catch (err) { toast(msg(err)); btn.disabled = false; btn.textContent = 'Posting'; }
   };
 }
 async function openComments(id) {
   if (!S.user) return needLogin();
+  if (needNet()) return;
   const m = modal(`<h3>Komentar</h3><div class="cl2" id="cl"><small>Memuat…</small></div>
     <form class="cf" id="cf"><input name="t" maxlength="500" placeholder="Tulis komentar…" autocomplete="off" required><button class="btn" style="width:auto;padding:0 18px">Kirim</button></form>`);
   const draw = async () => {
@@ -815,6 +887,7 @@ async function uploadAvatar(blob) {
   return sb.storage.from('avatars').getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
 }
 async function changePhoto() {
+  if (needNet()) return;
   const blob = await pickBlob(); if (!blob) return;
   try {
     toast('Mengunggah foto…');
@@ -846,6 +919,247 @@ function gate() {
     } catch (e) { toast(msg(e)); btn.disabled = false; btn.textContent = 'Simpan'; }
   };
 }
+
+/* =====================================================================
+   v2.0 — Jadwal sholat, Hijriyah, Penghitung, Kartu bertumpuk, Notifikasi, Offline
+   ===================================================================== */
+
+/* ---------- Jadwal sholat (dihitung di HP, tanpa internet) ---------- */
+const BAWEAN = { lat: -5.85, lng: 112.65, tz: 7 };
+const rad = x => x * Math.PI / 180, deg = x => x * 180 / Math.PI;
+function sunAt(jd) {
+  const D = jd - 2451545, g = rad(((357.529 + .98560028 * D) % 360 + 360) % 360), q = ((280.459 + .98564736 * D) % 360 + 360) % 360;
+  const L = rad(((q + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) % 360 + 360) % 360), e = rad(23.439 - 3.6e-7 * D);
+  let ra = deg(Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L))) / 15; ra = ((ra % 24) + 24) % 24;
+  let eqt = q / 15 - ra; if (eqt > 12) eqt -= 24; if (eqt < -12) eqt += 24;
+  return { dec: Math.asin(Math.sin(e) * Math.sin(L)), eqt };
+}
+// Hasil: jam desimal WIB. Sudut Kemenag RI: Subuh 20°, Isya 18°, ihtiyat +2 menit.
+function prayerTimes(y, m, d) {
+  const { lat, lng, tz } = BAWEAN, phi = rad(lat), jd = Date.UTC(y, m, d) / 864e5 + 2440587.5 - lng / 360;
+  const eqtAt = t => sunAt(jd + t / 24).eqt, decAt = t => sunAt(jd + t / 24).dec;
+  const ang = (alt, t, after) => {
+    const D = decAt(t), c = (Math.sin(rad(alt)) - Math.sin(D) * Math.sin(phi)) / (Math.cos(D) * Math.cos(phi));
+    const H = deg(Math.acos(Math.max(-1, Math.min(1, c)))) / 15;
+    return 12 - eqtAt(t) + (after ? H : -H);
+  };
+  const calc = (alt, after, g) => ang(alt, ang(alt, g, after), after);
+  const off = tz - lng / 15, ih = 2 / 60;
+  const dz = 12 - eqtAt(12), Dn = decAt(13), A = deg(Math.atan(1 / (1 + Math.tan(Math.abs(phi - Dn)))));
+  return {
+    subuh: calc(-20, false, 5) + off + ih, terbit: calc(-.833, false, 6) + off - ih, dzuhur: dz + off + ih,
+    ashar: calc(A, true, 15) + off + ih, maghrib: calc(-.833, true, 18) + off + ih, isya: calc(-18, true, 19) + off + ih
+  };
+}
+const wibNow = () => { const w = new Date(Date.now() + 7 * 36e5); return { y: w.getUTCFullYear(), m: w.getUTCMonth(), d: w.getUTCDate(), h: w.getUTCHours() + w.getUTCMinutes() / 60 + w.getUTCSeconds() / 3600 }; };
+const hm = h => { const m = Math.round(h * 60); return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+
+function sholatCard(card) {
+  const N = [['subuh', 'Subuh'], ['terbit', 'Terbit'], ['dzuhur', 'Dzuhur'], ['ashar', 'Ashar'], ['maghrib', 'Maghrib'], ['isya', 'Isya']];
+  function draw() {
+    const n = wibNow(), t = prayerTimes(n.y, n.m, n.d);
+    let nx = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'].find(k => t[k] > n.h), when;
+    if (nx) when = t[nx]; else { nx = 'subuh'; when = prayerTimes(n.y, n.m, n.d + 1).subuh + 24; }
+    const mins = Math.max(0, Math.ceil((when - n.h) * 60)), hh = Math.floor(mins / 60), mm = mins % 60;
+    const left = mins < 1 ? 'sebentar lagi' : (hh ? hh + ' jam ' : '') + mm + ' menit lagi';
+    const nm = N.find(x => x[0] === nx)[1];
+    card.innerHTML = `<div class="sp-h"><span class="chip">Jadwal Sholat</span><small>Pulau Bawean</small></div>
+      <div class="sp-n"><small>Menuju ${nm}</small><h3>${hm(when)}</h3><span>${left}</span></div>
+      <div class="sp-r">${N.map(([k, l]) => `<div class="${k === nx ? 'on' : ''}"><small>${l}</small><b>${hm(t[k])}</b></div>`).join('')}</div>`;
+  }
+  draw();
+  return { show: draw, tick: draw };
+}
+
+/* ---------- Kalender Hijriyah + bulan yang bergeser ---------- */
+const HB = ['Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 'Jumadil Awal', 'Jumadil Akhir', 'Rajab', "Sya'ban", 'Ramadhan', 'Syawal', "Dzulqa'dah", 'Dzulhijjah'];
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+function hijri(dt) {
+  const t = new Date(dt.getTime() + (C.HIJRI_OFFSET || 0) * 864e5);
+  try {
+    const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    const p = Object.fromEntries(f.formatToParts(t).map(x => [x.type, x.value]));
+    const r = { d: +p.day, m: +p.month, y: parseInt(p.year, 10) };
+    if (r.d >= 1 && r.d <= 30 && r.m >= 1 && r.m <= 12 && r.y > 1400) return r;
+  } catch { }
+  // Cadangan: kalender Hijriyah tabular
+  let l = Math.floor(t.getTime() / 864e5) + 2440588 - 1948440 + 10632;
+  const n = Math.floor((l - 1) / 10631); l = l - 10631 * n + 354;
+  const j = Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) + Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
+  l = l - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) - Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
+  const m = Math.floor(24 * l / 709);
+  return { d: l - Math.floor(709 * m / 24), m, y: 30 * n + j - 30 };
+}
+function moonPath(f, R) {
+  const c = Math.cos(2 * Math.PI * f), rx = (Math.abs(c) * R).toFixed(2);
+  return f < .5 ? `M0 ${-R}A${R} ${R} 0 0 1 0 ${R}A${rx} ${R} 0 0 ${c > 0 ? 0 : 1} 0 ${-R}Z` : `M0 ${-R}A${R} ${R} 0 0 0 0 ${R}A${rx} ${R} 0 0 ${c > 0 ? 1 : 0} 0 ${-R}Z`;
+}
+const MOONARC = t => ({ x: .1 + .8 * t, y: 70 - 46 * Math.sin(Math.PI * t) });
+function hijriCard(card) {
+  let t = 0, W = 340;
+  const pos = tt => { const a = MOONARC(tt); return `translate(${(a.x * W - 22).toFixed(1)}px,${(a.y - 22).toFixed(1)}px)`; };
+  function draw() {
+    const n = wibNow(), pt = prayerTimes(n.y, n.m, n.d), after = n.h >= pt.maghrib;
+    const eff = new Date(Date.UTC(n.y, n.m, n.d + (after ? 1 : 0), 12)), today = new Date(Date.UTC(n.y, n.m, n.d, 12));
+    const h = hijri(eff);
+    t = Math.min(1, Math.max(0, (h.d - 1) / 29));
+    const f = (h.d - .5) / 29.53, R = 19;
+    W = card.clientWidth || 340;
+    const arc = Array.from({ length: 31 }, (_, i) => { const a = MOONARC(i / 30); return (i ? 'L' : 'M') + (a.x * 100).toFixed(2) + ' ' + a.y.toFixed(2); }).join('');
+    const stars = [[8, 12], [22, 52], [34, 8], [58, 6], [72, 40], [86, 14], [93, 56], [47, 38]].map(([x, y], i) => `<i class="hj-st" style="left:${x}%;top:${y}px;animation-delay:${i * .45}s"></i>`).join('');
+    card.innerHTML = `<div class="hj-sky"><svg class="hj-arc" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${arc}"/></svg>${stars}
+      <div class="hj-moon"><svg width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true"><defs><radialGradient id="mg"><stop offset=".55" stop-color="#f5e9c8" stop-opacity=".38"/><stop offset="1" stop-color="#f5e9c8" stop-opacity="0"/></radialGradient></defs><circle r="22" fill="url(#mg)"/><circle r="${R}" fill="#2b3957" stroke="rgba(245,233,200,.35)" stroke-width="1"/><path d="${moonPath(Math.min(.999, Math.max(.001, f)), R)}" fill="#f5e9c8"/></svg></div></div>
+      <div class="hj-tx"><span class="chip">Kalender Hijriyah</span><h3>${h.d} ${HB[h.m - 1]} ${h.y} H</h3><small>${after ? 'Malam ' + HARI[eff.getUTCDay()] : HARI[today.getUTCDay()]} · ${today.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</small></div>`;
+    const mo = $('.hj-moon', card); if (mo) mo.style.transform = pos(t);
+  }
+  function glide() {
+    const mo = $('.hj-moon', card); if (!mo) return;
+    mo.style.transform = pos(t);
+    if (!mo.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const fr = Array.from({ length: 25 }, (_, i) => ({ transform: pos(t * i / 24) }));
+    mo.animate(fr, { duration: 1900, easing: 'cubic-bezier(.22,.8,.3,1)', fill: 'both' });
+  }
+  let ld = Date.now(); const draw0 = draw;
+  draw0();
+  return { show() { draw0(); ld = Date.now(); glide(); }, tick() { if (Date.now() - ld > 300000) { draw0(); ld = Date.now(); } } };
+}
+
+/* ---------- Penghitung sholawat bersama ---------- */
+const shKey = () => 'nawa_sh_q_' + (S.user?.id || '');
+const shQ = () => parseInt(lsGet(shKey()) || '0', 10) || 0;
+const SH = { total: parseInt(lsGet('nawa_sh_t') || '', 10), mine: parseInt(lsGet('nawa_sh_m') || '', 10), busy: false, last: 0, timer: null };
+const fmtN = n => Number(n || 0).toLocaleString('id-ID');
+function shPaint(bump) {
+  const n = $('#shn'); if (!n) return;
+  const q = shQ();
+  n.textContent = Number.isFinite(SH.total) ? fmtN(SH.total + q) : (q ? fmtN(q) : '—');
+  const me = $('#shme');
+  if (me) me.textContent = !S.user ? 'Masuk untuk ikut bersholawat' : (Number.isFinite(SH.mine) || q) ? 'Sholawat Anda: ' + fmtN((SH.mine || 0) + q) + (q && (OFF || S.offMember) ? ' · menunggu terkirim' : '') : '';
+  if (bump) { n.classList.add('bump'); setTimeout(() => n.classList.remove('bump'), 160); }
+}
+async function shLoad() {
+  SH.last = Date.now();
+  try {
+    const [a, b] = await Promise.all([
+      sb.from('sholawat_total').select('total').eq('id', 1).maybeSingle(),
+      S.user && !S.offMember ? sb.from('sholawat_user').select('total').eq('user_id', S.user.id).maybeSingle() : Promise.resolve({ data: null })
+    ]);
+    if (a.error) { if (isNet(a.error)) setOff(true); return; }
+    if (a.data) { SH.total = Number(a.data.total); lsSet('nawa_sh_t', SH.total); }
+    if (b.data) { SH.mine = Number(b.data.total); lsSet('nawa_sh_m', SH.mine); }
+    shPaint();
+  } catch { }
+}
+async function shFlush() {
+  const q = shQ();
+  if (SH.busy || !q || !S.user || S.offMember || !navigator.onLine) return;
+  SH.busy = true;
+  const n = Math.min(q, 200);
+  try {
+    const { data, error } = await sb.rpc('tambah_sholawat', { p_n: n });
+    if (error) throw error;
+    lsSet(shKey(), String(Math.max(0, shQ() - n)));
+    if (data) { SH.total = Number(data.total); SH.mine = Number(data.mine); lsSet('nawa_sh_t', SH.total); lsSet('nawa_sh_m', SH.mine); }
+    SH.busy = false; shPaint();
+    if (shQ() > 0) setTimeout(shFlush, 400);
+  } catch (e) {
+    SH.busy = false;
+    if (/terlalu_cepat/.test(e?.message || '')) setTimeout(shFlush, 60000);
+  }
+}
+function shTap(btn) {
+  if (!S.user) return needLogin();
+  lsSet(shKey(), String(shQ() + 1));
+  navigator.vibrate?.(6);
+  const card = btn.closest('.sc'), fl = document.createElement('span');
+  fl.className = 'sh-fl'; fl.textContent = '+1'; card.appendChild(fl); setTimeout(() => fl.remove(), 900);
+  shPaint(true);
+  clearTimeout(SH.timer); SH.timer = setTimeout(shFlush, 1200);
+}
+function shCard(card) {
+  card.innerHTML = `<span class="chip">Sholawat Bersama</span>
+    <div class="sh-w"><div><b class="sh-n" id="shn">—</b><small>kali jama'ah telah bersholawat</small><span class="sh-me" id="shme"></span></div>
+    <button class="sh-btn" id="shb" data-noadv aria-label="Bersholawat">+1<small>Ketuk</small></button></div>`;
+  $('#shb', card).onclick = e => shTap(e.currentTarget);
+  shPaint();
+  return { show() { shPaint(); shLoad(); shFlush(); }, tick() { if (Date.now() - SH.last > 25000 && navigator.onLine) shLoad(); } };
+}
+
+/* ---------- Kartu bertumpuk di Beranda ---------- */
+let STK = null, STKCUR = 0;
+function stackInit(el) {
+  if (STK) STK.stop();
+  const box = $('#stk', el); if (!box) return;
+  const cards = $$('.sc', box), dots = $$('#sdots button', el), n = cards.length;
+  const mods = [null, sholatCard(cards[1]), hijriCard(cards[2]), shCard(cards[3])];
+  let cur = Math.min(STKCUR, n - 1), tOut = null, pause = 0;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function paint(old, fresh) {
+    cards.forEach((c, i) => { const p = (i - cur + n) % n; c.dataset.p = p; c.inert = p !== 0; });
+    if (old != null && old !== cur) {
+      cards[old].dataset.p = 'out';
+      clearTimeout(tOut); tOut = setTimeout(() => { cards[old].dataset.p = (old - cur + n) % n; }, 480);
+    }
+    dots.forEach((d, i) => d.classList.toggle('on', i === cur));
+    STKCUR = cur;
+    if (mods[cur]) mods[cur].show();
+  }
+  const go2 = (i, manual) => { if (i === cur) return; const old = cur; cur = i; if (manual) pause = Date.now() + 15000; paint(old); };
+  box.onclick = e => { if (e.target.closest('button,a,[data-noadv]')) return; go2((cur + 1) % n, true); };
+  dots.forEach((d, i) => d.onclick = () => go2(i, true));
+  paint(null);
+  const auto = setInterval(() => {
+    if (!box.isConnected) return stop();
+    if (document.hidden || modals.length || Date.now() < pause || reduce) return;
+    go2((cur + 1) % n);
+  }, 6000);
+  const tick = setInterval(() => { if (!box.isConnected) return stop(); if (!document.hidden && mods[cur]) mods[cur].tick(); }, 20000);
+  function stop() { clearInterval(auto); clearInterval(tick); clearTimeout(tOut); if (STK && STK.stop === stop) STK = null; }
+  STK = { stop };
+}
+
+/* ---------- Notifikasi (lonceng) ---------- */
+const NSEEN = 'nawa_notif_seen';
+function notifItems() {
+  const it = [];
+  (cache.pengumuman || []).forEach(r => it.push({ t: r.created_at, k: 'kabar', x: r.isi }));
+  (cache.agenda || []).forEach(r => it.push({ t: r.created_at, k: 'agenda', x: r.judul }));
+  (FEED || []).forEach(p => it.push({ t: p.created_at, k: 'post', x: p.isi || (p.youtube_id ? 'Video baru' : 'Foto baru') }));
+  return it.filter(i => i.t).sort((a, b) => b.t.localeCompare(a.t)).slice(0, 15);
+}
+function updNotif() {
+  const b = $('#nb'); if (!b) return;
+  if (!lsGet(NSEEN)) { lsSet(NSEEN, new Date().toISOString()); }
+  const seen = lsGet(NSEEN) || '', c = notifItems().filter(i => i.t > seen).length;
+  b.hidden = !c; b.textContent = c > 9 ? '9+' : c;
+}
+function openNotif() {
+  const items = notifItems(), seen = lsGet(NSEEN) || '';
+  const K = { kabar: ['Kabar', 'bell'], agenda: ['Agenda baru', 'calendar'], post: ['Postingan baru', 'image'] };
+  const m = modal(`<h3>Notifikasi</h3>${items.length ? `<div class="nl">${items.map(i => `<button class="ni ${i.t > seen ? 'new' : ''}" data-k="${i.k}"><i class="dt">${ic(K[i.k][1], 20)}</i><div><small>${K[i.k][0]} · ${ago(i.t)}</small><b>${esc(i.x)}</b></div></button>`).join('')}</div>` : '<div class="empty">Belum ada notifikasi</div>'}`);
+  if (items[0]) lsSet(NSEEN, items[0].t);
+  updNotif();
+  m.el.addEventListener('click', e => {
+    const b = e.target.closest('.ni'); if (!b) return;
+    m.close();
+    if (b.dataset.k === 'agenda') go('jadwal');
+    else { if (S.route !== 'beranda') go('beranda'); if (b.dataset.k === 'post') setTimeout(() => $('#feed')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 380); }
+  });
+}
+
+/* ---------- Simpan file untuk offline (audio / ebook) ---------- */
+const FILES = 'nawa-files';
+async function fileGet(u) { try { const r = await (await caches.open(FILES)).match(u); return r ? await r.blob() : null; } catch { return null; } }
+
+/* ---------- Offline: kembali online ---------- */
+function onBack() {
+  setOff(false); toast('Kembali online');
+  shFlush();
+  if (S.recover) { S.recover = false; enter(); } else if ($('#main')) refresh();
+}
+addEventListener('offline', () => setOff(true));
+addEventListener('online', onBack);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { shFlush(); updNotif(); } });
 
 /* ---------- Mulai ---------- */
 addEventListener('popstate', e => {
