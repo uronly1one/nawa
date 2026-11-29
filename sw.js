@@ -1,4 +1,4 @@
-const CACHE = 'nawa-v2.2';
+const CACHE = 'nawa-v2.3';
 const IMG = 'nawa-img';     // gambar yang pernah dibuka (foto, avatar, thumbnail video)
 const FILES = 'nawa-files'; // audio/ebook yang disimpan manual oleh pengguna
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'changelog.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.png', 'tile.png'];
@@ -81,5 +81,30 @@ self.addEventListener('fetch', e => {
     } catch {
       return (await c.match(req, { ignoreSearch: true })) || (req.mode === 'navigate' ? await c.match('index.html') : undefined) || Response.error();
     }
+  })());
+});
+
+// Notifikasi push: muncul seperti WhatsApp, berbunyi sesuai nada notifikasi HP
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Nawa', {
+    body: d.body || 'Ada kabar baru',
+    icon: 'logo.png', badge: 'icon-192.png',
+    tag: d.tag || 'nawa', renotify: true,
+    vibrate: [160, 80, 160],
+    data: { go: d.go || 'beranda' }
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const go = (e.notification.data && e.notification.data.go) || 'beranda';
+  e.waitUntil((async () => {
+    const list = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of list) {
+      if (c.url.startsWith(self.registration.scope)) { await c.focus(); c.postMessage({ type: 'go', r: go }); return; }
+    }
+    await clients.openWindow('./?go=' + go);
   })());
 });

@@ -495,3 +495,8 @@ body.hasinst .view{padding-bottom:150px}
 @keyframes lgp{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
 @keyframes spin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#splash img{animation:none}}
+
+/* v2.3 — notifikasi push: titik hijau saat aktif, teks sheet */
+.nb{min-width:0;width:12px;height:12px;padding:0;top:2px;right:2px;background:var(--pr2);border:2px solid var(--sf);font-size:0}
+.pnt{margin:0 0 16px;line-height:1.55;color:var(--tx)}
+.pnh{display:block;margin-top:14px;color:var(--mu);line-height:1.5;font-size:12.5px}

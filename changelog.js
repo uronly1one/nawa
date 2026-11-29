@@ -6,6 +6,16 @@
 // =====================================================================
 window.NAWA_CHANGELOG = [
   {
+    v: '2.3', t: '29 November 2026',
+    add: [
+      'Notifikasi sungguhan: HP berbunyi dan menampilkan pemberitahuan saat ada kabar, agenda, atau postingan baru, meski aplikasi sedang ditutup',
+      'Ketuk lonceng di Beranda untuk mengaktifkan, mencoba bunyi, atau mematikan notifikasi'
+    ],
+    fix: [
+      'Daftar notifikasi di dalam aplikasi diganti dengan notifikasi sungguhan'
+    ]
+  },
+  {
     v: '2.2', t: '29 November 2026',
     add: [
       'Layar pembuka animasi: logo bergerak lembut, tampil minimal sekitar 1,4 detik'

@@ -1118,34 +1118,76 @@ function stackInit(el) {
   STK = { stop };
 }
 
-/* ---------- Notifikasi (lonceng) ---------- */
-const NSEEN = 'nawa_notif_seen';
-function notifItems() {
-  const it = [];
-  (cache.pengumuman || []).forEach(r => it.push({ t: r.created_at, k: 'kabar', x: r.isi }));
-  (cache.agenda || []).forEach(r => it.push({ t: r.created_at, k: 'agenda', x: r.judul }));
-  (FEED || []).forEach(p => it.push({ t: p.created_at, k: 'post', x: p.isi || (p.youtube_id ? 'Video baru' : 'Foto baru') }));
-  return it.filter(i => i.t).sort((a, b) => b.t.localeCompare(a.t)).slice(0, 15);
+/* ---------- Notifikasi push (lonceng) ---------- */
+const VAPID = (window.NAWA_CONFIG || {}).VAPID_PUBLIC_KEY || '';
+const b64u = t => { const r = atob((t + '='.repeat((4 - t.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!VAPID;
+async function pushSub() { try { return await (await navigator.serviceWorker.ready).pushManager.getSubscription(); } catch { return null; } }
+async function pushState() {
+  if (!pushOK()) return IOS && !standalone() ? 'ios' : 'unsupported';
+  if (Notification.permission === 'denied') return 'denied';
+  return (Notification.permission === 'granted' && await pushSub()) ? 'on' : 'off';
 }
-function updNotif() {
+const pushSave = sub => { const j = sub.toJSON(); return sb.rpc('save_push', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }); };
+async function pushOn() {
+  if ((await Notification.requestPermission()) !== 'granted') return false;
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
+  const { error } = await pushSave(sub);
+  if (error) { try { await sub.unsubscribe(); } catch { } throw error; }
+  return true;
+}
+async function pushOff() {
+  const s = await pushSub(); if (!s) return;
+  try { await sb.rpc('del_push', { p_endpoint: s.endpoint }); } catch { }
+  try { await s.unsubscribe(); } catch { }
+}
+let PUSHSYNC = false;
+async function updNotif() {
   const b = $('#nb'); if (!b) return;
-  if (!lsGet(NSEEN)) { lsSet(NSEEN, new Date().toISOString()); }
-  const seen = lsGet(NSEEN) || '', c = notifItems().filter(i => i.t > seen).length;
-  b.hidden = !c; b.textContent = c > 9 ? '9+' : c;
+  const on = (await pushState()) === 'on';
+  b.hidden = !on;
+  // Simpan ulang langganan sekali per sesi agar tetap terdaftar di server
+  if (on && !PUSHSYNC && navigator.onLine) { PUSHSYNC = true; const s = await pushSub(); if (s) pushSave(s).catch(() => { }); }
 }
 function openNotif() {
-  const items = notifItems(), seen = lsGet(NSEEN) || '';
-  const K = { kabar: ['Kabar', 'bell'], agenda: ['Agenda baru', 'calendar'], post: ['Postingan baru', 'image'] };
-  const m = modal(`<h3>Notifikasi</h3>${items.length ? `<div class="nl">${items.map(i => `<button class="ni ${i.t > seen ? 'new' : ''}" data-k="${i.k}"><i class="dt">${ic(K[i.k][1], 20)}</i><div><small>${K[i.k][0]} · ${ago(i.t)}</small><b>${esc(i.x)}</b></div></button>`).join('')}</div>` : '<div class="empty">Belum ada notifikasi</div>'}`);
-  if (items[0]) lsSet(NSEEN, items[0].t);
-  updNotif();
-  m.el.addEventListener('click', e => {
-    const b = e.target.closest('.ni'); if (!b) return;
-    m.close();
-    if (b.dataset.k === 'agenda') go('jadwal');
-    else { if (S.route !== 'beranda') go('beranda'); if (b.dataset.k === 'post') setTimeout(() => $('#feed')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 380); }
+  const m = modal('<h3>Notifikasi</h3><div id="pn"></div>');
+  const draw = async () => {
+    const box = $('#pn', m.el); if (!box) return;
+    const st = await pushState();
+    const P = {
+      on: ['Notifikasi aktif. HP akan berbunyi saat ada kabar, agenda, atau postingan baru.', '<button class="btn" data-p="test">Coba Bunyi</button><button class="btn ghost" data-p="off">Matikan</button>'],
+      off: ['Dapatkan pemberitahuan di HP, lengkap dengan bunyi, saat ada kabar, agenda, atau postingan baru.', '<button class="btn" data-p="on">Aktifkan Notifikasi</button>'],
+      denied: ['Notifikasi sedang diblokir. Buka setelan situs di browser, izinkan Notifikasi, lalu buka aplikasi lagi.', ''],
+      ios: ['Di iPhone, pasang aplikasi ke layar utama dulu, lalu buka dari layar utama dan aktifkan notifikasi di sini.', ''],
+      unsupported: ['Browser ini belum mendukung notifikasi. Coba buka lewat Chrome.', '']
+    }[st];
+    box.innerHTML = `<p class="pnt">${P[0]}</p>${P[1]}<small class="pnh">Bunyinya mengikuti nada notifikasi di HP. Pastikan notifikasi Nawa tidak disenyapkan di setelan HP.</small>`;
+  };
+  m.el.addEventListener('click', async e => {
+    const b = e.target.closest('[data-p]'); if (!b) return;
+    const a = b.dataset.p; b.disabled = true;
+    try {
+      if (a === 'on') {
+        if (!navigator.onLine) toast('Perlu internet untuk mengaktifkan');
+        else if (await pushOn()) { toast('Notifikasi aktif'); PUSHSYNC = true; }
+      } else if (a === 'off') { await pushOff(); toast('Notifikasi dimatikan'); }
+      else if (a === 'test') {
+        const r = await navigator.serviceWorker.ready;
+        await r.showNotification('Nawa', { body: 'Notifikasi berhasil. Alhamdulillah.', icon: 'logo.png', badge: 'icon-192.png', tag: 'nawa-test', vibrate: [120, 60, 120] });
+      }
+    } catch { toast('Belum berhasil. Coba lagi saat online.'); }
+    await draw(); updNotif();
   });
+  draw();
 }
+
+/* Buka halaman tertentu dari ketukan notifikasi */
+const openGo = r => { if (r && ['beranda', 'jadwal'].includes(r) && $('#main')) go(r); };
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'go') openGo(e.data.r); });
+const GO0 = new URLSearchParams(location.search).get('go');
+if (GO0) { try { history.replaceState(null, '', location.pathname); } catch { } let n = 0; const t = setInterval(() => { if ($('#main') || ++n > 40) { clearInterval(t); openGo(GO0); } }, 250); }
 
 /* ---------- Simpan file untuk offline (audio / ebook) ---------- */
 const FILES = 'nawa-files';

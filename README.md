@@ -36,3 +36,7 @@ Mulai v1.2, aplikasi yang sudah terinstal memperbarui diri otomatis (muat ulang 
 
 - `HIJRI_OFFSET` di `config.js` menggeser tanggal Hijriyah (-1, 0, atau 1) bila berbeda dengan penetapan Kemenag.
 - Jadwal sholat dihitung di HP (Pulau Bawean, standar Kemenag RI), bisa selisih 1-2 menit dari jadwal resmi.
+
+
+## Notifikasi push (v2.3)
+Dua berkas ini **tidak ada di zip dan tidak boleh diunggah ke GitHub** karena berisi rahasia: `update-v2.3.sql` (jalankan di Supabase SQL Editor) dan `send-push.ts` (tempel di Supabase Edge Functions, nama fungsi `send-push`, matikan Verify JWT).
