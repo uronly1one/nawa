@@ -6,6 +6,13 @@
 // =====================================================================
 window.NAWA_CHANGELOG = [
   {
+    v: '2.4', t: '29 November 2026',
+    add: [
+      'Tampilan tautan yang menarik saat Nawa dibagikan ke WhatsApp'
+    ],
+    fix: []
+  },
+  {
     v: '2.3', t: '29 November 2026',
     add: [
       'Notifikasi sungguhan: HP berbunyi dan menampilkan pemberitahuan saat ada kabar, agenda, atau postingan baru, meski aplikasi sedang ditutup',

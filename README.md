@@ -15,6 +15,7 @@ PWA nirlaba untuk jama'ah sholawat. Fondasi: **Supabase** + **GitHub Pages**.
 | `update-v1.9.sql` | Tambahan database v1.9 (mode tamu) |
 | `update-v2.0.sql` | Tambahan database v2.0 (Penghitung Sholawat) |
 | `icon-maskable-512.png` | Ikon layar utama Android |
+| `og.jpg` | Gambar pratinjau saat tautan dibagikan ke WhatsApp (1200x630) |
 | `logo.png`, `tile.png` | Logo di dalam aplikasi. `icon-maskable-512.png` dan `icon-180.png` berlatar krem agar layar pembuka Android tidak berkotak |
 
 ## Catatan update aplikasi yang sudah terpasang
