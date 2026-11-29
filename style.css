@@ -486,3 +486,12 @@ body.hasinst .view{padding-bottom:150px}
 
 /* v2.0 — teks kecil di kartu mengikuti warna kartu (kontras mode terang) */
 .sc small,.sc span:not(.chip){color:inherit}
+
+/* v2.2 — layar pembuka: logo sama posisi dengan splash Android, animasi lembut, tahan minimal 1,4 dtk */
+#splash{display:block;background:var(--bg);transition:opacity .55s ease;--lg:min(56vw,240px)}
+#splash img{position:absolute;left:50%;top:50%;width:var(--lg);height:var(--lg);margin:calc(var(--lg) / -2) 0 0 calc(var(--lg) / -2);animation:lgp 2.4s ease-in-out .5s infinite}
+#splash .sp-t{position:absolute;left:0;right:0;top:calc(50% + var(--lg) * .38);text-align:center;opacity:0;animation:spin .6s ease .35s forwards}
+#splash .dots{position:absolute;left:50%;top:calc(50% + var(--lg) * .38 + 44px);margin-left:-21px;opacity:0;animation:spin .6s ease .55s forwards}
+@keyframes lgp{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes spin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash img{animation:none}}
