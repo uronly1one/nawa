@@ -191,7 +191,7 @@ function infoVersi() {
    AUTH
    ===================================================================== */
 let PENDING = null, authRef = null;
-const LOCKED = ['pustaka', 'komunitas', 'dukung', 'profil'];
+const LOCKED = ['jadwal', 'pustaka', 'komunitas', 'profil'];   // Beranda dan Support terbuka untuk tamu
 function needLogin(target) { PENDING = target || null; authModal('login'); }
 function closeAuth() { if (authRef) { authRef.close(); authRef = null; } }
 function guestMode() { S.user = null; S.profile = null; S.admin = false; stopPresence(); shell(); }
@@ -689,7 +689,7 @@ function dukunganView(ls) {
     <p>Nawa dibuat dengan niat berbagi: gratis untuk seluruh jama'ah dan tanpa iklan. Kalau aplikasi ini terasa bermanfaat untuk sholawat dan kegiatan kita, dukunganmu jadi semangat besar bagi pengembang untuk terus merawat dan menambah fitur-fitur baru.</p>
     <p>Berapa pun nilainya sangat berarti, dan doa baikmu sudah lebih dari cukup. Jazakumullahu khairan.</p>
     <div class="qr" id="qr"><div class="empty" style="padding:26px 10px">Memuat QRIS…</div></div>
-    <div id="qa" class="qa"></div>
+    <div id="qa" class="qbt"></div>
     <ol class="how"><li>Simpan gambar QRIS di atas</li><li>Buka aplikasi bank atau e-wallet, pilih Bayar atau Scan QRIS</li><li>Pilih gambar QRIS dari galeri, lalu isi nominal sukarela</li></ol></div>`;
   const qr = $('#qr', ls), qa = $('#qa', ls);
   const draw = url => {

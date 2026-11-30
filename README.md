@@ -45,3 +45,7 @@ Dua berkas ini **tidak ada di zip dan tidak boleh diunggah ke GitHub** karena be
 
 ## v2.5
 Jalankan `update-v2.5.sql` satu kali di Supabase SQL Editor (memindahkan isi Teks Sholawat ke Ebook dan membuat tempat penyimpanan QRIS).
+
+
+## v2.6
+Jalankan `update-v2.6.sql` satu kali di Supabase SQL Editor (tamu boleh membaca menu Support). Menu Jadwal kini khusus anggota.

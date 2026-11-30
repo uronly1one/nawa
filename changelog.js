@@ -6,6 +6,15 @@
 // =====================================================================
 window.NAWA_CHANGELOG = [
   {
+    v: '2.6', t: '30 November 2026',
+    add: [
+      'Menu Support kini terbuka untuk semua pengguna, tanpa perlu daftar'
+    ],
+    fix: [
+      'Menu Jadwal kini khusus pengguna terdaftar'
+    ]
+  },
+  {
     v: '2.5', t: '30 November 2026',
     add: [
       'Dukungan: kode QRIS untuk mendukung pengembang (hanya admin yang dapat memasang atau mengganti)',
