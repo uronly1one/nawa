@@ -192,12 +192,12 @@ function infoVersi() {
    ===================================================================== */
 let PENDING = null, authRef = null;
 const LOCKED = ['jadwal', 'pustaka', 'komunitas', 'profil'];   // Beranda dan Support terbuka untuk tamu
-function needLogin(target) { PENDING = target || null; authModal('login'); }
+function needLogin(target) { PENDING = target || null; authModal('register'); }   // sesi Daftar tampil lebih dulu
 function closeAuth() { if (authRef) { authRef.close(); authRef = null; } }
 function guestMode() { S.user = null; S.profile = null; S.admin = false; stopPresence(); shell(); }
 
 // Login / registrasi sebagai popup mini (muncul saat tamu membuka fitur yang dikunci)
-function authModal(mode = 'login') {
+function authModal(mode = 'register') {
   if (!authRef || !modals.includes(authRef.entry)) authRef = modal('<div id="authbody"></div>');
   const body = $('#authbody', authRef.el), reg = mode === 'register';
   body.innerHTML = `<h3>${reg ? 'Registrasi' : 'Masuk'}</h3>
@@ -400,7 +400,10 @@ const T = {
     { k: 'isi', l: 'Teks bacaan (mis. teks sholawat, boleh kosong bila ada file)', t: 'textarea' }, { k: 'url', l: 'Tautan file (ebook / audio)', t: 'file' }] },
   kelompok: { label: 'Kelompok', fields: [{ k: 'nama', l: 'Nama kelompok', req: 1 }, { k: 'info', l: 'Info', t: 'textarea' }, { k: 'kontak', l: 'Kontak' }] },
   galeri: { label: 'Foto', fields: [{ k: 'judul', l: 'Keterangan' }, { k: 'foto_url', l: 'Foto', t: 'file', img: 1, req: 1 }] },
-  usulan: { label: 'Pesan Acara', fields: [{ k: 'judul', l: 'Nama acara', req: 1 }, { k: 'isi', l: 'Keterangan (tanggal, tempat, dll.)', t: 'textarea' }] },
+  usulan: { label: 'Pesan Acara', title: 'Pesan Acara', btn: 'Pesan', fields: [
+    { k: 'pemohon', l: 'Nama Pemohon', req: 1 }, { k: 'judul', l: 'Nama Acara', req: 1 }, { k: 'tempat', l: 'Nama Tempat', req: 1 },
+    { k: 'jenis', l: 'Jenis Acara', t: 'select', o: ['Sholawatan Bersama', 'Khataman', 'Undangan Khusus'] },
+    { k: 'isi', l: 'Catatan (boleh kosong)', t: 'textarea' }] },
   program: { label: 'Program', fields: [{ k: 'judul', l: 'Nama program', req: 1 }, { k: 'keterangan', l: 'Keterangan', t: 'textarea' }, { k: 'status', l: 'Status (mis. Berjalan / Selesai)' }] },
   donasi: { label: 'Kanal Infaq', fields: [{ k: 'nama_kanal', l: 'Nama kanal (mis. BRI, DANA)', req: 1 }, { k: 'nomor', l: 'Nomor rekening / HP' }, { k: 'atas_nama', l: 'Atas nama' }, { k: 'keterangan', l: 'Keterangan', t: 'textarea' }] },
   laporan: { label: 'Laporan', fields: [{ k: 'judul', l: 'Judul', req: 1 }, { k: 'tanggal', l: 'Tanggal', t: 'date' }, { k: 'isi', l: 'Isi laporan', t: 'textarea' }] }
@@ -421,7 +424,8 @@ async function upload(file) {
 function editor(tb, row) {
   if (needNet()) return;
   const c = T[tb];
-  const m = modal(`<h3>${row ? 'Ubah' : 'Tambah'} ${c.label}</h3><form>${c.fields.map(f => fld(f, row?.[f.k] ?? (tb === 'pustaka' && f.k === 'kategori' && S.arg === 'audio' ? 'audio' : ''))).join('')}<button class="btn">Simpan</button></form>`);
+  const pre = f => tb === 'pustaka' && f.k === 'kategori' && S.arg === 'audio' ? 'audio' : tb === 'usulan' && f.k === 'pemohon' ? (S.profile?.nama || '') : '';
+  const m = modal(`<h3>${c.title || (row ? 'Ubah' : 'Tambah') + ' ' + c.label}</h3><form>${c.fields.map(f => fld(f, row?.[f.k] ?? pre(f))).join('')}<button class="btn">${c.btn || 'Simpan'}</button></form>`);
   $('form', m.el).onsubmit = async e => {
     e.preventDefault(); const b = $('.btn', m.el); b.disabled = true;
     try {
@@ -432,12 +436,20 @@ function editor(tb, row) {
         if (f.req && !v) throw new Error(`${f.l} wajib diisi`);
         o[f.k] = v;
       }
-      if (tb === 'usulan' && !row) { o.user_id = S.user.id; o.nama = S.profile?.nama || 'Anggota'; }
+      if (tb === 'usulan' && !row) { o.user_id = S.user.id; o.nama = S.profile?.nama || 'Admin'; o.foto_url = S.profile?.foto_url || null; o.status = S.admin ? 'disetujui' : 'menunggu'; }
       const { error } = row ? await sb.from(tb).update(o).eq('id', row.id) : await sb.from(tb).insert(o);
       if (error) throw error;
-      m.close(); toast('Tersimpan'); refresh();
-    } catch (err) { toast(msg(err)); b.disabled = false; b.textContent = 'Simpan'; }
+      m.close(); toast(tb === 'usulan' && !row && !S.admin ? 'Pesanan terkirim. Menunggu persetujuan admin' : 'Tersimpan'); refresh();
+    } catch (err) { toast(msg(err)); b.disabled = false; b.textContent = c.btn || 'Simpan'; }
   };
+}
+
+async function setUsulan(id, status) {
+  if (needNet()) return;
+  const { error } = await sb.from('usulan').update({ status }).eq('id', id);
+  if (error) return toast(msg(error));
+  const r = (cache.usulan || []).find(x => x.id === id); if (r) r.status = status;
+  toast(status === 'disetujui' ? 'Pesanan disetujui' : 'Pesanan ditolak'); refresh();
 }
 
 /* ---------- Aksi (event delegation) ---------- */
@@ -446,6 +458,8 @@ function onAction(e) {
   const [a, x, y] = t.dataset.a.split(':');
   if (a === 'go') go(x, y || undefined);
   else if (a === 'arg') go(S.route, x);
+  else if (a === 'appr') setUsulan(y, 'disetujui');
+  else if (a === 'rej') confirmBox('Tolak pesanan ini?', () => setUsulan(y, 'ditolak'), 'Tolak');
   else if (a === 'add') editor(x);
   else if (a === 'ed') editor(x, ROWS[x + ':' + y]);
   else if (a === 'del') confirmBox('Hapus item ini?', async () => {
@@ -598,11 +612,19 @@ V.komunitas = el => {
   }
   load(cur, (rows, err) => {
     const ls = $('#ls', el); if (!ls) return;
-    if (cur === 'usulan') fill(ls, cur, rows, err, r => {
-      const mine = r.user_id === S.user.id;
-      const btn = S.admin || mine ? `<div class="adm"><button class="dl" data-a="del:usulan:${r.id}" aria-label="Hapus">${ic('trash', 18)}</button></div>` : '';
-      return `<div class="card row"><div class="bd"><b>${esc(r.judul)}</b>${r.isi ? `<small>${esc(r.isi)}</small>` : ''}<small>— ${esc(r.nama || 'Anggota')}</small></div>${btn}</div>`;
-    }, 'Belum ada pesanan acara. Ketuk + untuk memesan');
+    if (cur === 'usulan') {
+      const list = rows && S.admin ? [...rows].sort((x, y) => (y.status === 'menunggu') - (x.status === 'menunggu')) : rows;
+      fill(ls, cur, list, err, r => {
+        const mine = r.user_id === S.user.id, st = r.status || 'disetujui', nm = r.pemohon || r.nama || 'Anggota';
+        const av = r.foto_url ? `<img src="${esc(r.foto_url)}" alt="">` : esc(nm[0].toUpperCase());
+        const chip = st === 'menunggu' ? '<span class="stc w">Menunggu persetujuan</span>' : st === 'ditolak' ? '<span class="stc x">Ditolak</span>' : '';
+        const del = S.admin || mine ? `<div class="adm"><button class="dl" data-a="del:usulan:${r.id}" aria-label="Hapus">${ic('trash', 18)}</button></div>` : '';
+        const act = S.admin && st === 'menunggu' ? `<div class="aprow"><button class="btn sm" data-a="appr:usulan:${r.id}">Setujui</button><button class="btn ghost sm" data-a="rej:usulan:${r.id}">Tolak</button></div>` : '';
+        return `<div class="card uc"><div class="uh"><div class="uav">${av}</div><div class="bd"><b>${esc(nm)}</b>${chip || ''}</div>${del}</div>
+          <b class="ut">${esc(r.judul)}</b>
+          <small>${esc(r.jenis || 'Acara')}${r.tempat ? ' · ' + esc(r.tempat) : ''}</small>${r.isi ? `<small class="ucn">${esc(r.isi)}</small>` : ''}${act}</div>`;
+      }, 'Belum ada pesanan acara. Ketuk + untuk memesan');
+    }
     else fill(ls, cur, rows, err, r => `<div class="card row"><div class="dt">${ic('heart', 24)}</div><div class="bd"><b>${esc(r.judul)}</b>${r.status ? `<small>Status: ${esc(r.status)}</small>` : ''}${r.keterangan ? `<small>${esc(r.keterangan)}</small>` : ''}</div>${admBtns(cur, r)}</div>`, 'Belum ada program');
   });
 };

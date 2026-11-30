@@ -49,3 +49,7 @@ Jalankan `update-v2.5.sql` satu kali di Supabase SQL Editor (memindahkan isi Tek
 
 ## v2.6
 Jalankan `update-v2.6.sql` satu kali di Supabase SQL Editor (tamu boleh membaca menu Support). Menu Jadwal kini khusus anggota.
+
+
+## v2.7
+Jalankan `update-v2.7.sql` satu kali di Supabase SQL Editor (format Pesan Acara baru dan persetujuan admin).

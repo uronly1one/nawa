@@ -513,3 +513,19 @@ body.hasinst .view{padding-bottom:150px}
 .qbt:empty{display:none}
 .qbt .btn+.btn{margin-top:10px}
 .how{margin:18px 0 0;padding-left:20px;color:var(--mu);font-size:13.5px;line-height:1.6}
+
+/* v2.7 — Pesan Acara */
+.uc{display:block;padding:16px}
+.uh{display:flex;align-items:center;gap:11px}
+.uh .bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.uav{width:42px;height:42px;border-radius:50%;flex:none;overflow:hidden;display:grid;place-items:center;background:var(--sf2);color:var(--pr);font-weight:700}
+.uav img{width:100%;height:100%;object-fit:cover}
+.ut{display:block;margin-top:12px;font-size:16.5px}
+.uc small{display:block;margin-top:4px}
+.ucn{white-space:pre-wrap;color:var(--tx)}
+.stc{display:inline-block;align-self:flex-start;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:700}
+.stc.w{background:#f1e5c8;color:#6b5420}.stc.x{background:#f0d6d3;color:#8a3a33}
+:root[data-theme=dark] .stc.w{background:#4a4023;color:#ead9a4}:root[data-theme=dark] .stc.x{background:#4a2a28;color:#efc4bf}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .stc.w{background:#4a4023;color:#ead9a4}:root:not([data-theme=light]) .stc.x{background:#4a2a28;color:#efc4bf}}
+.aprow{display:flex;gap:10px;margin-top:14px}
+.aprow .btn{flex:1;padding:10px 12px;font-size:14px}

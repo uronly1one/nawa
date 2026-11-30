@@ -6,6 +6,15 @@
 // =====================================================================
 window.NAWA_CHANGELOG = [
   {
+    v: '2.7', t: '1 Desember 2026',
+    add: [
+      'Peningkatan fitur'
+    ],
+    fix: [
+      'Perbaikan bug dan peningkatan performa'
+    ]
+  },
+  {
     v: '2.6', t: '30 November 2026',
     add: [
       'Menu Support kini terbuka untuk semua pengguna, tanpa perlu daftar'
