@@ -122,25 +122,33 @@ let dip = null;
 const UA = navigator.userAgent;
 const IOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const MOBILE_FF = /firefox/i.test(UA) && /android/i.test(UA);
+const ANDROID = /android/i.test(UA);
+const INAPP = /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|TikTok|musical_ly|Snapchat|WhatsApp|; wv\)/i.test(UA);
+try { localStorage.removeItem('nawa_installed'); } catch { }   // catatan lama yang bikin popup tak muncul
 const standalone = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { } };
 const ssGet = k => { try { return sessionStorage.getItem(k); } catch { return null; } };
 const ssSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch { } };
 
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); dip = e; setTimeout(() => installSheet('prompt'), 1500); });
+const T_PROMPT = 'Pasang di layar utama HP agar lebih mudah dibuka, seperti aplikasi biasa.';
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); dip = e;
+  const t = $('#isheet small'); if (t) t.textContent = T_PROMPT;     // popup petunjuk sudah tampil: ubah jadi tombol install asli
+  else setTimeout(() => installSheet('prompt'), 1500);
+});
 addEventListener('appinstalled', () => {
-  dip = null; lsSet('nawa_installed', '1'); hideSheet();
+  dip = null; hideSheet();
   $$('#inst,[data-a="install"]').forEach(x => x.remove());
 });
 
 // Popup Instal: muncul di browser (bukan di aplikasi yang sudah terpasang), hilang setelah terpasang
 function hideSheet() { const e = $('#isheet'); document.body.classList.remove('hasinst'); if (!e) return; e.classList.remove('on'); setTimeout(() => e.remove(), 400); }
 function installSheet(kind) {
-  if (standalone() || lsGet('nawa_installed') || $('#isheet')) return;
+  if (standalone() || $('#isheet')) return;
   const prompt = kind === 'prompt' && dip;
   const e = document.createElement('div'); e.id = 'isheet'; e.className = 'isheet';
-  e.innerHTML = `<img src="tile.png" alt=""><div class="tx"><b>Pasang Aplikasi Nawa</b><small>${prompt ? 'Pasang di layar utama HP agar lebih mudah dibuka, seperti aplikasi biasa.' : 'Ketuk tombol di bawah untuk melihat cara memasangnya di layar utama HP.'}</small></div>
+  e.innerHTML = `<img src="tile.png" alt=""><div class="tx"><b>Pasang Aplikasi Nawa</b><small>${prompt ? T_PROMPT : INAPP ? 'Link ini terbuka di dalam aplikasi lain. Ketuk tombol di bawah untuk melihat cara membukanya di Chrome.' : 'Ketuk tombol di bawah untuk melihat cara memasangnya. Sudah terpasang? Buka dari ikon di layar utama.'}</small></div>
     <div class="acts"><button class="btn" id="is-go">Install Aplikasi</button></div>`;
   document.body.appendChild(e); document.body.classList.add('hasinst');
   requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('on')));
@@ -152,15 +160,20 @@ function installSheet(kind) {
   };
 }
 // Peramban yang tidak punya tombol instal otomatis (iPhone/iPad, Firefox Android): tampilkan petunjuk
-addEventListener('load', () => { if ((IOS || MOBILE_FF) && !standalone()) setTimeout(() => installSheet('manual'), 2200); });
+addEventListener('load', () => {
+  if (standalone() || !(IOS || ANDROID)) return;
+  // iPhone, Firefox, dan browser mini: langsung. Chrome: tunggu sinyal install ±3 detik, bila tak datang tampilkan petunjuk.
+  setTimeout(() => { if (!dip) installSheet('manual'); }, (IOS || MOBILE_FF || INAPP) ? 2200 : 3000);
+});
 
 function installHelp() {
   const steps = IOS
     ? '<div><b>iPhone / iPad (Safari)</b><ol><li>Ketuk tombol Bagikan (kotak dengan panah ke atas) di bagian bawah layar</li><li>Geser ke bawah, pilih "Tambah ke Layar Utama"</li><li>Ketuk Tambah</li></ol><small style="margin-top:8px">Jika bukan Safari, buka dulu link aplikasi ini di Safari.</small></div>'
     : '<div><b>Android</b><ol><li>Ketuk menu ⋮ (tiga titik) di pojok kanan atas browser</li><li>Pilih "Instal aplikasi" atau "Tambahkan ke layar utama"</li><li>Ketuk Instal</li></ol></div>';
+  const inapp = INAPP ? '<div><b>Buka di Chrome dulu</b><ol><li>Ketuk menu ⋮ (tiga titik) di pojok layar</li><li>Pilih "Buka di Chrome" atau "Buka di browser"</li><li>Setelah terbuka, ketuk Install Aplikasi</li></ol></div>' : '';
   const m = modal(`<h3>Cara Install Aplikasi</h3>${standalone() ? '<p>Aplikasi sudah terpasang di perangkat ini.</p>' : `
     ${dip ? '<button class="btn" id="do-inst">Install Aplikasi</button>' : ''}
-    <div class="steps">${steps}</div>`}`);
+    <div class="steps">${inapp}${steps}</div><small class="mu" style="display:block;margin-top:10px">Sudah terpasang? Buka Nawa dari ikon di layar utama HP.</small>`}`);
   const b = $('#do-inst', m.el);
   if (b) b.onclick = async () => { const d = dip; dip = null; m.close(); try { d.prompt(); await d.userChoice; } catch { } };
 }
