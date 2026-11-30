@@ -48,7 +48,9 @@ document.addEventListener('copy', e => { if (!inField(e.target)) e.preventDefaul
 /* ---------- State ---------- */
 const S = { user: null, profile: null, admin: false, route: 'beranda', arg: null };
 const cache = {}; const ROWS = {}; const modals = [];
-const DEF = { pustaka: 'teks', komunitas: 'user', dukung: 'program' };
+const DEF = { pustaka: 'ebook', komunitas: 'user', dukung: 'dukungan' };
+// Tautan lama (notifikasi/riwayat) diarahkan ke letak baru
+const LEG = { 'pustaka:teks': ['pustaka', 'ebook'], 'komunitas:galeri': ['pustaka', 'galeri'], 'dukung:program': ['komunitas', 'program'] };
 const ORDER = ['beranda', 'jadwal', 'pustaka', 'komunitas', 'dukung', 'profil'];
 const NAV = [['beranda', 'Beranda', 'home'], ['jadwal', 'Jadwal', 'calendar'], ['pustaka', 'Pustaka', 'book'], ['komunitas', 'Komunitas', 'users'], ['dukung', 'Support', 'heart']];
 const app = $('#app');
@@ -345,6 +347,7 @@ function shell() {
 
 function go(r, arg, still, fromPop) {
   const main = $('#main'); if (!main) return;
+  if (LEG[r + ':' + arg]) [r, arg] = LEG[r + ':' + arg];
   if (!S.user && LOCKED.includes(r)) { needLogin({ r, arg }); return; }
   const prev = ORDER.indexOf(S.route), st = main.scrollTop;
   const was = S.route;
@@ -393,13 +396,13 @@ const T = {
     { k: 'hari', l: 'Hari (untuk rutinan, mis. Malam Jumat)' }, { k: 'tanggal', l: 'Tanggal (untuk acara tertentu)', t: 'date' },
     { k: 'waktu', l: 'Jam' }, { k: 'lokasi', l: 'Lokasi' }, { k: 'keterangan', l: 'Keterangan', t: 'textarea' }] },
   pustaka: { label: 'Pustaka', fields: [
-    { k: 'judul', l: 'Judul', req: 1 }, { k: 'kategori', l: 'Kategori', t: 'select', o: ['teks', 'ebook', 'audio'] },
-    { k: 'isi', l: 'Teks (untuk kategori teks)', t: 'textarea' }, { k: 'url', l: 'Tautan file (ebook / audio)', t: 'file' }] },
+    { k: 'judul', l: 'Judul', req: 1 }, { k: 'kategori', l: 'Kategori', t: 'select', o: ['ebook', 'audio'] },
+    { k: 'isi', l: 'Teks bacaan (mis. teks sholawat, boleh kosong bila ada file)', t: 'textarea' }, { k: 'url', l: 'Tautan file (ebook / audio)', t: 'file' }] },
   kelompok: { label: 'Kelompok', fields: [{ k: 'nama', l: 'Nama kelompok', req: 1 }, { k: 'info', l: 'Info', t: 'textarea' }, { k: 'kontak', l: 'Kontak' }] },
   galeri: { label: 'Foto', fields: [{ k: 'judul', l: 'Keterangan' }, { k: 'foto_url', l: 'Foto', t: 'file', img: 1, req: 1 }] },
-  usulan: { label: 'Usulan', fields: [{ k: 'judul', l: 'Judul usulan', req: 1 }, { k: 'isi', l: 'Isi usulan', t: 'textarea' }] },
+  usulan: { label: 'Pesan Acara', fields: [{ k: 'judul', l: 'Nama acara', req: 1 }, { k: 'isi', l: 'Keterangan (tanggal, tempat, dll.)', t: 'textarea' }] },
   program: { label: 'Program', fields: [{ k: 'judul', l: 'Nama program', req: 1 }, { k: 'keterangan', l: 'Keterangan', t: 'textarea' }, { k: 'status', l: 'Status (mis. Berjalan / Selesai)' }] },
-  donasi: { label: 'Kanal Donasi', fields: [{ k: 'nama_kanal', l: 'Nama kanal (mis. BRI, DANA)', req: 1 }, { k: 'nomor', l: 'Nomor rekening / HP' }, { k: 'atas_nama', l: 'Atas nama' }, { k: 'keterangan', l: 'Keterangan', t: 'textarea' }] },
+  donasi: { label: 'Kanal Infaq', fields: [{ k: 'nama_kanal', l: 'Nama kanal (mis. BRI, DANA)', req: 1 }, { k: 'nomor', l: 'Nomor rekening / HP' }, { k: 'atas_nama', l: 'Atas nama' }, { k: 'keterangan', l: 'Keterangan', t: 'textarea' }] },
   laporan: { label: 'Laporan', fields: [{ k: 'judul', l: 'Judul', req: 1 }, { k: 'tanggal', l: 'Tanggal', t: 'date' }, { k: 'isi', l: 'Isi laporan', t: 'textarea' }] }
 };
 function fld(f, v = '') {
@@ -418,7 +421,7 @@ async function upload(file) {
 function editor(tb, row) {
   if (needNet()) return;
   const c = T[tb];
-  const m = modal(`<h3>${row ? 'Ubah' : 'Tambah'} ${c.label}</h3><form>${c.fields.map(f => fld(f, row?.[f.k] ?? '')).join('')}<button class="btn">Simpan</button></form>`);
+  const m = modal(`<h3>${row ? 'Ubah' : 'Tambah'} ${c.label}</h3><form>${c.fields.map(f => fld(f, row?.[f.k] ?? (tb === 'pustaka' && f.k === 'kategori' && S.arg === 'audio' ? 'audio' : ''))).join('')}<button class="btn">Simpan</button></form>`);
   $('form', m.el).onsubmit = async e => {
     e.preventDefault(); const b = $('.btn', m.el); b.disabled = true;
     try {
@@ -475,8 +478,8 @@ const V = {};
 
 V.beranda = el => {
   const name = S.admin ? 'Admin' : S.user ? first(S.profile?.nama) : 'Sahabat Nawa';
-  const qa = [['Jadwal', 'calendar', 'go:jadwal'], ['Teks Sholawat', 'book', 'go:pustaka:teks'], ['Audio', 'music', 'go:pustaka:audio'],
-              ['Galeri', 'image', 'go:komunitas:galeri'], ['Donasi', 'heart', 'go:dukung:donasi'], ['Usulan', 'users', 'go:komunitas:usulan']];
+  const qa = [['Jadwal', 'calendar', 'go:jadwal'], ['Ebook', 'book', 'go:pustaka:ebook'], ['Audio', 'music', 'go:pustaka:audio'],
+              ['Galeri', 'image', 'go:pustaka:galeri'], ['Infaq', 'heart', 'go:dukung:donasi'], ['Pesan Acara', 'users', 'go:komunitas:usulan']];
   el.innerHTML = `<div class="tkw"><div class="ticker"><div class="tk-ic">📢</div><div class="tk-win st" id="tk">Memuat kabar…</div></div></div>
     <div class="pad stg">
       <div class="greet"><div class="gt"><small>Assalamu'alaikum,</small><h2>${esc(name)}</h2><small class="tg">Bersholawat bersama, hati jadi tenang</small></div>
@@ -532,24 +535,35 @@ V.jadwal = el => {
 
 V.pustaka = el => {
   const cur = S.arg;
-  el.innerHTML = head('Pustaka', 'Teks, ebook, dan audio jama\'ah') +
-    seg([['teks', 'Teks Sholawat'], ['ebook', 'Ebook'], ['audio', 'Audio']], cur) +
-    `<div class="pad stg" id="ls">${SK}</div>` + fab('pustaka');
+  el.innerHTML = head('Pustaka', 'Ebook, audio, dan galeri jama\'ah') +
+    seg([['ebook', 'Ebook'], ['audio', 'Audio'], ['galeri', 'Galeri']], cur) +
+    `<div class="pad stg" id="ls">${SK}</div>` + (cur === 'galeri' ? fab('galeri') : fab('pustaka'));
+  if (cur === 'galeri') return load('galeri', (rows, err) => {
+    const ls = $('#ls', el); if (!ls) return;
+    if (err) return fill(ls, 'galeri', rows, err, () => '', '');
+    rows.forEach(r => ROWS['galeri:' + r.id] = r);
+    ls.className = 'pad';
+    ls.innerHTML = rows.length ? `<div class="gal">${rows.map((r, i) => `<figure style="animation-delay:${Math.min(i, 8) * 45}ms"><img loading="lazy" src="${esc(r.foto_url)}" alt="" data-a="img:${r.id}">${r.judul ? `<figcaption>${esc(r.judul)}</figcaption>` : ''}${admBtns('galeri', r)}</figure>`).join('')}</div>` : '<div class="empty">Belum ada foto</div>';
+  });
   load('pustaka', (rows, err) => {
     const ls = $('#ls', el); if (!ls) return;
-    const list = rows ? rows.filter(r => r.kategori === cur) : rows;
-    const icon = { teks: 'book', ebook: 'file', audio: 'music' }[cur];
-    fill(ls, 'pustaka', list, err, r => `<div class="card row tap" data-a="open:pustaka:${r.id}"><div class="dt">${ic(icon, 24)}</div><div class="bd"><b>${esc(r.judul)}</b><small>${r.isi ? esc(r.isi.slice(0, 70)) + '…' : esc(r.kategori)}</small></div>${admBtns('pustaka', r)}</div>`, 'Belum ada isi pada kategori ini');
+    // kategori lama "teks" ikut tampil di Ebook (sebelum data dipindah di database)
+    const list = rows ? rows.filter(r => cur === 'ebook' ? (r.kategori === 'ebook' || r.kategori === 'teks') : r.kategori === cur) : rows;
+    fill(ls, 'pustaka', list, err, r => {
+      const icon = cur === 'audio' ? 'music' : (r.isi && !r.url ? 'book' : 'file');
+      return `<div class="card row tap" data-a="open:pustaka:${r.id}"><div class="dt">${ic(icon, 24)}</div><div class="bd"><b>${esc(r.judul)}</b><small>${r.isi ? esc(r.isi.slice(0, 70)) + '…' : esc(r.kategori === 'teks' ? 'ebook' : r.kategori)}</small></div>${admBtns('pustaka', r)}</div>`;
+    }, 'Belum ada isi pada kategori ini');
   });
 };
 function openItem(r) {
   if (!r) return;
   const file = (r.kategori === 'audio' || r.kategori === 'ebook') && /^https?:/i.test(r.url || '');
   let body = '';
-  if (r.kategori === 'teks') body = `<div class="txt arab" dir="auto">${esc(r.isi || '')}</div>`;
+  const bacaan = r.kategori === 'teks' || (r.kategori === 'ebook' && r.isi && !r.url);
+  if (bacaan) body = `<div class="txt arab" dir="auto">${esc(r.isi || '')}</div>`;
   else if (r.kategori === 'audio' && r.url) body = `<audio controls preload="none" src="${esc(r.url)}" id="au"></audio>`;
   else if (r.url) body = `<a class="btn" id="ob" style="display:block;text-align:center;text-decoration:none" href="${esc(r.url)}" target="_blank" rel="noopener">Buka ${esc(r.kategori)}</a>`;
-  if (r.kategori !== 'teks' && r.isi) body = `<p class="txt">${esc(r.isi)}</p>` + body;
+  if (!bacaan && r.isi) body = `<p class="txt">${esc(r.isi)}</p>` + body;
   if (file) body += `<button class="btn ghost" id="sv" style="margin-top:12px">Simpan untuk offline</button><small class="mu" id="svn" style="display:block;text-align:center;margin-top:8px"></small>`;
   const m = modal(`<h3>${esc(r.judul)}</h3>${body || '<p class="mu">Belum ada isi.</p>'}`);
   if (!file) return;
@@ -575,8 +589,8 @@ function openItem(r) {
 
 V.komunitas = el => {
   const cur = S.arg;
-  el.innerHTML = head('Komunitas', 'Pengguna, usulan, dan galeri kegiatan') + seg([['user', 'User'], ['usulan', 'Papan Usulan'], ['galeri', 'Galeri']], cur) +
-    `<div class="pad stg" id="ls">${SK}</div>` + (cur === 'usulan' ? `<button class="fab" data-a="add:usulan" aria-label="Kirim usulan">${ic('plus', 26)}</button>` : cur === 'galeri' ? fab(cur) : '');
+  el.innerHTML = head('Komunitas', 'Pengguna, pesan acara, dan program') + seg([['user', 'User'], ['usulan', 'Pesan Acara'], ['program', 'Program']], cur) +
+    `<div class="pad stg" id="ls">${SK}</div>` + (cur === 'usulan' ? `<button class="fab" data-a="add:usulan" aria-label="Pesan acara">${ic('plus', 26)}</button>` : cur === 'program' ? fab(cur) : '');
   if (cur === 'user') {
     if (S.admin) load('profiles', (rows, err) => { const ls = $('#ls', el); if (err && ls) ls.innerHTML = `<div class="empty">Gagal memuat.<br>${esc(msg(err))}</div>`; else renderUsers(); });
     else renderUsers();
@@ -588,13 +602,8 @@ V.komunitas = el => {
       const mine = r.user_id === S.user.id;
       const btn = S.admin || mine ? `<div class="adm"><button class="dl" data-a="del:usulan:${r.id}" aria-label="Hapus">${ic('trash', 18)}</button></div>` : '';
       return `<div class="card row"><div class="bd"><b>${esc(r.judul)}</b>${r.isi ? `<small>${esc(r.isi)}</small>` : ''}<small>— ${esc(r.nama || 'Anggota')}</small></div>${btn}</div>`;
-    }, 'Belum ada usulan. Ketuk + untuk mengirim');
-    else {
-      if (err) return fill(ls, cur, rows, err, () => '', '');
-      rows.forEach(r => ROWS['galeri:' + r.id] = r);
-      ls.className = 'pad';
-      ls.innerHTML = rows.length ? `<div class="gal">${rows.map((r, i) => `<figure style="animation-delay:${Math.min(i, 8) * 45}ms"><img loading="lazy" src="${esc(r.foto_url)}" alt="" data-a="img:${r.id}">${r.judul ? `<figcaption>${esc(r.judul)}</figcaption>` : ''}${admBtns('galeri', r)}</figure>`).join('')}</div>` : '<div class="empty">Belum ada foto</div>';
-    }
+    }, 'Belum ada pesanan acara. Ketuk + untuk memesan');
+    else fill(ls, cur, rows, err, r => `<div class="card row"><div class="dt">${ic('heart', 24)}</div><div class="bd"><b>${esc(r.judul)}</b>${r.status ? `<small>Status: ${esc(r.status)}</small>` : ''}${r.keterangan ? `<small>${esc(r.keterangan)}</small>` : ''}</div>${admBtns(cur, r)}</div>`, 'Belum ada program');
   });
 };
 
@@ -638,14 +647,74 @@ function renderUsers() {
 }
 function openImg(r) { if (r) modal(`<div class="lb"><img src="${esc(r.foto_url)}" alt="">${r.judul ? `<p style="margin-top:10px">${esc(r.judul)}</p>` : ''}</div>`); }
 
+/* ---------- Dukungan (QRIS untuk developer) ---------- */
+async function showQris(box, url) {
+  if (!url) { box.innerHTML = '<div class="empty" style="padding:26px 10px">QRIS belum dipasang</div>'; return; }
+  let src = url; const cached = await fileGet(url);
+  if (cached) src = URL.createObjectURL(cached);
+  box.innerHTML = `<img src="${esc(src)}" alt="QRIS dukungan untuk pengembang Nawa">`;
+  if (!cached && navigator.onLine && /^https?:/i.test(url)) (async () => { try { const r = await fetch(url); if (r.ok) await (await caches.open(FILES)).put(url, r); } catch { } })();
+}
+async function qrisSave(url) {
+  try {
+    let b = await fileGet(url);
+    if (!b) { const r = await fetch(url); if (!r.ok) throw 0; b = await r.blob(); }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'QRIS-Nawa.' + ((b.type || '').split('/')[1] || 'png').replace('jpeg', 'jpg');
+    document.body.appendChild(a); a.click(); a.remove(); toast('Gambar QRIS disimpan');
+  } catch { window.open(url, '_blank'); }
+}
+async function qrisUpload(file, done) {
+  if (needNet()) return;
+  if (!file || !/^image\//.test(file.type)) return toast('Pilih file gambar');
+  try {
+    toast('Mengunggah…');
+    let blob = file;
+    if (file.size > 1500000) { blob = await shrink(file); if (!blob) throw new Error('Gambar terlalu besar'); }
+    const ext = ({ 'image/png': 'png', 'image/webp': 'webp' })[blob.type] || 'jpg';
+    const path = `qris/qris_${Date.now()}.${ext}`;
+    const up = await sb.storage.from('media').upload(path, blob, { contentType: blob.type || 'image/jpeg' });
+    if (up.error) throw up.error;
+    const url = sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+    const old = lsRead('qris');
+    const { error } = await sb.from('app_settings').upsert({ key: 'qris_url', value: url, updated_at: new Date().toISOString() });
+    if (error) throw error;
+    lsSave('qris', url);
+    const o = old && old.split('/media/')[1]; if (o) sb.storage.from('media').remove([decodeURIComponent(o.split('?')[0])]).catch(() => { });
+    toast('QRIS tersimpan'); done(url);
+  } catch (e) { toast(msg(e)); }
+}
+function dukunganView(ls) {
+  ls.innerHTML = `<div class="card sup">
+    <div class="sup-h">${ic('heart', 26)}<h3>Dukung Pengembang Nawa</h3></div>
+    <p>Nawa dibuat dengan niat berbagi: gratis untuk seluruh jama'ah dan tanpa iklan. Kalau aplikasi ini terasa bermanfaat untuk sholawat dan kegiatan kita, dukunganmu jadi semangat besar bagi pengembang untuk terus merawat dan menambah fitur-fitur baru.</p>
+    <p>Berapa pun nilainya sangat berarti, dan doa baikmu sudah lebih dari cukup. Jazakumullahu khairan.</p>
+    <div class="qr" id="qr"><div class="empty" style="padding:26px 10px">Memuat QRIS…</div></div>
+    <div id="qa" class="qa"></div>
+    <ol class="how"><li>Simpan gambar QRIS di atas</li><li>Buka aplikasi bank atau e-wallet, pilih Bayar atau Scan QRIS</li><li>Pilih gambar QRIS dari galeri, lalu isi nominal sukarela</li></ol></div>`;
+  const qr = $('#qr', ls), qa = $('#qa', ls);
+  const draw = url => {
+    showQris(qr, url);
+    qa.innerHTML = (url ? '<button class="btn" id="qs">Simpan Gambar QRIS</button>' : '') +
+      (S.admin ? `<button class="btn ghost" id="qu">${url ? 'Ganti QRIS' : 'Unggah QRIS'}</button><input type="file" id="qf" accept="image/*" hidden>` : '');
+    const qs = $('#qs', qa); if (qs) qs.onclick = () => qrisSave(url);
+    const qu = $('#qu', qa), qf = $('#qf', qa);
+    if (qu) { qu.onclick = () => qf.click(); qf.onchange = () => qrisUpload(qf.files[0], u => draw(u)); }
+  };
+  draw(lsRead('qris') || null);
+  if (navigator.onLine) sb.from('app_settings').select('value').eq('key', 'qris_url').maybeSingle().then(({ data, error }) => {
+    if (error || !$('#qr', ls)) return;
+    const u = data?.value || null; if (u !== (lsRead('qris') || null)) { lsSave('qris', u); draw(u); }
+  });
+}
+
 V.dukung = el => {
   const cur = S.arg;
-  el.innerHTML = head('Support', 'Program sosial, donasi, dan laporan kegiatan') + seg([['program', 'Program Sosial'], ['donasi', 'Donasi / Infak'], ['laporan', 'Laporan']], cur) +
-    `<div class="pad stg" id="ls">${SK}</div>` + fab(cur);
+  el.innerHTML = head('Support', 'Dukungan, infaq, dan laporan kegiatan') + seg([['dukungan', 'Dukungan'], ['donasi', 'Infaq'], ['laporan', 'Laporan']], cur) +
+    `<div class="pad stg" id="ls">${SK}</div>` + (cur === 'dukungan' ? '' : fab(cur));
+  if (cur === 'dukungan') return dukunganView($('#ls', el));
   load(cur, (rows, err) => {
     const ls = $('#ls', el); if (!ls) return;
-    if (cur === 'program') fill(ls, cur, rows, err, r => `<div class="card row"><div class="dt">${ic('heart', 24)}</div><div class="bd"><b>${esc(r.judul)}</b>${r.status ? `<small>Status: ${esc(r.status)}</small>` : ''}${r.keterangan ? `<small>${esc(r.keterangan)}</small>` : ''}</div>${admBtns(cur, r)}</div>`, 'Belum ada program');
-    else if (cur === 'donasi') fill(ls, cur, rows, err, r => `<div class="card row"><div class="bd"><b>${esc(r.nama_kanal)}</b>${r.nomor ? `<b style="font-size:18px;letter-spacing:.5px;margin-top:2px">${esc(r.nomor)}</b>` : ''}${r.atas_nama ? `<small>a.n. ${esc(r.atas_nama)}</small>` : ''}${r.keterangan ? `<small>${esc(r.keterangan)}</small>` : ''}</div>${r.nomor ? `<div class="adm"><button data-a="copy" data-v="${esc(r.nomor)}" aria-label="Salin">${ic('copy', 18)}</button></div>` : ''}${admBtns(cur, r)}</div>`, 'Belum ada kanal donasi');
+    if (cur === 'donasi') fill(ls, cur, rows, err, r => `<div class="card row"><div class="bd"><b>${esc(r.nama_kanal)}</b>${r.nomor ? `<b style="font-size:18px;letter-spacing:.5px;margin-top:2px">${esc(r.nomor)}</b>` : ''}${r.atas_nama ? `<small>a.n. ${esc(r.atas_nama)}</small>` : ''}${r.keterangan ? `<small>${esc(r.keterangan)}</small>` : ''}</div>${r.nomor ? `<div class="adm"><button data-a="copy" data-v="${esc(r.nomor)}" aria-label="Salin">${ic('copy', 18)}</button></div>` : ''}${admBtns(cur, r)}</div>`, 'Belum ada kanal infaq');
     else fill(ls, cur, rows, err, r => `<div class="card row"><div class="bd"><b>${esc(r.judul)}</b>${r.tanggal ? `<small>${esc(fmtDate(r.tanggal))}</small>` : ''}${r.isi ? `<small class="txt" style="margin-top:6px;white-space:pre-wrap">${esc(r.isi)}</small>` : ''}</div>${admBtns(cur, r)}</div>`, 'Belum ada laporan');
   });
 };
@@ -668,6 +737,7 @@ V.profil = el => {
       ${standalone() ? '' : `<button class="lrow" data-a="install">${ic('download')}Cara Install Aplikasi</button>`}
       <button class="lrow" data-a="update">${ic('refresh')}Periksa Pembaruan</button>
       <button class="lrow" data-a="info">${ic('info')}Info Versi · Ver. ${esc(C.VERSION)}</button>
+      <button class="lrow" data-a="go:dukung:dukungan">${ic('heart')}Support Developer</button>
       <button class="lrow out" data-a="logout">${ic('logout')}Keluar</button></div>
   </div>`;
   if (S.admin) load('pengumuman', rows => {

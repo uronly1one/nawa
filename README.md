@@ -41,3 +41,7 @@ Mulai v1.2, aplikasi yang sudah terinstal memperbarui diri otomatis (muat ulang 
 
 ## Notifikasi push (v2.3)
 Dua berkas ini **tidak ada di zip dan tidak boleh diunggah ke GitHub** karena berisi rahasia: `update-v2.3.sql` (jalankan di Supabase SQL Editor) dan `send-push.ts` (tempel di Supabase Edge Functions, nama fungsi `send-push`, matikan Verify JWT).
+
+
+## v2.5
+Jalankan `update-v2.5.sql` satu kali di Supabase SQL Editor (memindahkan isi Teks Sholawat ke Ebook dan membuat tempat penyimpanan QRIS).

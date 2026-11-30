@@ -6,6 +6,21 @@
 // =====================================================================
 window.NAWA_CHANGELOG = [
   {
+    v: '2.5', t: '30 November 2026',
+    add: [
+      'Dukungan: kode QRIS untuk mendukung pengembang (hanya admin yang dapat memasang atau mengganti)',
+      'Tombol Support Developer di Profil',
+      'Galeri kini ada di menu Pustaka',
+      'Program kini ada di menu Komunitas'
+    ],
+    fix: [
+      'Isi Teks Sholawat dipindahkan ke Ebook',
+      'Papan Usulan menjadi Pesan Acara',
+      'Donasi / Infak menjadi Infaq',
+      'Popup install kini selalu muncul di browser, termasuk setelah aplikasi pernah dipasang atau dihapus'
+    ]
+  },
+  {
     v: '2.4', t: '29 November 2026',
     add: [
       'Tampilan tautan yang menarik saat Nawa dibagikan ke WhatsApp'
