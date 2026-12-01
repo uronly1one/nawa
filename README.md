@@ -61,3 +61,9 @@ Jalankan `update-v2.7.sql` satu kali di Supabase SQL Editor (format Pesan Acara 
 - Profil: alamat tidak bisa diubah (tombol Simpan Alamat dihapus).
 - Registrasi dengan akun yang sudah ada → popup "Akun sudah terdaftar, silakan login!".
 - Jalankan `update-v2.8.sql` di Supabase SQL Editor (hapus Pesan Acara hanya admin, juga di database).
+
+## v2.9
+- Beranda: kartu ke-5 "Banner" (PNG, hanya admin yang bisa unggah/ganti/hapus; tamu & anggota hanya melihat).
+- Pencarian User di Komunitas hanya tampil untuk admin.
+- Isi Info Versi dibuat ringkas seperti v2.7 (peningkatan fitur / perbaikan bug dan performa) dan dijaga konsisten tiap revisi.
+- Tidak ada SQL baru (memakai tabel app_settings yang sudah ada).

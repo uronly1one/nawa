@@ -546,3 +546,11 @@ body.hasinst .view{padding-bottom:150px}
 .ir b{font-size:15px;font-weight:600;word-break:break-word}
 .ui .stc{align-self:center;background:var(--sf2);color:var(--mu)}
 .ui .stc.g{background:#d6ecd9;color:#1f5a2b}
+
+/* v2.9 banner */
+.sc.c-bn{padding:0;background:var(--sf2);color:var(--tx)}
+.sc.c-bn>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.bn-empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--mu);text-align:center;padding:18px}
+.bn-empty b{color:var(--tx);font-size:15px}
+.bna{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.bna button{padding:7px 14px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font-size:12.5px;font-weight:600;backdrop-filter:blur(6px)}

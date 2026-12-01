@@ -6,16 +6,21 @@
 // =====================================================================
 window.NAWA_CHANGELOG = [
   {
-    v: '2.8', t: '1 Desember 2026',
+    v: '2.9', t: '1 Desember 2026',
     add: [
-      'Kolom pencarian di Jadwal, Pustaka (Ebook, Audio, Galeri), dan User',
-      'Admin dapat melihat info lengkap user dengan menekan kartu user'
+      'Peningkatan fitur'
     ],
     fix: [
-      'Hanya admin yang dapat menghapus Pesan Acara',
-      'Nama pemohon di Pesan Acara terisi otomatis dan tidak dapat diubah',
-      'Alamat pada Profil tidak dapat diubah',
-      'Pendaftaran dengan akun yang sudah ada kini menampilkan pemberitahuan'
+      'Perbaikan bug dan peningkatan performa'
+    ]
+  },
+  {
+    v: '2.8', t: '1 Desember 2026',
+    add: [
+      'Peningkatan fitur'
+    ],
+    fix: [
+      'Perbaikan bug dan peningkatan performa'
     ]
   },
   {

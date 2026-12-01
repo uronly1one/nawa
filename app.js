@@ -500,18 +500,62 @@ function onAction(e) {
    ===================================================================== */
 const V = {};
 
+/* ---------- Banner Beranda (kartu ke-5, hanya admin yang mengisi, PNG) ---------- */
+async function bannerDraw(el) {
+  const box = $('#bnc', el); if (!box) return;
+  const url = lsRead('banner') || null;
+  const adm = S.admin ? `<input type="file" id="bnf" accept="image/png" hidden>` : '';
+  if (!url) {
+    box.innerHTML = `<div class="bn-empty">${ic('image', 30)}<b>Banner belum dipasang</b><button class="btn sm" id="bng">Unggah Banner (PNG)</button></div>${adm}`;
+  } else {
+    let src = url; const c = await fileGet(url); if (c) src = URL.createObjectURL(c);
+    if (!$('#bnc', el)) return;
+    box.innerHTML = `<img src="${esc(src)}" alt="Banner">${S.admin ? `<div class="bna"><button id="bng">Ganti</button><button id="bnh">Hapus</button></div>` : ''}${adm}`;
+    if (!c && navigator.onLine && /^https?:/i.test(url)) (async () => { try { const r = await fetch(url); if (r.ok) await (await caches.open(FILES)).put(url, r); } catch { } })();
+  }
+  const g = $('#bng', box), f = $('#bnf', box), h = $('#bnh', box);
+  if (g && f) { g.onclick = () => f.click(); f.onchange = () => bannerUpload(f.files[0], () => bannerDraw(el)); }
+  if (h) h.onclick = () => confirmBox('Hapus banner?', async () => {
+    if (needNet()) return;
+    const { error } = await sb.from('app_settings').delete().eq('key', 'banner_url');
+    if (error) return toast(msg(error));
+    const o = lsRead('banner'); lsSave('banner', null);
+    const p = o && o.split('/media/')[1]; if (p) sb.storage.from('media').remove([decodeURIComponent(p.split('?')[0])]).catch(() => { });
+    toast('Banner dihapus'); bannerDraw(el);
+  });
+}
+async function bannerUpload(file, done) {
+  if (needNet() || !file) return;
+  if (file.type !== 'image/png' && !/\.png$/i.test(file.name)) return toast('Banner harus berformat PNG');
+  if (file.size > 4000000) return toast('Ukuran PNG maksimal 4 MB');
+  try {
+    toast('Mengunggah…');
+    const path = `banner/banner_${Date.now()}.png`;
+    const up = await sb.storage.from('media').upload(path, file, { contentType: 'image/png' });
+    if (up.error) throw up.error;
+    const url = sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+    const old = lsRead('banner');
+    const { error } = await sb.from('app_settings').upsert({ key: 'banner_url', value: url, updated_at: new Date().toISOString() });
+    if (error) throw error;
+    lsSave('banner', url);
+    const o = old && old.split('/media/')[1]; if (o) sb.storage.from('media').remove([decodeURIComponent(o.split('?')[0])]).catch(() => { });
+    toast('Banner tersimpan'); done();
+  } catch (e) { toast(msg(e)); }
+}
+
 V.beranda = el => {
   const name = S.admin ? 'Admin' : S.user ? first(S.profile?.nama) : 'Sahabat Nawa';
   const qa = [['Jadwal', 'calendar', 'go:jadwal'], ['Ebook', 'book', 'go:pustaka:ebook'], ['Audio', 'music', 'go:pustaka:audio'],
               ['Galeri', 'image', 'go:pustaka:galeri'], ['Infaq', 'heart', 'go:dukung:donasi'], ['Pesan Acara', 'users', 'go:komunitas:usulan']];
+  const hasBn = !!lsRead('banner') || S.admin;
   el.innerHTML = `<div class="tkw"><div class="ticker"><div class="tk-ic">📢</div><div class="tk-win st" id="tk">Memuat kabar…</div></div></div>
     <div class="pad stg">
       <div class="greet"><div class="gt"><small>Assalamu'alaikum,</small><h2>${esc(name)}</h2><small class="tg">Bersholawat bersama, hati jadi tenang</small></div>
         <button class="bell" data-a="notif" aria-label="Notifikasi">${ic('bell', 22)}<i class="nb" id="nb" hidden></i></button></div>
       <div class="stk-w"><div class="stack" id="stk">
         <div class="sc banner" id="bn"><span class="chip">Agenda Terdekat</span><h3>Memuat…</h3></div>
-        <div class="sc c-sholat"></div><div class="sc c-hijri"></div><div class="sc c-sh"></div></div>
-        <div class="sdots" id="sdots">${[0, 1, 2, 3].map(i => `<button aria-label="Kartu ${i + 1}"></button>`).join('')}</div></div>
+        <div class="sc c-sholat"></div><div class="sc c-hijri"></div><div class="sc c-sh"></div>${hasBn ? '<div class="sc c-bn" id="bnc"></div>' : ''}</div>
+        <div class="sdots" id="sdots">${[0, 1, 2, 3, ...(hasBn ? [4] : [])].map(i => `<button aria-label="Kartu ${i + 1}"></button>`).join('')}</div></div>
       <h2 class="sec">Akses Cepat</h2>
       <div class="grid">${qa.map(([l, i, a], n) => `<button class="qa" data-a="${a}"><i class="t${n % 3}">${ic(i, 22)}</i>${l}</button>`).join('')}</div>
       ${dzikirCard()}
@@ -519,6 +563,14 @@ V.beranda = el => {
       <div class="feed" id="feed">${FSK}</div>
     </div>`;
   stackInit(el); updNotif();
+  if (hasBn) bannerDraw(el);
+  if (navigator.onLine) sb.from('app_settings').select('value').eq('key', 'banner_url').maybeSingle().then(({ data, error }) => {
+    if (error || !$('#stk')) return;
+    const u = data?.value || null, o = lsRead('banner') || null;
+    if (u === o) return;
+    lsSave('banner', u);
+    if (!!u !== !!o && !S.admin) refresh(); else bannerDraw(el);
+  });
   loadFeed();
   load('pengumuman', (rows, err) => {
     const tk = $('#tk', el); if (!tk) return;
@@ -629,10 +681,10 @@ function openItem(r) {
 
 V.komunitas = el => {
   const cur = S.arg;
-  el.innerHTML = head('Komunitas', 'Pengguna, pesan acara, dan program') + seg([['user', 'User'], ['usulan', 'Pesan Acara'], ['program', 'Program']], cur) + (cur === 'user' ? sbar('Cari user…') : '') +
+  el.innerHTML = head('Komunitas', 'Pengguna, pesan acara, dan program') + seg([['user', 'User'], ['usulan', 'Pesan Acara'], ['program', 'Program']], cur) + (cur === 'user' && S.admin ? sbar('Cari user…') : '') +
     `<div class="pad stg" id="ls">${SK}</div>` + (cur === 'usulan' ? `<button class="fab" data-a="add:usulan" aria-label="Pesan acara">${ic('plus', 26)}</button>` : cur === 'program' ? fab(cur) : '');
   if (cur === 'user') {
-    $('#q', el).oninput = renderUsers;
+    if (S.admin) $('#q', el).oninput = renderUsers;
     if (S.admin) load('profiles', (rows, err) => { const ls = $('#ls', el); if (err && ls) ls.innerHTML = `<div class="empty">Gagal memuat.<br>${esc(msg(err))}</div>`; else renderUsers(); });
     else renderUsers();
     return;
