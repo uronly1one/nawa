@@ -24,6 +24,7 @@ const I = {
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   download: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
   music: '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/>',
   file: '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>',
@@ -104,13 +105,16 @@ function confirmBox(text, ok, label = 'Hapus') {
 const normWa = v => { let d = String(v).replace(/\D/g, ''); if (d.startsWith('0')) d = '62' + d.slice(1); else if (d.startsWith('8')) d = '62' + d; return d; };
 const showWa = w => w ? '0' + w.replace(/^62/, '') : '';
 const pw = p => 'nawa' + p + 'tb';
+const sbar = ph => `<div class="sb">${ic('search', 18)}<input id="q" type="search" placeholder="${ph}" autocomplete="off" enterkeyhint="search"></div>`;
+const qv = () => ($('#q')?.value || '').trim().toLowerCase();
+const hit = (vals, q) => !q || vals.some(v => String(v || '').toLowerCase().includes(q));
 const fmtDate = d => d ? new Date(d + 'T00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
 const first = n => (n || '').trim().split(/\s+/)[0] || '';
 function msg(e) {
   const m = (e && (e.message || e.error_description)) || String(e);
   if (/Invalid login/i.test(m)) return 'No. WhatsApp atau PIN salah';
-  if (/already registered|already been registered/i.test(m)) return 'No. WhatsApp sudah terdaftar';
-  if (/profiles_wa_key|duplicate key/i.test(m)) return 'No. WhatsApp sudah terdaftar';
+  if (/already registered|already been registered/i.test(m)) return 'Akun sudah terdaftar, silakan login!';
+  if (/profiles_wa_key|duplicate key/i.test(m)) return 'Akun sudah terdaftar, silakan login!';
   if (/not confirmed/i.test(m)) return 'Akun belum aktif. Matikan "Confirm email" di Supabase';
   if (/terlalu_banyak/.test(m)) return 'Terlalu banyak percobaan. Coba lagi 15 menit lagi';
   if (/Failed to fetch|NetworkError/i.test(m)) return 'Tidak ada koneksi internet';
@@ -234,7 +238,11 @@ function authModal(mode = 'register') {
       }
       await enter();
       if (S.user) closeAuth(); else b.disabled = false;
-    } catch (err) { toast(msg(err)); b.disabled = false; }
+    } catch (err) {
+      const t = msg(err); b.disabled = false;
+      if (reg && /sudah terdaftar/.test(t)) { const a = modal(`<h3>${esc(t)}</h3><button class="btn" id="ok">Oke</button>`); $('#ok', a.el).onclick = a.close; }
+      else toast(t);
+    }
   };
 }
 
@@ -408,12 +416,13 @@ const T = {
   donasi: { label: 'Kanal Infaq', fields: [{ k: 'nama_kanal', l: 'Nama kanal (mis. BRI, DANA)', req: 1 }, { k: 'nomor', l: 'Nomor rekening / HP' }, { k: 'atas_nama', l: 'Atas nama' }, { k: 'keterangan', l: 'Keterangan', t: 'textarea' }] },
   laporan: { label: 'Laporan', fields: [{ k: 'judul', l: 'Judul', req: 1 }, { k: 'tanggal', l: 'Tanggal', t: 'date' }, { k: 'isi', l: 'Isi laporan', t: 'textarea' }] }
 };
+const myName = () => S.admin ? 'Administrator' : (S.profile?.nama || '');
 function fld(f, v = '') {
   const r = f.req ? 'required' : '';
   if (f.t === 'textarea') return `<label class="fld"><span>${f.l}</span><textarea name="${f.k}" rows="4" ${r}>${esc(v)}</textarea></label>`;
   if (f.t === 'select') return `<label class="fld"><span>${f.l}</span><select name="${f.k}">${f.o.map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`;
   if (f.t === 'file') return `<label class="fld"><span>${f.l}</span><input name="${f.k}" value="${esc(v)}" placeholder="Tempel tautan, atau pilih file di bawah"><input type="file" name="${f.k}__file" accept="${f.img ? 'image/*' : '*/*'}"></label>`;
-  return `<label class="fld"><span>${f.l}</span><input name="${f.k}" type="${f.t || 'text'}" value="${esc(v)}" ${r}></label>`;
+  return `<label class="fld"><span>${f.l}</span><input name="${f.k}" type="${f.t || 'text'}" value="${esc(v)}" ${r}${f.k === 'pemohon' ? ' readonly tabindex="-1"' : ''}></label>`;
 }
 async function upload(file) {
   const p = Date.now() + '_' + file.name.replace(/[^\w.]+/g, '_');
@@ -424,7 +433,7 @@ async function upload(file) {
 function editor(tb, row) {
   if (needNet()) return;
   const c = T[tb];
-  const pre = f => tb === 'pustaka' && f.k === 'kategori' && S.arg === 'audio' ? 'audio' : tb === 'usulan' && f.k === 'pemohon' ? (S.profile?.nama || '') : '';
+  const pre = f => tb === 'pustaka' && f.k === 'kategori' && S.arg === 'audio' ? 'audio' : tb === 'usulan' && f.k === 'pemohon' ? myName() : '';
   const m = modal(`<h3>${c.title || (row ? 'Ubah' : 'Tambah') + ' ' + c.label}</h3><form>${c.fields.map(f => fld(f, row?.[f.k] ?? pre(f))).join('')}<button class="btn">${c.btn || 'Simpan'}</button></form>`);
   $('form', m.el).onsubmit = async e => {
     e.preventDefault(); const b = $('.btn', m.el); b.disabled = true;
@@ -436,7 +445,7 @@ function editor(tb, row) {
         if (f.req && !v) throw new Error(`${f.l} wajib diisi`);
         o[f.k] = v;
       }
-      if (tb === 'usulan' && !row) { o.user_id = S.user.id; o.nama = S.profile?.nama || 'Admin'; o.foto_url = S.profile?.foto_url || null; o.status = S.admin ? 'disetujui' : 'menunggu'; }
+      if (tb === 'usulan' && !row) { o.pemohon = myName(); o.user_id = S.user.id; o.nama = S.profile?.nama || 'Admin'; o.foto_url = S.profile?.foto_url || null; o.status = S.admin ? 'disetujui' : 'menunggu'; }
       const { error } = row ? await sb.from(tb).update(o).eq('id', row.id) : await sb.from(tb).insert(o);
       if (error) throw error;
       m.close(); toast(tb === 'usulan' && !row && !S.admin ? 'Pesanan terkirim. Menunggu persetujuan admin' : 'Tersimpan'); refresh();
@@ -468,6 +477,7 @@ function onAction(e) {
     if (error) return toast(msg(error));
     cache[x] = (cache[x] || []).filter(r => r.id !== y); toast('Dihapus'); refresh();
   });
+  else if (a === 'usr') userInfo(ROWS['profiles:' + x]);
   else if (a === 'open') openItem(ROWS[x + ':' + y]);
   else if (a === 'img') openImg(ROWS['galeri:' + x]);
   else if (a === 'copy') { navigator.clipboard?.writeText(t.dataset.v || '').then(() => toast('Nomor disalin'), () => toast('Gagal menyalin')); }
@@ -532,42 +542,58 @@ V.beranda = el => {
 };
 
 V.jadwal = el => {
-  el.innerHTML = head('Jadwal', 'Majelis rutin dan acara tahunan') + `<div class="pad stg" id="ls">${SK}</div>` + fab('agenda');
-  load('agenda', (rows, err) => {
+  el.innerHTML = head('Jadwal', 'Majelis rutin dan acara tahunan') + sbar('Cari jadwal…') + `<div class="pad stg" id="ls">${SK}</div>` + fab('agenda');
+  let first = true, DATA = null, DERR = null;
+  const draw = () => {
     const ls = $('#ls', el); if (!ls) return;
+    const rows = DATA, err = DERR, q = qv();
     const today = new Date().toISOString().slice(0, 10);
     const ord = r => (r.jenis === 'rutin' ? 0 : 1) + '' + (r.tanggal || '9999');
-    const sorted = rows ? [...rows].sort((a, b) => ord(a).localeCompare(ord(b))) : rows;
+    let sorted = rows ? [...rows].sort((a, b) => ord(a).localeCompare(ord(b))) : rows;
+    if (sorted && q) sorted = sorted.filter(r => hit([r.judul, r.lokasi, r.hari, r.jenis, r.keterangan, r.waktu, r.tanggal, fmtDate(r.tanggal)], q));
+    if (!first) ls.classList.add('nostg'); first = false;
     fill(ls, 'agenda', sorted, err, r => {
       const d = r.tanggal ? new Date(r.tanggal + 'T00:00') : null;
       const badge = d ? `<div class="dt"><div>${d.getDate()}<span>${d.toLocaleDateString('id-ID', { month: 'short' })}</span></div></div>` : `<div class="dt">${ic('calendar', 24)}</div>`;
       const past = r.tanggal && r.tanggal < today ? ' style="opacity:.6"' : '';
       return `<div class="card row"${past}>${badge}<div class="bd"><b>${esc(r.judul)}</b><small>${esc(r.tanggal ? fmtDate(r.tanggal) : r.hari || '')}${r.waktu ? ' · ' + esc(r.waktu) : ''} · ${esc(r.jenis)}</small>${r.lokasi ? `<small>${ic('pin', 13)} ${esc(r.lokasi)}</small>` : ''}${r.keterangan ? `<small>${esc(r.keterangan)}</small>` : ''}</div>${admBtns('agenda', r)}</div>`;
-    }, 'Belum ada agenda');
-  });
+    }, q ? 'Jadwal tidak ditemukan' : 'Belum ada agenda');
+  };
+  $('#q', el).oninput = draw;
+  load('agenda', (rows, err) => { DATA = rows; DERR = err; draw(); });
 };
 
 V.pustaka = el => {
   const cur = S.arg;
   el.innerHTML = head('Pustaka', 'Ebook, audio, dan galeri jama\'ah') +
-    seg([['ebook', 'Ebook'], ['audio', 'Audio'], ['galeri', 'Galeri']], cur) +
+    seg([['ebook', 'Ebook'], ['audio', 'Audio'], ['galeri', 'Galeri']], cur) + sbar(cur === 'galeri' ? 'Cari foto…' : cur === 'audio' ? 'Cari audio…' : 'Cari ebook…') +
     `<div class="pad stg" id="ls">${SK}</div>` + (cur === 'galeri' ? fab('galeri') : fab('pustaka'));
-  if (cur === 'galeri') return load('galeri', (rows, err) => {
+  let first = true, DATA = null, DERR = null;
+  const drawG = () => {
     const ls = $('#ls', el); if (!ls) return;
+    const rows = DATA, err = DERR, q = qv();
     if (err) return fill(ls, 'galeri', rows, err, () => '', '');
     rows.forEach(r => ROWS['galeri:' + r.id] = r);
+    const list = q ? rows.filter(r => hit([r.judul], q)) : rows;
+    const d0 = first ? 45 : 0; first = false;
     ls.className = 'pad';
-    ls.innerHTML = rows.length ? `<div class="gal">${rows.map((r, i) => `<figure style="animation-delay:${Math.min(i, 8) * 45}ms"><img loading="lazy" src="${esc(r.foto_url)}" alt="" data-a="img:${r.id}">${r.judul ? `<figcaption>${esc(r.judul)}</figcaption>` : ''}${admBtns('galeri', r)}</figure>`).join('')}</div>` : '<div class="empty">Belum ada foto</div>';
-  });
-  load('pustaka', (rows, err) => {
+    ls.innerHTML = list.length ? `<div class="gal">${list.map((r, i) => `<figure style="animation-delay:${Math.min(i, 8) * d0}ms"><img loading="lazy" src="${esc(r.foto_url)}" alt="" data-a="img:${r.id}">${r.judul ? `<figcaption>${esc(r.judul)}</figcaption>` : ''}${admBtns('galeri', r)}</figure>`).join('')}</div>` : `<div class="empty">${q ? 'Foto tidak ditemukan' : 'Belum ada foto'}</div>`;
+  };
+  const drawP = () => {
     const ls = $('#ls', el); if (!ls) return;
+    const rows = DATA, err = DERR, q = qv();
     // kategori lama "teks" ikut tampil di Ebook (sebelum data dipindah di database)
-    const list = rows ? rows.filter(r => cur === 'ebook' ? (r.kategori === 'ebook' || r.kategori === 'teks') : r.kategori === cur) : rows;
+    let list = rows ? rows.filter(r => cur === 'ebook' ? (r.kategori === 'ebook' || r.kategori === 'teks') : r.kategori === cur) : rows;
+    if (list && q) list = list.filter(r => hit([r.judul, r.isi], q));
+    if (!first) ls.classList.add('nostg'); first = false;
     fill(ls, 'pustaka', list, err, r => {
       const icon = cur === 'audio' ? 'music' : (r.isi && !r.url ? 'book' : 'file');
       return `<div class="card row tap" data-a="open:pustaka:${r.id}"><div class="dt">${ic(icon, 24)}</div><div class="bd"><b>${esc(r.judul)}</b><small>${r.isi ? esc(r.isi.slice(0, 70)) + '…' : esc(r.kategori === 'teks' ? 'ebook' : r.kategori)}</small></div>${admBtns('pustaka', r)}</div>`;
-    }, 'Belum ada isi pada kategori ini');
-  });
+    }, q ? 'Tidak ditemukan' : 'Belum ada isi pada kategori ini');
+  };
+  const draw = cur === 'galeri' ? drawG : drawP;
+  $('#q', el).oninput = draw;
+  load(cur === 'galeri' ? 'galeri' : 'pustaka', (rows, err) => { DATA = rows; DERR = err; draw(); });
 };
 function openItem(r) {
   if (!r) return;
@@ -603,9 +629,10 @@ function openItem(r) {
 
 V.komunitas = el => {
   const cur = S.arg;
-  el.innerHTML = head('Komunitas', 'Pengguna, pesan acara, dan program') + seg([['user', 'User'], ['usulan', 'Pesan Acara'], ['program', 'Program']], cur) +
+  el.innerHTML = head('Komunitas', 'Pengguna, pesan acara, dan program') + seg([['user', 'User'], ['usulan', 'Pesan Acara'], ['program', 'Program']], cur) + (cur === 'user' ? sbar('Cari user…') : '') +
     `<div class="pad stg" id="ls">${SK}</div>` + (cur === 'usulan' ? `<button class="fab" data-a="add:usulan" aria-label="Pesan acara">${ic('plus', 26)}</button>` : cur === 'program' ? fab(cur) : '');
   if (cur === 'user') {
+    $('#q', el).oninput = renderUsers;
     if (S.admin) load('profiles', (rows, err) => { const ls = $('#ls', el); if (err && ls) ls.innerHTML = `<div class="empty">Gagal memuat.<br>${esc(msg(err))}</div>`; else renderUsers(); });
     else renderUsers();
     return;
@@ -618,7 +645,7 @@ V.komunitas = el => {
         const mine = r.user_id === S.user.id, st = r.status || 'disetujui', nm = r.pemohon || r.nama || 'Anggota';
         const av = r.foto_url ? `<img src="${esc(r.foto_url)}" alt="">` : esc(nm[0].toUpperCase());
         const chip = st === 'menunggu' ? '<span class="stc w">Menunggu persetujuan</span>' : st === 'ditolak' ? '<span class="stc x">Ditolak</span>' : '';
-        const del = S.admin || mine ? `<div class="adm"><button class="dl" data-a="del:usulan:${r.id}" aria-label="Hapus">${ic('trash', 18)}</button></div>` : '';
+        const del = S.admin ? `<div class="adm"><button class="dl" data-a="del:usulan:${r.id}" aria-label="Hapus">${ic('trash', 18)}</button></div>` : '';
         const act = S.admin && st === 'menunggu' ? `<div class="aprow"><button class="btn sm" data-a="appr:usulan:${r.id}">Setujui</button><button class="btn ghost sm" data-a="rej:usulan:${r.id}">Tolak</button></div>` : '';
         return `<div class="card uc"><div class="uh"><div class="uav">${av}</div><div class="bd"><b>${esc(nm)}</b>${chip || ''}</div>${del}</div>
           <b class="ut">${esc(r.judul)}</b>
@@ -649,23 +676,34 @@ function trackMe() { if (PCH && !S.admin && S.profile) PCH.track({ nama: S.profi
 function stopPresence() { if (PCH) { sb.removeChannel(PCH); PCH = null; } ONLINE.clear(); }
 function userCard(p, online, admin, me) {
   const av = p.foto_url ? `<img src="${esc(p.foto_url)}" alt="">` : esc((p.nama || '?')[0].toUpperCase());
-  return `<div class="card row urow"><div class="uav">${av}${online ? '<i class="od"></i>' : ''}</div><div class="bd"><b>${esc(p.nama)}${me ? ' <span class="me">(Anda)</span>' : ''}</b>${admin ? `<small>${esc(showWa(p.wa))}</small><small>${esc(p.alamat || '')}</small>` : '<small>Sedang aktif</small>'}</div></div>`;
+  return `<div class="card row urow${admin ? ' tap' : ''}"${admin ? ` data-a="usr:${p.id}"` : ''}><div class="uav">${av}${online ? '<i class="od"></i>' : ''}</div><div class="bd"><b>${esc(p.nama)}${me ? ' <span class="me">(Anda)</span>' : ''}</b>${admin ? `<small>${esc(showWa(p.wa))}</small><small>${esc(p.alamat || '')}</small>` : '<small>Sedang aktif</small>'}</div></div>`;
 }
 function renderUsers() {
   const ls = $('#ls'); if (!ls || S.route !== 'komunitas' || S.arg !== 'user') return;
-  let html;
+  let html; const q = qv();
   if (S.admin) {
     const rows = cache.profiles; if (!rows) return;
+    rows.forEach(r => ROWS['profiles:' + r.id] = r);
+    const fl = q ? rows.filter(r => hit([r.nama, r.wa, showWa(r.wa), r.alamat], q)) : rows;
     html = `<div class="sumline"><b>${rows.length}</b> terdaftar · <b>${ONLINE.size}</b> aktif</div>` +
-      (rows.length ? rows.map(r => userCard(r, ONLINE.has(r.id), true)).join('') : '<div class="empty">Belum ada user terdaftar</div>');
+      (fl.length ? fl.map(r => userCard(r, ONLINE.has(r.id), true)).join('') : `<div class="empty">${q ? 'User tidak ditemukan' : 'Belum ada user terdaftar'}</div>`);
   } else {
-    const list = [...ONLINE.entries()].map(([id, m]) => ({ id, nama: m.nama, foto_url: m.foto })).sort((a, b) => (a.id === S.user.id ? -1 : b.id === S.user.id ? 1 : a.nama.localeCompare(b.nama)));
-    html = `<div class="sumline"><b>${list.length}</b> user sedang aktif</div>` + (list.length ? list.map(r => userCard(r, true, false, r.id === S.user.id)).join('') : '<div class="empty">' + (OFF ? 'Perlu internet untuk melihat user aktif' : 'Memuat…') + '</div>');
+    const list = [...ONLINE.entries()].map(([id, m]) => ({ id, nama: m.nama, foto_url: m.foto })).filter(r => hit([r.nama], q)).sort((a, b) => (a.id === S.user.id ? -1 : b.id === S.user.id ? 1 : a.nama.localeCompare(b.nama)));
+    html = `<div class="sumline"><b>${list.length}</b> user sedang aktif</div>` + (list.length ? list.map(r => userCard(r, true, false, r.id === S.user.id)).join('') : '<div class="empty">' + (q ? 'User tidak ditemukan' : OFF ? 'Perlu internet untuk melihat user aktif' : 'Memuat…') + '</div>');
   }
   const first = !ls.dataset.p; ls.dataset.p = 1;
   if (!first) ls.classList.add('nostg');
   ls.innerHTML = html;
   if (first) [...ls.children].slice(0, 10).forEach((c, i) => c.style.setProperty('--i', i));
+}
+function userInfo(p) {
+  if (!S.admin || !p) return;
+  const av = p.foto_url ? `<img src="${esc(p.foto_url)}" alt="">` : esc((p.nama || '?')[0].toUpperCase());
+  const on = ONLINE.has(p.id);
+  const tgl = p.created_at ? new Date(p.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-';
+  const row = (l, v) => `<div class="ir"><span>${l}</span><b>${esc(v || '-')}</b></div>`;
+  modal(`<div class="ui"><div class="avbig">${av}</div><h3>${esc(p.nama)}</h3><span class="stc ${on ? 'g' : ''}">${on ? 'Sedang aktif' : 'Tidak aktif'}</span></div>` +
+    row('No. WhatsApp', showWa(p.wa)) + row('Alamat', p.alamat) + row('Terdaftar sejak', tgl));
 }
 function openImg(r) { if (r) modal(`<div class="lb"><img src="${esc(r.foto_url)}" alt="">${r.judul ? `<p style="margin-top:10px">${esc(r.judul)}</p>` : ''}</div>`); }
 
@@ -750,8 +788,7 @@ V.profil = el => {
     ${S.admin ? '' : `<div class="card"><h2 class="sec" style="margin:0 0 10px">Keanggotaan</h2>
       <form id="fp"><label class="fld"><span>Nama</span><input value="${esc(p.nama)}" disabled></label>
       <label class="fld"><span>No. WhatsApp</span><input value="${esc(showWa(p.wa))}" disabled></label>
-      <label class="fld"><span>Alamat</span><textarea name="alamat" rows="3" required>${esc(p.alamat)}</textarea></label>
-      <button class="btn">Simpan Alamat</button></form></div>`}
+      <label class="fld"><span>Alamat</span><textarea rows="3" disabled>${esc(p.alamat)}</textarea></label></form></div>`}
     ${S.admin ? `<h2 class="sec">Kelola Kabar Berjalan</h2><div class="card"><div id="kb"></div><button class="btn" style="margin-top:12px" data-a="add:pengumuman">+ Tambah Kabar</button></div>` : ''}
     <h2 class="sec">Tampilan</h2>
     <div class="card" style="padding:4px 0 10px">${seg([['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']], th).replace(/data-a="arg:/g, 'data-a="theme:')}</div>
@@ -767,16 +804,6 @@ V.profil = el => {
     rows.forEach(r => ROWS['pengumuman:' + r.id] = r);
     kb.innerHTML = rows.map(r => `<div class="kr"><small>${esc(r.isi)}</small>${admBtns('pengumuman', r)}</div>`).join('') || '<div class="empty" style="padding:10px">Belum ada kabar</div>';
   });
-  const f = $('#fp', el);
-  if (f) f.onsubmit = async e => {
-    e.preventDefault(); const b = $('.btn', f); b.disabled = true;
-    const alamat = new FormData(f).get('alamat').trim();
-    if (!alamat) { toast('Alamat wajib diisi'); b.disabled = false; return; }
-    const { error } = await sb.from('profiles').update({ alamat }).eq('id', S.user.id);
-    b.disabled = false;
-    if (error) return toast(msg(error));
-    S.profile.alamat = alamat; toast('Alamat tersimpan');
-  };
 };
 
 /* ---------- Sholawat Hari Ini ---------- */

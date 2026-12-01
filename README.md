@@ -53,3 +53,11 @@ Jalankan `update-v2.6.sql` satu kali di Supabase SQL Editor (tamu boleh membaca 
 
 ## v2.7
 Jalankan `update-v2.7.sql` satu kali di Supabase SQL Editor (format Pesan Acara baru dan persetujuan admin).
+
+## v2.8
+- Kolom pencarian: Jadwal, Pustaka (Ebook/Audio/Galeri), dan User (Komunitas).
+- Admin: ketuk kartu user → popup info lengkap.
+- Pesan Acara: hanya admin yang bisa menghapus; Nama Pemohon otomatis & terkunci.
+- Profil: alamat tidak bisa diubah (tombol Simpan Alamat dihapus).
+- Registrasi dengan akun yang sudah ada → popup "Akun sudah terdaftar, silakan login!".
+- Jalankan `update-v2.8.sql` di Supabase SQL Editor (hapus Pesan Acara hanya admin, juga di database).
