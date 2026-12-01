@@ -500,44 +500,46 @@ function onAction(e) {
    ===================================================================== */
 const V = {};
 
-/* ---------- Banner Beranda (kartu ke-5, hanya admin yang mengisi, PNG) ---------- */
-async function bannerDraw(el) {
-  const box = $('#bnc', el); if (!box) return;
-  const url = lsRead('banner') || null;
-  const adm = S.admin ? `<input type="file" id="bnf" accept="image/png" hidden>` : '';
+/* ---------- Banner Beranda (3 kartu, hanya admin yang mengisi, JPG maks. 1 MB) ---------- */
+const BNS = [{ ls: 'banner', key: 'banner_url' }, { ls: 'banner2', key: 'banner_url_2' }, { ls: 'banner3', key: 'banner_url_3' }];
+async function bannerDraw(el, n) {
+  const box = $('#bnc' + n, el); if (!box) return;
+  const B = BNS[n - 1], url = lsRead(B.ls) || null;
+  const adm = S.admin ? `<input type="file" id="bnf${n}" accept="image/jpeg" hidden>` : '';
   if (!url) {
-    box.innerHTML = `<div class="bn-empty">${ic('image', 30)}<b>Banner belum dipasang</b><button class="btn sm" id="bng">Unggah Banner (PNG)</button></div>${adm}`;
+    box.innerHTML = `<div class="bn-empty">${ic('image', 30)}<b>Banner ${n} belum dipasang</b><button class="btn sm" id="bng${n}">Unggah Banner (JPG)</button></div>${adm}`;
   } else {
     let src = url; const c = await fileGet(url); if (c) src = URL.createObjectURL(c);
-    if (!$('#bnc', el)) return;
-    box.innerHTML = `<img src="${esc(src)}" alt="Banner">${S.admin ? `<div class="bna"><button id="bng">Ganti</button><button id="bnh">Hapus</button></div>` : ''}${adm}`;
+    if (!$('#bnc' + n, el)) return;
+    box.innerHTML = `<img src="${esc(src)}" alt="Banner ${n}">${S.admin ? `<div class="bna"><button id="bng${n}">Ganti</button><button id="bnh${n}">Hapus</button></div>` : ''}${adm}`;
     if (!c && navigator.onLine && /^https?:/i.test(url)) (async () => { try { const r = await fetch(url); if (r.ok) await (await caches.open(FILES)).put(url, r); } catch { } })();
   }
-  const g = $('#bng', box), f = $('#bnf', box), h = $('#bnh', box);
-  if (g && f) { g.onclick = () => f.click(); f.onchange = () => bannerUpload(f.files[0], () => bannerDraw(el)); }
+  const g = $('#bng' + n, box), f = $('#bnf' + n, box), h = $('#bnh' + n, box);
+  if (g && f) { g.onclick = () => f.click(); f.onchange = () => bannerUpload(n, f.files[0], () => bannerDraw(el, n)); }
   if (h) h.onclick = () => confirmBox('Hapus banner?', async () => {
     if (needNet()) return;
-    const { error } = await sb.from('app_settings').delete().eq('key', 'banner_url');
+    const { error } = await sb.from('app_settings').delete().eq('key', B.key);
     if (error) return toast(msg(error));
-    const o = lsRead('banner'); lsSave('banner', null);
+    const o = lsRead(B.ls); lsSave(B.ls, null);
     const p = o && o.split('/media/')[1]; if (p) sb.storage.from('media').remove([decodeURIComponent(p.split('?')[0])]).catch(() => { });
-    toast('Banner dihapus'); bannerDraw(el);
+    toast('Banner dihapus'); bannerDraw(el, n);
   });
 }
-async function bannerUpload(file, done) {
+async function bannerUpload(n, file, done) {
   if (needNet() || !file) return;
-  if (file.type !== 'image/png' && !/\.png$/i.test(file.name)) return toast('Banner harus berformat PNG');
-  if (file.size > 4000000) return toast('Ukuran PNG maksimal 4 MB');
+  const B = BNS[n - 1];
+  if (file.type !== 'image/jpeg' && !/\.jpe?g$/i.test(file.name)) return toast('Banner harus berformat JPG');
+  if (file.size > 1048576) return toast('Ukuran JPG maksimal 1 MB');
   try {
     toast('Mengunggah…');
-    const path = `banner/banner_${Date.now()}.png`;
-    const up = await sb.storage.from('media').upload(path, file, { contentType: 'image/png' });
+    const path = `banner/banner${n}_${Date.now()}.jpg`;
+    const up = await sb.storage.from('media').upload(path, file, { contentType: 'image/jpeg' });
     if (up.error) throw up.error;
     const url = sb.storage.from('media').getPublicUrl(path).data.publicUrl;
-    const old = lsRead('banner');
-    const { error } = await sb.from('app_settings').upsert({ key: 'banner_url', value: url, updated_at: new Date().toISOString() });
+    const old = lsRead(B.ls);
+    const { error } = await sb.from('app_settings').upsert({ key: B.key, value: url, updated_at: new Date().toISOString() });
     if (error) throw error;
-    lsSave('banner', url);
+    lsSave(B.ls, url);
     const o = old && old.split('/media/')[1]; if (o) sb.storage.from('media').remove([decodeURIComponent(o.split('?')[0])]).catch(() => { });
     toast('Banner tersimpan'); done();
   } catch (e) { toast(msg(e)); }
@@ -547,15 +549,15 @@ V.beranda = el => {
   const name = S.admin ? 'Admin' : S.user ? first(S.profile?.nama) : 'Sahabat Nawa';
   const qa = [['Jadwal', 'calendar', 'go:jadwal'], ['Ebook', 'book', 'go:pustaka:ebook'], ['Audio', 'music', 'go:pustaka:audio'],
               ['Galeri', 'image', 'go:pustaka:galeri'], ['Infaq', 'heart', 'go:dukung:donasi'], ['Pesan Acara', 'users', 'go:komunitas:usulan']];
-  const hasBn = !!lsRead('banner') || S.admin;
+  const bn = BNS.map((B, i) => i + 1).filter(n => S.admin || lsRead(BNS[n - 1].ls));
   el.innerHTML = `<div class="tkw"><div class="ticker"><div class="tk-ic">📢</div><div class="tk-win st" id="tk">Memuat kabar…</div></div></div>
     <div class="pad stg">
       <div class="greet"><div class="gt"><small>Assalamu'alaikum,</small><h2>${esc(name)}</h2><small class="tg">Bersholawat bersama, hati jadi tenang</small></div>
         <button class="bell" data-a="notif" aria-label="Notifikasi">${ic('bell', 22)}<i class="nb" id="nb" hidden></i></button></div>
       <div class="stk-w"><div class="stack" id="stk">
         <div class="sc banner" id="bn"><span class="chip">Agenda Terdekat</span><h3>Memuat…</h3></div>
-        <div class="sc c-sholat"></div><div class="sc c-hijri"></div><div class="sc c-sh"></div>${hasBn ? '<div class="sc c-bn" id="bnc"></div>' : ''}</div>
-        <div class="sdots" id="sdots">${[0, 1, 2, 3, ...(hasBn ? [4] : [])].map(i => `<button aria-label="Kartu ${i + 1}"></button>`).join('')}</div></div>
+        <div class="sc c-sholat"></div><div class="sc c-hijri"></div><div class="sc c-sh"></div>${bn.map(n => `<div class="sc c-bn" id="bnc${n}"></div>`).join('')}</div>
+        <div class="sdots" id="sdots">${[0, 1, 2, 3, ...bn.map((_, i) => 4 + i)].map(i => `<button aria-label="Kartu ${i + 1}"></button>`).join('')}</div></div>
       <h2 class="sec">Akses Cepat</h2>
       <div class="grid">${qa.map(([l, i, a], n) => `<button class="qa" data-a="${a}"><i class="t${n % 3}">${ic(i, 22)}</i>${l}</button>`).join('')}</div>
       ${dzikirCard()}
@@ -563,14 +565,14 @@ V.beranda = el => {
       <div class="feed" id="feed">${FSK}</div>
     </div>`;
   stackInit(el); updNotif();
-  if (hasBn) bannerDraw(el);
-  if (navigator.onLine) sb.from('app_settings').select('value').eq('key', 'banner_url').maybeSingle().then(({ data, error }) => {
+  bn.forEach(n => bannerDraw(el, n));
+  if (navigator.onLine) BNS.forEach((B, i) => sb.from('app_settings').select('value').eq('key', B.key).maybeSingle().then(({ data, error }) => {
     if (error || !$('#stk')) return;
-    const u = data?.value || null, o = lsRead('banner') || null;
+    const u = data?.value || null, o = lsRead(B.ls) || null;
     if (u === o) return;
-    lsSave('banner', u);
-    if (!!u !== !!o && !S.admin) refresh(); else bannerDraw(el);
-  });
+    lsSave(B.ls, u);
+    if (!!u !== !!o && !S.admin) refresh(); else bannerDraw(el, i + 1);
+  }));
   loadFeed();
   load('pengumuman', (rows, err) => {
     const tk = $('#tk', el); if (!tk) return;

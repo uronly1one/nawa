@@ -67,3 +67,6 @@ Jalankan `update-v2.7.sql` satu kali di Supabase SQL Editor (format Pesan Acara 
 - Pencarian User di Komunitas hanya tampil untuk admin.
 - Isi Info Versi dibuat ringkas seperti v2.7 (peningkatan fitur / perbaikan bug dan performa) dan dijaga konsisten tiap revisi.
 - Tidak ada SQL baru (memakai tabel app_settings yang sudah ada).
+
+## v3.0
+- Banner Beranda kini 3 kartu (Banner 1-3), format JPG, maksimal 1 MB, hanya admin yang mengisi. Tidak ada SQL baru.
