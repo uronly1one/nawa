@@ -51,7 +51,7 @@ const S = { user: null, profile: null, admin: false, route: 'beranda', arg: null
 const cache = {}; const ROWS = {}; const modals = [];
 const DEF = { pustaka: 'ebook', komunitas: 'user', dukung: 'dukungan' };
 // Tautan lama (notifikasi/riwayat) diarahkan ke letak baru
-const LEG = { 'pustaka:teks': ['pustaka', 'ebook'], 'komunitas:galeri': ['pustaka', 'galeri'], 'dukung:program': ['komunitas', 'program'] };
+const LEG = { 'pustaka:teks': ['pustaka', 'ebook'], 'komunitas:galeri': ['pustaka', 'galeri'], 'dukung:program': ['komunitas', 'program'], 'dukung:donasi': ['dukung', 'dukungan'] };
 const ORDER = ['beranda', 'jadwal', 'pustaka', 'komunitas', 'dukung', 'profil'];
 const NAV = [['beranda', 'Beranda', 'home'], ['jadwal', 'Jadwal', 'calendar'], ['pustaka', 'Pustaka', 'book'], ['komunitas', 'Komunitas', 'users'], ['dukung', 'Support', 'heart']];
 const app = $('#app');
@@ -104,7 +104,7 @@ function confirmBox(text, ok, label = 'Hapus') {
 }
 const normWa = v => { let d = String(v).replace(/\D/g, ''); if (d.startsWith('0')) d = '62' + d.slice(1); else if (d.startsWith('8')) d = '62' + d; return d; };
 const showWa = w => w ? '0' + w.replace(/^62/, '') : '';
-const pw = p => 'nawa' + p + 'tb';
+const pw = wa => 'nawa' + wa + 'tb';
 const sbar = ph => `<div class="sb">${ic('search', 18)}<input id="q" type="search" placeholder="${ph}" autocomplete="off" enterkeyhint="search"></div>`;
 const qv = () => ($('#q')?.value || '').trim().toLowerCase();
 const hit = (vals, q) => !q || vals.some(v => String(v || '').toLowerCase().includes(q));
@@ -112,7 +112,7 @@ const fmtDate = d => d ? new Date(d + 'T00:00').toLocaleDateString('id-ID', { we
 const first = n => (n || '').trim().split(/\s+/)[0] || '';
 function msg(e) {
   const m = (e && (e.message || e.error_description)) || String(e);
-  if (/Invalid login/i.test(m)) return 'No. WhatsApp atau PIN salah';
+  if (/Invalid login/i.test(m)) return 'No. WhatsApp belum terdaftar. Silakan daftar dulu';
   if (/already registered|already been registered/i.test(m)) return 'Akun sudah terdaftar, silakan login!';
   if (/profiles_wa_key|duplicate key/i.test(m)) return 'Akun sudah terdaftar, silakan login!';
   if (/not confirmed/i.test(m)) return 'Akun belum aktif. Matikan "Confirm email" di Supabase';
@@ -207,33 +207,29 @@ function authModal(mode = 'register') {
   body.innerHTML = `<h3>${reg ? 'Registrasi' : 'Masuk'}</h3>
     <p class="mu" style="margin-bottom:14px">${reg ? 'Daftar untuk memakai semua fitur' : 'Masuk untuk membuka fitur ini'}</p>
     <form id="fa" autocomplete="off">
-      ${reg ? `<label class="fld"><span>Nama Sesuai KTP</span><input name="nama" required autocomplete="name"></label>` : ''}
+      ${reg ? `<label class="fld"><span>Nama</span><input name="nama" required autocomplete="name" placeholder="sesuai KTP"></label>` : ''}
       <label class="fld"><span>No. WhatsApp</span><input name="wa" inputmode="tel" required autocomplete="tel" placeholder="08xxxxxxxxxx"></label>
-      ${reg ? `<label class="fld"><span>Alamat</span><textarea name="alamat" rows="2" required></textarea></label>` : ''}
-      <label class="fld"><span>${reg ? 'Buat PIN (4 angka)' : 'PIN'}</span><input class="pin" name="pin" type="password" inputmode="numeric" maxlength="4" pattern="\\d{4}" required placeholder="••••" autocomplete="off"></label>
       <button class="btn">${reg ? 'Daftar' : 'Masuk'}</button>
     </form>
-    <div class="links">${reg ? '<span></span><button id="sw">Sudah punya akun? Masuk</button>' : '<button id="lupa">Lupa PIN?</button><button id="sw">Belum punya akun? Daftar</button>'}</div>
+    <div class="links">${reg ? '<span></span><button id="sw">Sudah punya akun? Masuk</button>' : '<span></span><button id="sw">Belum punya akun? Daftar</button>'}</div>
     <div class="mfoot">${standalone() ? '<span></span>' : `<button class="rb" id="inst" aria-label="Cara install">${ic('download', 20)}</button>`}<button class="rb" id="adm" aria-label="Login admin">${ic('shield', 20)}</button></div>`;
   $('#sw', body).onclick = () => authModal(reg ? 'login' : 'register');
   if ($('#inst', body)) $('#inst', body).onclick = installHelp;
   $('#adm', body).onclick = adminLogin;
-  if (!reg) $('#lupa', body).onclick = lupaPin;
   $('#fa', body).onsubmit = async e => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target)); const b = $('.btn', e.target);
     const wa = normWa(f.wa);
     if (wa.length < 10 || wa.length > 15) return toast('No. WhatsApp tidak valid');
-    if (!/^\d{4}$/.test(f.pin)) return toast('PIN harus 4 angka');
-    if (reg && (!f.nama.trim() || !f.alamat.trim())) return toast('Semua kolom wajib diisi');
+    if (reg && !f.nama.trim()) return toast('Nama wajib diisi');
     b.disabled = true;
     try {
       if (reg) {
-        const { data, error } = await sb.auth.signUp({ email: wa + '@nawa.app', password: pw(f.pin), options: { data: { nama: f.nama.trim(), wa, alamat: f.alamat.trim(), pin: f.pin } } });
+        const { data, error } = await sb.auth.signUp({ email: wa + '@nawa.app', password: pw(wa), options: { data: { nama: f.nama.trim(), wa } } });
         if (error) throw error;
         if (!data.session) throw new Error('Akun belum aktif. Matikan "Confirm email" di Supabase');
       } else {
-        const { error } = await sb.auth.signInWithPassword({ email: wa + '@nawa.app', password: pw(f.pin) });
+        const { error } = await sb.auth.signInWithPassword({ email: wa + '@nawa.app', password: pw(wa) });
         if (error) throw error;
       }
       await enter();
@@ -262,27 +258,6 @@ function adminLogin() {
   };
 }
 
-function lupaPin() {
-  const m = modal(`<h3>Lupa PIN</h3><p class="mu">Isi data sesuai saat Anda mendaftar.</p><form>
-    <label class="fld"><span>Nama</span><input name="nama" required></label>
-    <label class="fld"><span>No. WhatsApp</span><input name="wa" inputmode="tel" required></label>
-    <label class="fld"><span>Alamat (opsional)</span><textarea name="alamat" rows="2"></textarea></label>
-    <button class="btn">Tampilkan PIN</button></form>`);
-  $('form', m.el).onsubmit = async e => {
-    e.preventDefault(); const b = $('.btn', m.el); b.disabled = true;
-    const f = Object.fromEntries(new FormData(e.target));
-    try {
-      const { data, error } = await sb.rpc('lupa_pin', { p_nama: f.nama, p_wa: normWa(f.wa), p_alamat: f.alamat || null });
-      if (error) throw error;
-      if (!data) { toast('Data tidak cocok'); b.disabled = false; return; }
-      m.close();
-      setTimeout(() => {
-        const r = modal(`<h3>PIN Anda</h3><div class="bigpin">${esc(data)}</div><button class="btn" id="bk">Kembali ke Login</button>`);
-        $('#bk', r.el).onclick = r.close;
-      }, 200);
-    } catch (err) { toast(msg(err)); b.disabled = false; }
-  };
-}
 
 /* ---------- Masuk ke aplikasi (tamu atau anggota) ---------- */
 async function enter() {
@@ -335,6 +310,7 @@ function avatarHtml() {
 const updAv = () => { const a = $('#b-prof'); if (a) a.innerHTML = avatarHtml(); };
 
 function shell() {
+  visStart();
   app.innerHTML = `
     <header class="top">
       <button class="ib" id="b-info" aria-label="Info aplikasi">${ic('info', 24)}</button>
@@ -548,7 +524,7 @@ async function bannerUpload(n, file, done) {
 V.beranda = el => {
   const name = S.admin ? 'Admin' : S.user ? first(S.profile?.nama) : 'Sahabat Nawa';
   const qa = [['Jadwal', 'calendar', 'go:jadwal'], ['Ebook', 'book', 'go:pustaka:ebook'], ['Audio', 'music', 'go:pustaka:audio'],
-              ['Galeri', 'image', 'go:pustaka:galeri'], ['Infaq', 'heart', 'go:dukung:donasi'], ['Pesan Acara', 'users', 'go:komunitas:usulan']];
+              ['Galeri', 'image', 'go:pustaka:galeri'], ['Dukungan', 'heart', 'go:dukung:dukungan'], ['Pesan Acara', 'users', 'go:komunitas:usulan']];
   const bn = BNS.map((B, i) => i + 1).filter(n => S.admin || lsRead(BNS[n - 1].ls));
   el.innerHTML = `<div class="tkw"><div class="ticker"><div class="tk-ic">📢</div><div class="tk-win st" id="tk">Memuat kabar…</div></div></div>
     <div class="pad stg">
@@ -730,7 +706,7 @@ function trackMe() { if (PCH && !S.admin && S.profile) PCH.track({ nama: S.profi
 function stopPresence() { if (PCH) { sb.removeChannel(PCH); PCH = null; } ONLINE.clear(); }
 function userCard(p, online, admin, me) {
   const av = p.foto_url ? `<img src="${esc(p.foto_url)}" alt="">` : esc((p.nama || '?')[0].toUpperCase());
-  return `<div class="card row urow${admin ? ' tap' : ''}"${admin ? ` data-a="usr:${p.id}"` : ''}><div class="uav">${av}${online ? '<i class="od"></i>' : ''}</div><div class="bd"><b>${esc(p.nama)}${me ? ' <span class="me">(Anda)</span>' : ''}</b>${admin ? `<small>${esc(showWa(p.wa))}</small><small>${esc(p.alamat || '')}</small>` : '<small>Sedang aktif</small>'}</div></div>`;
+  return `<div class="card row urow${admin ? ' tap' : ''}"${admin ? ` data-a="usr:${p.id}"` : ''}><div class="uav">${av}${online ? '<i class="od"></i>' : ''}</div><div class="bd"><b>${esc(p.nama)}${me ? ' <span class="me">(Anda)</span>' : ''}</b>${admin ? `<small>${esc(showWa(p.wa))}</small>${p.alamat ? `<small>${esc(p.alamat)}</small>` : ''}` : '<small>Sedang aktif</small>'}</div></div>`;
 }
 function renderUsers() {
   const ls = $('#ls'); if (!ls || S.route !== 'komunitas' || S.arg !== 'user') return;
@@ -757,7 +733,7 @@ function userInfo(p) {
   const tgl = p.created_at ? new Date(p.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-';
   const row = (l, v) => `<div class="ir"><span>${l}</span><b>${esc(v || '-')}</b></div>`;
   modal(`<div class="ui"><div class="avbig">${av}</div><h3>${esc(p.nama)}</h3><span class="stc ${on ? 'g' : ''}">${on ? 'Sedang aktif' : 'Tidak aktif'}</span></div>` +
-    row('No. WhatsApp', showWa(p.wa)) + row('Alamat', p.alamat) + row('Terdaftar sejak', tgl));
+    row('No. WhatsApp', showWa(p.wa)) + (p.alamat ? row('Alamat', p.alamat) : '') + row('Terdaftar sejak', tgl));
 }
 function openImg(r) { if (r) modal(`<div class="lb"><img src="${esc(r.foto_url)}" alt="">${r.judul ? `<p style="margin-top:10px">${esc(r.judul)}</p>` : ''}</div>`); }
 
@@ -821,11 +797,42 @@ function dukunganView(ls) {
   });
 }
 
+/* ---------- Visible: jumlah perangkat yang sedang membuka Nawa (langsung/live) ---------- */
+const VID = Math.random().toString(36).slice(2) + Date.now().toString(36);
+let VCH = null, VSUB = false; const VIS = { total: null, g: 0, m: 0, cb: null };
+function visTrack() { if (VCH && VSUB) VCH.track({ k: S.user ? 'm' : 'g' }).catch(() => { }); }
+function visStart() {
+  if (VCH) return visTrack();
+  if (!navigator.onLine) return;
+  const ch = sb.channel('nawa-visible', { config: { presence: { key: VID } } });
+  ch.on('presence', { event: 'sync' }, () => {
+    let g = 0, m = 0;
+    for (const arr of Object.values(ch.presenceState())) { const x = arr[arr.length - 1]; if (x && x.k === 'm') m++; else g++; }
+    VIS.g = g; VIS.m = m; VIS.total = g + m; if (VIS.cb) VIS.cb();
+  });
+  ch.subscribe(st => { if (st === 'SUBSCRIBED') { VSUB = true; visTrack(); } });
+  VCH = ch;
+}
+window.addEventListener('online', () => { if (typeof sb !== 'undefined') visStart(); });
+function visibleView(ls) {
+  ls.innerHTML = `<div class="card vz"><div class="vi">${ic('users', 26)}</div><div class="vn" id="vn">…</div>
+    <b>perangkat sedang membuka Nawa</b>
+    <div class="vrow"><span><b id="vg">0</b> tamu (tanpa login)</span><span><b id="vm">0</b> anggota</span></div>
+    <small class="mu">Dihitung langsung. Satu HP atau tab terhitung satu perangkat, dan tidak ada data pribadi yang disimpan.</small></div>`;
+  const upd = () => {
+    if (!$('#vn', ls)) { VIS.cb = null; return; }
+    if (VIS.total == null) { $('#vn', ls).textContent = navigator.onLine ? '…' : '–'; return; }
+    $('#vn', ls).textContent = VIS.total; $('#vg', ls).textContent = VIS.g; $('#vm', ls).textContent = VIS.m;
+  };
+  VIS.cb = upd; upd(); visStart();
+}
+
 V.dukung = el => {
   const cur = S.arg;
-  el.innerHTML = head('Support', 'Dukungan, infaq, dan laporan kegiatan') + seg([['dukungan', 'Dukungan'], ['donasi', 'Infaq'], ['laporan', 'Laporan']], cur) +
-    `<div class="pad stg" id="ls">${SK}</div>` + (cur === 'dukungan' ? '' : fab(cur));
+  el.innerHTML = head('Support', 'Dukungan, visible, dan laporan kegiatan') + seg([['dukungan', 'Dukungan'], ['visible', 'Visible'], ['laporan', 'Laporan']], cur) +
+    `<div class="pad stg" id="ls">${SK}</div>` + (cur === 'dukungan' || cur === 'visible' ? '' : fab(cur));
   if (cur === 'dukungan') return dukunganView($('#ls', el));
+  if (cur === 'visible') return visibleView($('#ls', el));
   load(cur, (rows, err) => {
     const ls = $('#ls', el); if (!ls) return;
     if (cur === 'donasi') fill(ls, cur, rows, err, r => `<div class="card row"><div class="bd"><b>${esc(r.nama_kanal)}</b>${r.nomor ? `<b style="font-size:18px;letter-spacing:.5px;margin-top:2px">${esc(r.nomor)}</b>` : ''}${r.atas_nama ? `<small>a.n. ${esc(r.atas_nama)}</small>` : ''}${r.keterangan ? `<small>${esc(r.keterangan)}</small>` : ''}</div>${r.nomor ? `<div class="adm"><button data-a="copy" data-v="${esc(r.nomor)}" aria-label="Salin">${ic('copy', 18)}</button></div>` : ''}${admBtns(cur, r)}</div>`, 'Belum ada kanal infaq');
@@ -841,8 +848,7 @@ V.profil = el => {
       <b style="font-size:18px">${esc(S.admin ? 'Administrator' : p.nama)}</b><small>${esc(S.admin ? S.user.email : showWa(p.wa))}</small>${S.admin ? '<span class="badge">Admin</span>' : '<span class="badge">Anggota</span>'}</div>
     ${S.admin ? '' : `<div class="card"><h2 class="sec" style="margin:0 0 10px">Keanggotaan</h2>
       <form id="fp"><label class="fld"><span>Nama</span><input value="${esc(p.nama)}" disabled></label>
-      <label class="fld"><span>No. WhatsApp</span><input value="${esc(showWa(p.wa))}" disabled></label>
-      <label class="fld"><span>Alamat</span><textarea rows="3" disabled>${esc(p.alamat)}</textarea></label></form></div>`}
+      <label class="fld"><span>No. WhatsApp</span><input value="${esc(showWa(p.wa))}" disabled></label></form></div>`}
     ${S.admin ? `<h2 class="sec">Kelola Kabar Berjalan</h2><div class="card"><div id="kb"></div><button class="btn" style="margin-top:12px" data-a="add:pengumuman">+ Tambah Kabar</button></div>` : ''}
     <h2 class="sec">Tampilan</h2>
     <div class="card" style="padding:4px 0 10px">${seg([['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']], th).replace(/data-a="arg:/g, 'data-a="theme:')}</div>
@@ -905,7 +911,7 @@ function playYt(t, id) {
 function postHtml(p) {
   return `<article class="post" data-id="${p.id}">
     <div class="ph"><img src="tile.png" alt=""><div><b>Nawa</b><small>${ago(p.created_at)}</small></div>${S.admin ? `<div class="adm"><button class="dl" data-a="delpost:${p.id}" aria-label="Hapus">${ic('trash', 18)}</button></div>` : ''}</div>
-    ${p.youtube_id ? ytHtml(p.youtube_id) : p.gambar_url ? `<img class="pimg" loading="lazy" src="${esc(p.gambar_url)}" alt="">` : ''}
+    ${p.youtube_id ? ytHtml(p.youtube_id) : p.video_url ? `<video class="pvid" controls preload="metadata" playsinline src="${esc(p.video_url)}"></video>` : p.gambar_url ? `<img class="pimg" loading="lazy" src="${esc(p.gambar_url)}" alt="">` : ''}
     ${p.isi ? `<p class="pt">${esc(p.isi)}</p>` : ''}
     <div class="pa"><button data-a="like:${p.id}" class="${p.liked ? 'liked' : ''}" aria-label="Suka">${ic('heart', 22)}<span>${p.likes}</span></button><button data-a="coms:${p.id}" aria-label="Komentar">${ic('comment', 22)}<span>${p.coms}</span></button></div>
   </article>`;
@@ -954,6 +960,7 @@ async function deletePost(id) {
   const p = FEED?.find(x => x.id === id);
   const { error } = await sb.from('posts').delete().eq('id', id);
   if (error) return toast(msg(error));
+  if (p?.video_url) { const n = p.video_url.split('/videos/')[1]; if (n) sb.storage.from('videos').remove([decodeURIComponent(n.split('?')[0])]); }
   if (p?.gambar_url) { const n = p.gambar_url.split('/posts/')[1]; if (n) sb.storage.from('posts').remove([decodeURIComponent(n.split('?')[0])]); }
   FEED = FEED.filter(x => x.id !== id); renderFeed(); toast('Postingan dihapus');
 }
@@ -984,7 +991,16 @@ function composePost() {
     <label class="fld"><span>Tulisan</span><textarea name="isi" rows="4" maxlength="2000"></textarea></label>
     <label class="fld"><span>Tautan video YouTube (opsional)</span><input name="yt" inputmode="url" autocomplete="off" placeholder="https://youtu.be/..."></label>
     <div class="gp"><div class="pv" id="pv"></div><button type="button" class="btn ghost" id="ppick" style="width:auto;padding:10px 20px">Pilih Gambar (maks. 1 MB)</button></div>
+    <div class="gp"><button type="button" class="btn ghost" id="vpick" style="width:auto;padding:10px 20px">Unggah Video MP4 (maks. 10 MB)</button><small class="mu" id="vnm"></small><input type="file" id="vf" accept="video/mp4" hidden></div>
     <button class="btn">Posting</button></form>`);
+  let vfile = null;
+  $('#vpick', m.el).onclick = () => $('#vf', m.el).click();
+  $('#vf', m.el).onchange = e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (f.type !== 'video/mp4' && !/\.mp4$/i.test(f.name)) return toast('Video harus berformat MP4');
+    if (f.size > 10 * 1024 * 1024) return toast('Ukuran video maksimal 10 MB');
+    vfile = f; $('#vnm', m.el).textContent = `${f.name} (${(f.size / 1048576).toFixed(1)} MB)`; $('#vpick', m.el).textContent = 'Ganti Video';
+  };
   $('#ppick', m.el).onclick = async () => {
     const f = await pickImage(); if (!f) return;
     toast('Memproses gambar…');
@@ -1002,8 +1018,8 @@ function composePost() {
     e.preventDefault();
     const fd = new FormData(e.target), isi = fd.get('isi').trim(), ytRaw = (fd.get('yt') || '').trim(), vid = ytId(ytRaw);
     if (ytRaw && !vid) return toast('Tautan YouTube tidak valid');
-    if (vid && blob) return toast('Pilih salah satu: gambar atau video');
-    if (!isi && !blob && !vid) return toast('Tulis sesuatu, pilih gambar, atau isi tautan video');
+    if ([!!vid, !!blob, !!vfile].filter(Boolean).length > 1) return toast('Pilih salah satu: gambar, tautan YouTube, atau video MP4');
+    if (!isi && !blob && !vid && !vfile) return toast('Tulis sesuatu, pilih gambar, atau pilih video');
     const btn = $('form>.btn', m.el); btn.disabled = true; btn.textContent = 'Memposting…';
     try {
       let url = null;
@@ -1013,7 +1029,15 @@ function composePost() {
         if (error) throw error;
         url = sb.storage.from('posts').getPublicUrl(path).data.publicUrl;
       }
-      const row = { isi: isi || null, gambar_url: url }; if (vid) row.youtube_id = vid;
+      let vurl = null;
+      if (vfile) {
+        btn.textContent = 'Mengunggah video…';
+        const vp = Date.now() + '.mp4';
+        const { error } = await sb.storage.from('videos').upload(vp, vfile, { contentType: 'video/mp4' });
+        if (error) throw error;
+        vurl = sb.storage.from('videos').getPublicUrl(vp).data.publicUrl;
+      }
+      const row = { isi: isi || null, gambar_url: url }; if (vid) row.youtube_id = vid; if (vurl) row.video_url = vurl;
       const { error } = await sb.from('posts').insert(row);
       if (error) throw error;
       m.close(); toast('Terposting');
@@ -1085,23 +1109,20 @@ async function changePhoto() {
 }
 function gate() {
   let blob = null;
-  const m = modal(`<h3>Lengkapi Keanggotaan</h3><p class="mu">Foto profil dan alamat wajib diisi.</p>
+  const m = modal(`<h3>Lengkapi Keanggotaan</h3><p class="mu">Foto profil wajib diisi.</p>
     <div class="gp"><div class="avbig" id="gp">${ic('camera', 30)}</div><button class="btn ghost" id="gpick" style="width:auto;padding:10px 20px">Pilih Foto</button></div>
-    <label class="fld"><span>Alamat</span><textarea id="gadr" rows="3">${esc(S.profile.alamat)}</textarea></label>
     <button class="btn" id="gsave" disabled>Simpan</button>`, { close: false });
   $('#gpick', m.el).onclick = async () => {
     const b = await pickBlob(); if (!b) return;
     blob = b; $('#gp', m.el).innerHTML = `<img src="${URL.createObjectURL(b)}" alt="">`; $('#gsave', m.el).disabled = false;
   };
   $('#gsave', m.el).onclick = async () => {
-    const adr = $('#gadr', m.el).value.trim();
-    if (!adr) return toast('Alamat wajib diisi');
     const btn = $('#gsave', m.el); btn.disabled = true; btn.textContent = 'Menyimpan…';
     try {
       const url = await uploadAvatar(blob);
-      const { error } = await sb.from('profiles').update({ foto_url: url, alamat: adr }).eq('id', S.user.id);
+      const { error } = await sb.from('profiles').update({ foto_url: url }).eq('id', S.user.id);
       if (error) throw error;
-      S.profile.foto_url = url; S.profile.alamat = adr; updAv(); trackMe(); m.close(); toast('Selamat datang!');
+      S.profile.foto_url = url; updAv(); trackMe(); m.close(); toast('Selamat datang!');
     } catch (e) { toast(msg(e)); btn.disabled = false; btn.textContent = 'Simpan'; }
   };
 }

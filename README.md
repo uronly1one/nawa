@@ -70,3 +70,9 @@ Jalankan `update-v2.7.sql` satu kali di Supabase SQL Editor (format Pesan Acara 
 
 ## v3.0
 - Banner Beranda kini 3 kartu (Banner 1-3), format JPG, maksimal 1 MB, hanya admin yang mengisi. Tidak ada SQL baru.
+
+## v3.1
+- Registrasi hanya Nama + No. WhatsApp; login hanya No. WhatsApp (tanpa PIN, tanpa alamat). Profil tidak lagi menampilkan alamat.
+- Postingan Beranda: admin bisa unggah video MP4 (maks. 10 MB).
+- Support: tab "Infaq" diganti "Visible" (jumlah perangkat yang sedang membuka Nawa, live). Tile "Infaq" di Beranda menjadi "Dukungan".
+- WAJIB jalankan `update-v3.1.sql` SEBELUM memakai versi ini (mengubah kata sandi anggota lama agar bisa login hanya dengan No. WhatsApp).

@@ -554,3 +554,15 @@ body.hasinst .view{padding-bottom:150px}
 .bn-empty b{color:var(--tx);font-size:15px}
 .bna{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
 .bna button{padding:7px 14px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font-size:12.5px;font-weight:600;backdrop-filter:blur(6px)}
+
+/* v3.1 */
+.vz{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:26px 18px}
+.vz .vi{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--sf2);color:var(--pr)}
+.vz .vn{font-size:56px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;margin-top:6px}
+.vz>b{font-size:15px}
+.vrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0 6px}
+.vrow span{padding:7px 14px;border-radius:99px;background:var(--sf2);font-size:13px;color:var(--mu)}
+.vrow span b{color:var(--tx);font-size:15px}
+.pvid{display:block;width:100%;max-height:420px;background:#000;border-radius:18px;object-fit:contain}
+.fld input::placeholder{opacity:.5}
+.pvid{width:calc(100% - 24px);margin:0 12px}
