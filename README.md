@@ -76,3 +76,11 @@ Jalankan `update-v2.7.sql` satu kali di Supabase SQL Editor (format Pesan Acara 
 - Postingan Beranda: admin bisa unggah video MP4 (maks. 10 MB).
 - Support: tab "Infaq" diganti "Visible" (jumlah perangkat yang sedang membuka Nawa, live). Tile "Infaq" di Beranda menjadi "Dukungan".
 - WAJIB jalankan `update-v3.1.sql` SEBELUM memakai versi ini (mengubah kata sandi anggota lama agar bisa login hanya dengan No. WhatsApp).
+
+## v3.2 (SEO)
+- Judul "Nawa App - Jama'ah Nariyah Bawean", deskripsi/keywords "aplikasi sholawat Bawean", canonical, JSON-LD, noscript, robots.txt, sitemap.xml.
+- Nama di layar utama HP tetap "Nawa". Tidak ada SQL baru.
+- Langkah manual: daftarkan https://uronly1one.github.io/nawa/ di Google Search Console, kirim sitemap.xml, lalu "Minta pengindeksan".
+
+## v3.3
+- Tag verifikasi Google Search Console ditambahkan di index.html.
