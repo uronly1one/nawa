@@ -121,7 +121,13 @@ function msg(e) {
   return m;
 }
 function stagger(el) { $$('.stg', el).forEach(p => [...p.children].slice(0, 10).forEach((c, i) => c.style.setProperty('--i', i))); }
-const hideSplash = () => { const s = $('#splash'); if (!s || s._h) return; s._h = 1; const w = Math.max(0, 1400 - performance.now()); setTimeout(() => { s.classList.add('off'); setTimeout(() => s.remove(), 600); }, w); };
+const hideSplash = () => {
+  const s = $('#splash'); if (!s || s._h) return; s._h = 1;
+  const out = () => { if (s._o) return; s._o = 1; s.classList.add('off'); setTimeout(() => s.remove(), 600); };
+  let t = null; window.__spGo = () => { clearTimeout(t); out(); };
+  if (window.__spSkip) return out();
+  t = setTimeout(out, Math.max(0, (window.__spTotal || 1400) - performance.now()));
+};
 
 /* ---------- Install ---------- */
 let dip = null;

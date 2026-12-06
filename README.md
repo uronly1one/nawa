@@ -90,3 +90,6 @@ Jalankan `update-v2.7.sql` satu kali di Supabase SQL Editor (format Pesan Acara 
 
 ## v3.5
 - manifest theme_color & background_color jadi abu-abu #e3e4e8 (bilah sistem Android & layar pembuka). Mode gelap dilunakkan (kontras lebih rendah). Ikon tidak diubah.
+
+## v3.6
+- Layar pembuka: sapaan tulisan tangan berganti bahasa (Hello, Bonjour, こんにちは, مرحبا, Assalamu'alaikum) tiap Nawa dibuka (~3,4 dtk, ketuk untuk lewati); logo jadi watermark samar di belakang.

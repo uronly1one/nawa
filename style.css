@@ -695,3 +695,21 @@ body.hasinst .view{padding-bottom:150px}
 
 /* Layar pembuka dalam app mengikuti warna latar (sama dengan background_color manifest) */
 #splash{background:var(--bg)}
+
+/* =====================================================================
+   v3.6 — Layar pembuka: sapaan tulisan tangan + logo sebagai watermark
+   ===================================================================== */
+#splash .wm{position:absolute;left:50%;top:50%;width:min(82vw,340px);height:auto;margin:0;transform:translate(-50%,-50%);opacity:.1;filter:grayscale(1);animation:wmin 1s ease both}
+:root[data-theme=dark] #splash .wm{filter:grayscale(1) brightness(1.6);opacity:.09}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #splash .wm{filter:grayscale(1) brightness(1.6);opacity:.09}}
+@keyframes wmin{from{opacity:0}to{opacity:.1}}
+#splash .hw{position:absolute;left:50%;top:50%;width:min(88vw,400px);height:auto;transform:translate(-50%,-62%);overflow:visible;clip-path:inset(-20% 100% -20% -5%)}
+#splash .hw.r{clip-path:inset(-20% -5% -20% 100%)}
+#splash .hw text{fill:transparent;stroke:var(--tx);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:320;stroke-dashoffset:320;font-family:"Snell Roundhand","Segoe Script","Dancing Script","Apple Chancery","Brush Script MT",cursive;font-weight:400}
+#splash .hw.n text,#splash .hw.r text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Arabic","Noto Sans CJK JP",sans-serif;font-weight:300}
+#splash .hw.go{animation:hwwipe .42s cubic-bezier(.3,.1,.3,1) forwards}
+#splash .hw.go text{animation:hwdraw .42s ease-out forwards,hwfill .22s ease .2s forwards}
+@keyframes hwwipe{to{clip-path:inset(-20% -5% -20% -5%)}}
+@keyframes hwdraw{to{stroke-dashoffset:0}}
+@keyframes hwfill{to{fill:var(--tx);stroke:transparent}}
+@media (prefers-reduced-motion:reduce){#splash .wm{animation:none}}
