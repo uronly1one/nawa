@@ -87,3 +87,6 @@ Jalankan `update-v2.7.sql` satu kali di Supabase SQL Editor (format Pesan Acara 
 
 ## v3.4
 - Tampilan Soft UI (neumorphic) abu-abu monokrom, terang & gelap. Hanya warna dan tekstur; menu, fitur, isi, ikon, dan layar pembuka Android tidak berubah. Tidak ada SQL baru.
+
+## v3.5
+- manifest theme_color & background_color jadi abu-abu #e3e4e8 (bilah sistem Android & layar pembuka). Mode gelap dilunakkan (kontras lebih rendah). Ikon tidak diubah.

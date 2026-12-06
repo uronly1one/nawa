@@ -585,19 +585,19 @@ body.hasinst .view{padding-bottom:150px}
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme=light]){
-    --bg:#25272b;--sf:#25272b;--sf2:#1b1d20;--tx:#ecedf0;--mu:#a3a7af;
-    --pr:#ecedf0;--pr2:#8d919a;--on:#1b1c1f;--bd:rgba(255,255,255,.04);--ac:#25272b;
-    --t0:#212327;--t1:#212327;--t2:#212327;--dn:#ff8f80;
-    --hl:rgba(255,255,255,.06);--sd:rgba(0,0,0,.62);
-    --cc1:#16171a;--cc2:#2b2d32
+    --bg:#2b2e33;--sf:#2b2e33;--sf2:#212428;--tx:#d9dbe0;--mu:#9ea2aa;
+    --pr:#cdd0d6;--pr2:#868a93;--on:#1f2125;--bd:rgba(255,255,255,.03);--ac:#2b2e33;
+    --t0:#272a2e;--t1:#272a2e;--t2:#272a2e;--dn:#f0998d;
+    --hl:rgba(255,255,255,.045);--sd:rgba(0,0,0,.42);
+    --cc1:#1f2124;--cc2:#33363c
   }
 }
 :root[data-theme=dark]{
-  --bg:#25272b;--sf:#25272b;--sf2:#1b1d20;--tx:#ecedf0;--mu:#a3a7af;
-  --pr:#ecedf0;--pr2:#8d919a;--on:#1b1c1f;--bd:rgba(255,255,255,.04);--ac:#25272b;
-  --t0:#212327;--t1:#212327;--t2:#212327;--dn:#ff8f80;
-  --hl:rgba(255,255,255,.06);--sd:rgba(0,0,0,.62);
-  --cc1:#16171a;--cc2:#2b2d32
+  --bg:#2b2e33;--sf:#2b2e33;--sf2:#212428;--tx:#d9dbe0;--mu:#9ea2aa;
+  --pr:#cdd0d6;--pr2:#868a93;--on:#1f2125;--bd:rgba(255,255,255,.03);--ac:#2b2e33;
+  --t0:#272a2e;--t1:#272a2e;--t2:#272a2e;--dn:#f0998d;
+  --hl:rgba(255,255,255,.045);--sd:rgba(0,0,0,.42);
+  --cc1:#1f2124;--cc2:#33363c
 }
 
 /* Header & ikon */
@@ -693,7 +693,5 @@ body.hasinst .view{padding-bottom:150px}
 .lrow{border-top-color:color-mix(in srgb,var(--sd) 35%,transparent)}
 .ir{border-top-color:color-mix(in srgb,var(--sd) 35%,transparent)}
 
-/* Layar pembuka dalam app: tetap krem di mode terang agar menyatu dengan splash Android */
-#splash{background:#f4efe8}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #splash{background:var(--bg)}}
-:root[data-theme=dark] #splash{background:var(--bg)}
+/* Layar pembuka dalam app mengikuti warna latar (sama dengan background_color manifest) */
+#splash{background:var(--bg)}

@@ -75,7 +75,7 @@ function applyTheme() {
   const t = localStorage.getItem('nawa_theme') || 'auto';
   if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
   const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  $('meta[name=theme-color]').content = dark ? '#25272b' : '#e3e4e8';
+  $('meta[name=theme-color]').content = dark ? '#2b2e33' : '#e3e4e8';
 }
 applyTheme();
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
