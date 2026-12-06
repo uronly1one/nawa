@@ -84,3 +84,6 @@ Jalankan `update-v2.7.sql` satu kali di Supabase SQL Editor (format Pesan Acara 
 
 ## v3.3
 - Tag verifikasi Google Search Console ditambahkan di index.html.
+
+## v3.4
+- Tampilan Soft UI (neumorphic) abu-abu monokrom, terang & gelap. Hanya warna dan tekstur; menu, fitur, isi, ikon, dan layar pembuka Android tidak berubah. Tidak ada SQL baru.
