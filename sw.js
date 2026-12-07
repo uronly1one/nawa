@@ -1,4 +1,4 @@
-const CACHE = 'nawa-v3.6';
+const CACHE = 'nawa-v3.7';
 const IMG = 'nawa-img';     // gambar yang pernah dibuka (foto, avatar, thumbnail video)
 const FILES = 'nawa-files'; // audio/ebook yang disimpan manual oleh pengguna
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'changelog.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.png', 'tile.png'];
@@ -60,7 +60,7 @@ self.addEventListener('fetch', e => {
   // Pustaka CDN: dari cache dulu (jarang berubah)
   if (url.hostname === 'cdn.jsdelivr.net') {
     e.respondWith(caches.open(CACHE).then(async c => {
-      const hit = await c.match(req) || await c.match(CDN);
+      const hit = await c.match(req) || (url.pathname.includes('supabase-js') ? await c.match(CDN) : null);
       if (hit) return hit;
       const r = await fetch(req);
       if (r && r.ok) c.put(req, r.clone());

@@ -93,3 +93,22 @@ Jalankan `update-v2.7.sql` satu kali di Supabase SQL Editor (format Pesan Acara 
 
 ## v3.6
 - Layar pembuka: sapaan tulisan tangan berganti bahasa (Hello, Bonjour, こんにちは, مرحبا, Assalamu'alaikum) tiap Nawa dibuka (~3,4 dtk, ketuk untuk lewati); logo jadi watermark samar di belakang.
+
+## v3.7
+**Wajib:** jalankan `update-v3.7.sql` di Supabase SQL Editor (kolom tautan postingan, hapus akun, batas kirim harian, tabel OTP).
+
+- **Konten lewat tautan.** Semua "pilih file" untuk konten dihapus (postingan, ebook, audio, galeri, banner 1-3, QRIS). Admin cukup menempel tautan dari situs mana saja. Postingan mengenali otomatis: YouTube, TikTok (tautan lengkap `/video/angka`), Google Drive, foto, video (.mp4/.webm), audio, PDF, dan tautan lain (tampil sebagai kartu "Buka"). Postingan lama tetap tampil. Foto profil anggota tetap dipilih dari HP.
+- **Pembaca PDF** di popup layar penuh (PDF.js dimuat hanya saat PDF dibuka). Tautan Google Drive tampil lewat pratinjau Drive. Jika situs asal tidak mengizinkan, muncul tombol "Buka di tab baru". EPUB belum didukung (dibuka lewat tautan).
+- **Kebijakan Privasi:** halaman `privasi.html`, popup ringkas (kata "Kebijakan" dan "Privasi" bisa diklik), dan ceklis wajib di form daftar.
+- **Hapus akun:** Profil, paling bawah ("Hapus akun" kecil). Peringatan, lalu ketik nama akun persis, baru tombol hapus menyala. Tidak tersedia untuk admin.
+- **Batas kirim harian** (per anggota, hari WIB, admin bebas): Pesan Acara 3/hari, komentar 20/hari. Ubah dengan `update public.rate_limits set maks = 5 where tabel = 'usulan';`
+- Baris "Info Versi" di Profil dihapus (tombol (!) di header tetap).
+- **Tablet/laptop:** tampilan otomatis menyesuaikan lebar layar (isi dipusatkan, daftar berkolom, Beranda dua kolom di laptop). Header dan dock tetap.
+- **Keepalive Supabase:** `.github/workflows/keepalive.yml` menyentuh API tiap 3 hari agar proyek gratis tidak dijeda. Ini pencegahan; proyek yang sudah terjeda harus di-Resume manual di dashboard Supabase.
+
+### OTP WhatsApp saat login (bertahap, sakelar `OTP_ENABLED` di config.js, bawaan `false`)
+Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim WhatsApp (contoh: Fonnte) yang berbayar/berkuota.
+1. Jalankan `update-v3.7.sql`.
+2. Di Supabase > Edge Functions buat `otp-request` dan `otp-verify` (isi dari folder `edge-functions/`), lalu isi Secrets: `FONNTE_TOKEN`, `OTP_PEPPER` (teks acak panjang).
+3. Ubah `OTP_ENABLED: true`, coba login memakai nomor sendiri sampai kode WhatsApp masuk dan berhasil.
+4. BARU SETELAH ITU jalankan `aktifkan-otp.sql` (mengacak kata sandi anggota; sebelumnya OTP bisa dilewati karena kata sandi dapat ditebak). Cara kembali ada di komentar file tersebut.

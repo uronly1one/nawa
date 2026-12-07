@@ -116,6 +116,7 @@ function msg(e) {
   if (/already registered|already been registered/i.test(m)) return 'Akun sudah terdaftar, silakan login!';
   if (/profiles_wa_key|duplicate key/i.test(m)) return 'Akun sudah terdaftar, silakan login!';
   if (/not confirmed/i.test(m)) return 'Akun belum aktif. Matikan "Confirm email" di Supabase';
+  const bh = m.match(/batas_harian:(\d+)/); if (bh) return `Batas kirim hari ini (maks ${bh[1]}) sudah tercapai. Coba lagi besok`;
   if (/terlalu_banyak/.test(m)) return 'Terlalu banyak percobaan. Coba lagi 15 menit lagi';
   if (/Failed to fetch|NetworkError/i.test(m)) return 'Tidak ada koneksi internet';
   return m;
@@ -215,10 +216,12 @@ function authModal(mode = 'register') {
     <form id="fa" autocomplete="off">
       ${reg ? `<label class="fld"><span>Nama</span><input name="nama" required autocomplete="name" placeholder="sesuai KTP"></label>` : ''}
       <label class="fld"><span>No. WhatsApp</span><input name="wa" inputmode="tel" required autocomplete="tel" placeholder="08xxxxxxxxxx"></label>
+      ${reg ? `<label class="chk"><input type="checkbox" name="agree"><span>Saya menyetujui <button type="button" class="pl" data-pp>Kebijakan</button> <button type="button" class="pl" data-pp>Privasi</button> Nawa</span></label>` : ''}
       <button class="btn">${reg ? 'Daftar' : 'Masuk'}</button>
     </form>
     <div class="links">${reg ? '<span></span><button id="sw">Sudah punya akun? Masuk</button>' : '<span></span><button id="sw">Belum punya akun? Daftar</button>'}</div>
     <div class="mfoot">${standalone() ? '<span></span>' : `<button class="rb" id="inst" aria-label="Cara install">${ic('download', 20)}</button>`}<button class="rb" id="adm" aria-label="Login admin">${ic('shield', 20)}</button></div>`;
+  $$('[data-pp]', body).forEach(b => b.onclick = privacyPop);
   $('#sw', body).onclick = () => authModal(reg ? 'login' : 'register');
   if ($('#inst', body)) $('#inst', body).onclick = installHelp;
   $('#adm', body).onclick = adminLogin;
@@ -228,12 +231,15 @@ function authModal(mode = 'register') {
     const wa = normWa(f.wa);
     if (wa.length < 10 || wa.length > 15) return toast('No. WhatsApp tidak valid');
     if (reg && !f.nama.trim()) return toast('Nama wajib diisi');
+    if (reg && !f.agree) return toast('Centang persetujuan Kebijakan Privasi dulu');
     b.disabled = true;
     try {
       if (reg) {
-        const { data, error } = await sb.auth.signUp({ email: wa + '@nawa.app', password: pw(wa), options: { data: { nama: f.nama.trim(), wa } } });
+        const { data, error } = await sb.auth.signUp({ email: wa + '@nawa.app', password: C.OTP_ENABLED ? randPw() : pw(wa), options: { data: { nama: f.nama.trim(), wa } } });
         if (error) throw error;
         if (!data.session) throw new Error('Akun belum aktif. Matikan "Confirm email" di Supabase');
+      } else if (C.OTP_ENABLED) {
+        await otpSend(wa); b.disabled = false; return otpStep(wa);
       } else {
         const { error } = await sb.auth.signInWithPassword({ email: wa + '@nawa.app', password: pw(wa) });
         if (error) throw error;
@@ -248,6 +254,51 @@ function authModal(mode = 'register') {
   };
 }
 
+// ---------- OTP WhatsApp (hanya saat masuk; aktif bila OTP_ENABLED di config.js) ----------
+const randPw = () => [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join('');
+const OTPERR = { belum_terdaftar: 'No. WhatsApp belum terdaftar. Silakan daftar dulu', terlalu_banyak: 'Terlalu banyak percobaan. Coba lagi 1 jam lagi', gagal_kirim: 'Kode gagal dikirim ke WhatsApp. Coba lagi sebentar lagi', kode_salah: 'Kode salah', kedaluwarsa: 'Kode sudah kedaluwarsa. Kirim ulang kode', belum_diatur: 'Layanan OTP belum siap. Hubungi admin', server: 'Terjadi gangguan. Coba lagi' };
+async function otpCall(name, body) {
+  const { data, error } = await sb.functions.invoke(name, { body });
+  if (!error) return data;
+  let j = null; try { j = await error.context.json(); } catch { }
+  const e = new Error(j && j.error === 'tunggu' ? `Tunggu ${j.detik} detik sebelum kirim ulang` : (j && OTPERR[j.error]) || (/Failed to fetch|NetworkError/i.test(error.message || '') ? 'Tidak ada koneksi internet' : 'Terjadi gangguan. Coba lagi'));
+  e.detik = j && j.detik; e.code = j && j.error; throw e;
+}
+const otpSend = wa => otpCall('otp-request', { wa });
+function otpStep(wa) {
+  const body = $('#authbody'); if (!body) return;
+  body.innerHTML = `<h3>Masukkan kode</h3><p class="mu" style="margin-bottom:14px">Kode 6 digit dikirim ke WhatsApp ${esc(showWa(wa))}</p>
+    <form id="fo" autocomplete="off"><label class="fld"><span>Kode OTP</span><input name="c" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••" required style="letter-spacing:6px;text-align:center;font-weight:700"></label>
+    <button class="btn">Masuk</button></form>
+    <div class="links"><button id="ot-back">Ganti nomor</button><button id="ot-re" disabled>Kirim ulang</button></div>`;
+  const inp = $('[name=c]', body), re = $('#ot-re', body); let left = 45, tm = 0;
+  const tick = () => { re.textContent = left > 0 ? `Kirim ulang (${left}d)` : 'Kirim ulang'; re.disabled = left > 0; if (left-- > 0) tm = setTimeout(tick, 1000); };
+  tick(); inp.focus();
+  const stop = () => clearTimeout(tm);
+  $('#ot-back', body).onclick = () => { stop(); authModal('login'); };
+  re.onclick = async () => { re.disabled = true; try { await otpSend(wa); toast('Kode dikirim ulang'); left = 45; tick(); } catch (e) { toast(e.message); left = e.detik || 10; tick(); } };
+  $('#fo', body).onsubmit = async e => {
+    e.preventDefault(); const code = inp.value.replace(/\D/g, ''); if (code.length !== 6) return toast('Isi 6 digit kode');
+    const b = $('#fo .btn', body); b.disabled = true;
+    try {
+      const { token_hash } = await otpCall('otp-verify', { wa, code });
+      const { error } = await sb.auth.verifyOtp({ token_hash, type: 'magiclink' }); if (error) throw error;
+      stop(); await enter(); if (S.user) closeAuth(); else b.disabled = false;
+    } catch (err) { toast(msg(err)); b.disabled = false; inp.select(); }
+  };
+}
+
+// Ringkasan Kebijakan Privasi (popup mini) + tautan ke halaman lengkap
+function privacyPop() {
+  const m = modal(`<h3>Kebijakan Privasi</h3><div class="pvl">
+    <p><b>Data yang disimpan.</b> Nama, nomor WhatsApp, foto profil, serta aktivitasmu di aplikasi (suka, komentar, pesan acara). Perangkat untuk notifikasi hanya bila kamu mengaktifkannya.</p>
+    <p><b>Untuk apa.</b> Mengenali anggota, mengirim kode OTP login lewat WhatsApp, dan menjalankan fitur komunitas.</p>
+    <p><b>Siapa yang melihat.</b> Nama dan foto tampil pada komentar dan pesan acara. Admin dapat melihat nama, nomor WhatsApp, foto, dan tanggal daftar. Data tidak dijual dan tidak dipakai untuk iklan.</p>
+    <p><b>Layanan pihak ketiga.</b> Penyimpanan data di Supabase dan pengiriman pesan WhatsApp untuk OTP. Konten dari YouTube, TikTok, atau Google Drive dimuat dari situs masing-masing saat kamu membukanya.</p>
+    <p><b>Hapus kapan saja.</b> Menu Profil → Hapus Akun menghapus akun beserta komentar, suka, dan pesan acaramu secara permanen.</p></div>
+    <a class="btn" href="privasi.html" target="_blank" rel="noopener">Baca selengkapnya</a>`);
+  return m;
+}
 function adminLogin() {
   const m = modal(`<h3>Login Admin</h3><form><label class="fld"><span>Email</span><input name="e" type="email" required autocomplete="username"></label><label class="fld"><span>Password</span><input name="p" type="password" required autocomplete="current-password"></label><button class="btn">Masuk</button></form>`);
   $('form', m.el).onsubmit = async e => {
@@ -347,7 +398,7 @@ function go(r, arg, still, fromPop) {
   const ix = NAV.findIndex(n => n[0] === r), ind = $('.ind');
   if (ind) { ind.style.opacity = ix < 0 ? 0 : 1; ind.style.transform = `translateX(${Math.max(ix, 0) * 100}%)`; }
   const v = document.createElement('div');
-  v.className = 'view' + (still ? ' still' : '');
+  v.className = 'view' + (still ? ' still' : ''); v.dataset.v = r;
   v.style.setProperty('--dx', (ORDER.indexOf(r) >= prev ? 14 : -14) + 'px');
   main.replaceChildren(OFFB, v);
   V[r](v); stagger(v);
@@ -387,9 +438,9 @@ const T = {
     { k: 'waktu', l: 'Jam' }, { k: 'lokasi', l: 'Lokasi' }, { k: 'keterangan', l: 'Keterangan', t: 'textarea' }] },
   pustaka: { label: 'Pustaka', fields: [
     { k: 'judul', l: 'Judul', req: 1 }, { k: 'kategori', l: 'Kategori', t: 'select', o: ['ebook', 'audio'] },
-    { k: 'isi', l: 'Teks bacaan (mis. teks sholawat, boleh kosong bila ada file)', t: 'textarea' }, { k: 'url', l: 'Tautan file (ebook / audio)', t: 'file' }] },
+    { k: 'isi', l: 'Teks bacaan (mis. teks sholawat, boleh kosong bila ada tautan)', t: 'textarea' }, { k: 'url', l: 'Tautan ebook (PDF) atau audio, dari situs mana saja', t: 'link' }] },
   kelompok: { label: 'Kelompok', fields: [{ k: 'nama', l: 'Nama kelompok', req: 1 }, { k: 'info', l: 'Info', t: 'textarea' }, { k: 'kontak', l: 'Kontak' }] },
-  galeri: { label: 'Foto', fields: [{ k: 'judul', l: 'Keterangan' }, { k: 'foto_url', l: 'Foto', t: 'file', img: 1, req: 1 }] },
+  galeri: { label: 'Foto', fields: [{ k: 'judul', l: 'Keterangan' }, { k: 'foto_url', l: 'Tautan foto, dari situs mana saja', t: 'link', img: 1, req: 1 }] },
   usulan: { label: 'Pesan Acara', title: 'Pesan Acara', btn: 'Pesan', fields: [
     { k: 'pemohon', l: 'Nama Pemohon', req: 1 }, { k: 'judul', l: 'Nama Acara', req: 1 }, { k: 'tempat', l: 'Nama Tempat', req: 1 },
     { k: 'jenis', l: 'Jenis Acara', t: 'select', o: ['Sholawatan Bersama', 'Khataman', 'Undangan Khusus'] },
@@ -403,14 +454,44 @@ function fld(f, v = '') {
   const r = f.req ? 'required' : '';
   if (f.t === 'textarea') return `<label class="fld"><span>${f.l}</span><textarea name="${f.k}" rows="4" ${r}>${esc(v)}</textarea></label>`;
   if (f.t === 'select') return `<label class="fld"><span>${f.l}</span><select name="${f.k}">${f.o.map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`;
-  if (f.t === 'file') return `<label class="fld"><span>${f.l}</span><input name="${f.k}" value="${esc(v)}" placeholder="Tempel tautan, atau pilih file di bawah"><input type="file" name="${f.k}__file" accept="${f.img ? 'image/*' : '*/*'}"></label>`;
+  if (f.t === 'link') return `<label class="fld"><span>${f.l}</span><input name="${f.k}" value="${esc(v)}" inputmode="url" autocomplete="off" placeholder="https://…" ${r}></label>`;
   return `<label class="fld"><span>${f.l}</span><input name="${f.k}" type="${f.t || 'text'}" value="${esc(v)}" ${r}${f.k === 'pemohon' ? ' readonly tabindex="-1"' : ''}></label>`;
 }
-async function upload(file) {
-  const p = Date.now() + '_' + file.name.replace(/[^\w.]+/g, '_');
-  const { error } = await sb.storage.from('media').upload(p, file);
-  if (error) throw error;
-  return sb.storage.from('media').getPublicUrl(p).data.publicUrl;
+/* ---------- Tautan (semua konten lewat link, dari situs mana saja) ---------- */
+const normUrl = u => {
+  u = (u || '').trim(); if (!u || /\s/.test(u)) return null;
+  if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+  try { const x = new URL(u); return /\./.test(x.hostname) ? x.href : null; } catch { return null; }
+};
+const EXT = { img: /\.(jpe?g|png|gif|webp|avif|bmp|svg)$/i, vid: /\.(mp4|webm|m4v|mov|ogv)$/i, aud: /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|weba)$/i, pdf: /\.pdf$/i };
+// Kenali jenis tautan: yt, tt (TikTok), drive, img, vid, aud, pdf, atau link biasa
+function mediaKind(url) {
+  let x; try { x = new URL(url); } catch { return { k: 'link', u: url }; }
+  const h = x.hostname.replace(/^(www\.|m\.)/, '');
+  const yt = ytId(url); if (yt) return { k: 'yt', id: yt, u: url };
+  if (h === 'tiktok.com') { const m = x.pathname.match(/\/video\/(\d{8,25})/); if (m) return { k: 'tt', id: m[1], u: url }; }
+  if (h === 'drive.google.com') {
+    const m = x.pathname.match(/\/file\/d\/([\w-]+)/), id = m ? m[1] : (/^\/(open|uc)$/.test(x.pathname) ? x.searchParams.get('id') : null);
+    if (id && /^[\w-]+$/.test(id)) return { k: 'drive', id, u: url };
+  }
+  let u = url;
+  if (/(^|\.)dropbox\.com$/.test(h) && /\.\w{2,5}$/.test(x.pathname)) { x.searchParams.delete('dl'); x.searchParams.set('raw', '1'); u = x.href; }
+  const p = x.pathname;
+  for (const k of ['img', 'vid', 'aud', 'pdf']) if (EXT[k].test(p)) return { k, u };
+  return { k: 'link', u };
+}
+// Tautan gambar: tautan berbagi Google Drive diubah jadi tautan gambar langsung
+const imgUrl = u => { const k = mediaKind(u); return k.k === 'drive' ? `https://lh3.googleusercontent.com/d/${k.id}` : k.u; };
+const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
+// Popup kecil: tempel satu tautan gambar (banner, QRIS)
+function askUrl(title, hint, cur, ok) {
+  const m = modal(`<h3>${title}</h3><p class="mu">${hint}</p><form><label class="fld"><span>Tautan gambar</span><input name="u" inputmode="url" autocomplete="off" value="${esc(cur || '')}" placeholder="https://…"></label><button class="btn">Simpan</button></form>`);
+  $('form', m.el).onsubmit = async e => {
+    e.preventDefault(); const x = normUrl(new FormData(e.target).get('u'));
+    if (!x) return toast('Tautan tidak valid');
+    const b = $('.btn', m.el); b.disabled = true;
+    try { await ok(imgUrl(x)); m.close(); } catch (err) { toast(msg(err)); b.disabled = false; }
+  };
 }
 function editor(tb, row) {
   if (needNet()) return;
@@ -423,7 +504,7 @@ function editor(tb, row) {
       const fd = new FormData(e.target), o = {};
       for (const f of c.fields) {
         let v = (fd.get(f.k) || '').toString().trim() || null;
-        if (f.t === 'file') { const file = fd.get(f.k + '__file'); if (file && file.size) { b.textContent = 'Mengunggah…'; v = await upload(file); } }
+        if (f.t === 'link' && v) { const x = normUrl(v); if (!x) throw new Error('Tautan tidak valid'); v = f.img ? imgUrl(x) : x; }
         if (f.req && !v) throw new Error(`${f.l} wajib diisi`);
         o[f.k] = v;
       }
@@ -444,6 +525,12 @@ async function setUsulan(id, status) {
 }
 
 /* ---------- Aksi (event delegation) ---------- */
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const t = modals[modals.length - 1]; if (t && t.dismissable) t.close(); });
+document.addEventListener('error', e => {
+  const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset.fb) return;
+  if (t.dataset.fb === 'post') t.outerHTML = linkCard(t.getAttribute('src') || '', false);
+  else t.classList.add('bad');
+}, true);
 function onAction(e) {
   const t = e.target.closest('[data-a]'); if (!t) return;
   const [a, x, y] = t.dataset.a.split(':');
@@ -467,12 +554,15 @@ function onAction(e) {
   else if (a === 'yt') playYt(t, x);
   else if (a === 'coms') openComments(x);
   else if (a === 'post') composePost();
+  else if (a === 'emb') playEmb(t, x);
+  else if (a === 'pdf') { const p = FEED?.find(z => z.id === x); if (p?.media_url) openReader(p.media_url, p.isi ? p.isi.slice(0, 40) : 'Dokumen'); }
   else if (a === 'delpost') confirmBox('Hapus postingan ini?', () => deletePost(x));
   else if (a === 'update') cekUpdate();
   else if (a === 'install') installHelp();
   else if (a === 'info') infoVersi();
   else if (a === 'notif') openNotif();
   else if (a === 'photo') changePhoto();
+  else if (a === 'delacc') deleteAccount();
   else if (a === 'theme') { localStorage.setItem('nawa_theme', x); applyTheme(); refresh(); }
   else if (a === 'logout') confirmBox('Keluar dari aplikasi?', async () => { S.user = null; stopPresence(); await sb.auth.signOut(); Object.keys(cache).forEach(k => delete cache[k]); FEED = null; lsWipe(); S.offMember = false; S.recover = false; guestMode(); }, 'Keluar');
 }
@@ -482,22 +572,21 @@ function onAction(e) {
    ===================================================================== */
 const V = {};
 
-/* ---------- Banner Beranda (3 kartu, hanya admin yang mengisi, JPG maks. 1 MB) ---------- */
+/* ---------- Banner Beranda (3 kartu, hanya admin yang mengisi, lewat tautan gambar) ---------- */
 const BNS = [{ ls: 'banner', key: 'banner_url' }, { ls: 'banner2', key: 'banner_url_2' }, { ls: 'banner3', key: 'banner_url_3' }];
 async function bannerDraw(el, n) {
   const box = $('#bnc' + n, el); if (!box) return;
   const B = BNS[n - 1], url = lsRead(B.ls) || null;
-  const adm = S.admin ? `<input type="file" id="bnf${n}" accept="image/jpeg" hidden>` : '';
   if (!url) {
-    box.innerHTML = `<div class="bn-empty">${ic('image', 30)}<b>Banner ${n} belum dipasang</b><button class="btn sm" id="bng${n}">Unggah Banner (JPG)</button></div>${adm}`;
+    box.innerHTML = `<div class="bn-empty">${ic('image', 30)}<b>Banner ${n} belum dipasang</b>${S.admin ? `<button class="btn sm" id="bng${n}">Pasang Banner (tautan)</button>` : ''}</div>`;
   } else {
     let src = url; const c = await fileGet(url); if (c) src = URL.createObjectURL(c);
     if (!$('#bnc' + n, el)) return;
-    box.innerHTML = `<img src="${esc(src)}" alt="Banner ${n}">${S.admin ? `<div class="bna"><button id="bng${n}">Ganti</button><button id="bnh${n}">Hapus</button></div>` : ''}${adm}`;
+    box.innerHTML = `<img src="${esc(src)}" alt="Banner ${n}" data-fb="g">${S.admin ? `<div class="bna"><button id="bng${n}">Ganti</button><button id="bnh${n}">Hapus</button></div>` : ''}`;
     if (!c && navigator.onLine && /^https?:/i.test(url)) (async () => { try { const r = await fetch(url); if (r.ok) await (await caches.open(FILES)).put(url, r); } catch { } })();
   }
-  const g = $('#bng' + n, box), f = $('#bnf' + n, box), h = $('#bnh' + n, box);
-  if (g && f) { g.onclick = () => f.click(); f.onchange = () => bannerUpload(n, f.files[0], () => bannerDraw(el, n)); }
+  const g = $('#bng' + n, box), h = $('#bnh' + n, box);
+  if (g) g.onclick = () => { if (!needNet()) askUrl(`Banner ${n}`, 'Tempel tautan gambar banner dari situs mana saja (Google Drive, Imgur, dll).', url, async u => { await bannerSet(n, u); bannerDraw(el, n); }); };
   if (h) h.onclick = () => confirmBox('Hapus banner?', async () => {
     if (needNet()) return;
     const { error } = await sb.from('app_settings').delete().eq('key', B.key);
@@ -507,24 +596,13 @@ async function bannerDraw(el, n) {
     toast('Banner dihapus'); bannerDraw(el, n);
   });
 }
-async function bannerUpload(n, file, done) {
-  if (needNet() || !file) return;
-  const B = BNS[n - 1];
-  if (file.type !== 'image/jpeg' && !/\.jpe?g$/i.test(file.name)) return toast('Banner harus berformat JPG');
-  if (file.size > 1048576) return toast('Ukuran JPG maksimal 1 MB');
-  try {
-    toast('Mengunggah…');
-    const path = `banner/banner${n}_${Date.now()}.jpg`;
-    const up = await sb.storage.from('media').upload(path, file, { contentType: 'image/jpeg' });
-    if (up.error) throw up.error;
-    const url = sb.storage.from('media').getPublicUrl(path).data.publicUrl;
-    const old = lsRead(B.ls);
-    const { error } = await sb.from('app_settings').upsert({ key: B.key, value: url, updated_at: new Date().toISOString() });
-    if (error) throw error;
-    lsSave(B.ls, url);
-    const o = old && old.split('/media/')[1]; if (o) sb.storage.from('media').remove([decodeURIComponent(o.split('?')[0])]).catch(() => { });
-    toast('Banner tersimpan'); done();
-  } catch (e) { toast(msg(e)); }
+async function bannerSet(n, url) {
+  const B = BNS[n - 1], old = lsRead(B.ls);
+  const { error } = await sb.from('app_settings').upsert({ key: B.key, value: url, updated_at: new Date().toISOString() });
+  if (error) throw error;
+  lsSave(B.ls, url);
+  const o = old && old.split('/media/')[1]; if (o) sb.storage.from('media').remove([decodeURIComponent(o.split('?')[0])]).catch(() => { });
+  toast('Banner tersimpan');
 }
 
 V.beranda = el => {
@@ -613,7 +691,7 @@ V.pustaka = el => {
     const list = q ? rows.filter(r => hit([r.judul], q)) : rows;
     const d0 = first ? 45 : 0; first = false;
     ls.className = 'pad';
-    ls.innerHTML = list.length ? `<div class="gal">${list.map((r, i) => `<figure style="animation-delay:${Math.min(i, 8) * d0}ms"><img loading="lazy" src="${esc(r.foto_url)}" alt="" data-a="img:${r.id}">${r.judul ? `<figcaption>${esc(r.judul)}</figcaption>` : ''}${admBtns('galeri', r)}</figure>`).join('')}</div>` : `<div class="empty">${q ? 'Foto tidak ditemukan' : 'Belum ada foto'}</div>`;
+    ls.innerHTML = list.length ? `<div class="gal">${list.map((r, i) => `<figure style="animation-delay:${Math.min(i, 8) * d0}ms"><img loading="lazy" src="${esc(r.foto_url)}" alt="" data-fb="g" data-a="img:${r.id}">${r.judul ? `<figcaption>${esc(r.judul)}</figcaption>` : ''}${admBtns('galeri', r)}</figure>`).join('')}</div>` : `<div class="empty">${q ? 'Foto tidak ditemukan' : 'Belum ada foto'}</div>`;
   };
   const drawP = () => {
     const ls = $('#ls', el); if (!ls) return;
@@ -633,34 +711,115 @@ V.pustaka = el => {
 };
 function openItem(r) {
   if (!r) return;
-  const file = (r.kategori === 'audio' || r.kategori === 'ebook') && /^https?:/i.test(r.url || '');
+  const u = /^https?:/i.test(r.url || '') ? r.url : null, k = u ? mediaKind(u) : null;
+  const bacaan = r.kategori === 'teks' || (r.kategori === 'ebook' && r.isi && !u);
+  const direct = !!k && !['yt', 'drive'].includes(k.k);      // file bisa disimpan untuk offline
+  const file = direct && (r.kategori === 'audio' || r.kategori === 'ebook');
   let body = '';
-  const bacaan = r.kategori === 'teks' || (r.kategori === 'ebook' && r.isi && !r.url);
   if (bacaan) body = `<div class="txt arab" dir="auto">${esc(r.isi || '')}</div>`;
-  else if (r.kategori === 'audio' && r.url) body = `<audio controls preload="none" src="${esc(r.url)}" id="au"></audio>`;
-  else if (r.url) body = `<a class="btn" id="ob" style="display:block;text-align:center;text-decoration:none" href="${esc(r.url)}" target="_blank" rel="noopener">Buka ${esc(r.kategori)}</a>`;
-  if (!bacaan && r.isi) body = `<p class="txt">${esc(r.isi)}</p>` + body;
-  if (file) body += `<button class="btn ghost" id="sv" style="margin-top:12px">Simpan untuk offline</button><small class="mu" id="svn" style="display:block;text-align:center;margin-top:8px"></small>`;
+  else if (r.isi) body = `<p class="txt">${esc(r.isi)}</p>`;
+  const openA = `<a class="btn ghost" id="ob" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Buka di tab baru</a>`;
+  if (!bacaan && u) {
+    if (k.k === 'yt') body += ytHtml(k.id);
+    else if (k.k === 'drive') body += `<div class="vid drv"><iframe src="https://drive.google.com/file/d/${esc(k.id)}/preview" title="${esc(r.judul)}" allowfullscreen></iframe></div>` + openA;
+    else if (r.kategori === 'audio') body += `<audio controls preload="none" src="${esc(k.u)}" id="au"></audio>` + openA;
+    else body += `<button class="btn" id="rd">Baca di sini</button>` + openA;
+  }
+  if (file) body += `<button class="btn ghost" id="sv">Simpan untuk offline</button><small class="mu" id="svn" style="display:block;text-align:center;margin-top:8px"></small>`;
   const m = modal(`<h3>${esc(r.judul)}</h3>${body || '<p class="mu">Belum ada isi.</p>'}`);
+  const yv = $('.vid[data-a^="yt:"]', m.el); if (yv) yv.onclick = () => playYt(yv, k.id);
+  const rd = $('#rd', m.el); if (rd) rd.onclick = () => openReader(u, r.judul);
   if (!file) return;
   const sv = $('#sv', m.el), note = $('#svn', m.el); let objUrl = null;
-  const useBlob = blob => { objUrl && URL.revokeObjectURL(objUrl); objUrl = blob ? URL.createObjectURL(blob) : null; const au = $('#au', m.el), ob = $('#ob', m.el); if (au) au.src = objUrl || r.url; if (ob) { ob.href = objUrl || r.url; } };
+  const useBlob = blob => { objUrl && URL.revokeObjectURL(objUrl); objUrl = blob ? URL.createObjectURL(blob) : null; const au = $('#au', m.el); if (au) au.src = objUrl || k.u; };
   const mark = saved => { sv.textContent = saved ? 'Hapus dari HP' : 'Simpan untuk offline'; note.textContent = saved ? 'Tersimpan di HP, bisa dibuka tanpa internet' : (OFF ? 'Butuh internet untuk membuka file ini' : ''); };
-  fileGet(r.url).then(b => { if (b) useBlob(b); mark(!!b); });
+  fileGet(u).then(b => { if (b) useBlob(b); mark(!!b); });
   sv.onclick = async () => {
     sv.disabled = true;
     try {
       const c = await caches.open(FILES);
-      if (await c.match(r.url)) { await c.delete(r.url); useBlob(null); mark(false); }
+      if (await c.match(u)) { await c.delete(u); useBlob(null); mark(false); }
       else {
         if (needNet()) return;
         sv.textContent = 'Menyimpan…';
-        const resp = await fetch(r.url); if (!resp.ok) throw new Error('x');
-        await c.put(r.url, resp.clone()); useBlob(await resp.blob()); mark(true); toast('Tersimpan untuk offline');
+        const resp = await fetch(u); if (!resp.ok) throw new Error('x');
+        await c.put(u, resp.clone()); useBlob(await resp.blob()); mark(true); toast('Tersimpan untuk offline');
       }
-    } catch { toast('File ini tidak bisa disimpan'); mark(false); }
+    } catch { toast('Situs ini tidak mengizinkan file disimpan di HP'); mark(false); }
     sv.disabled = false;
   };
+}
+
+/* ---------- Pembaca PDF minimalis (PDF.js dimuat hanya saat PDF dibuka) ---------- */
+const PDFB = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+let PDFP = null;
+function loadPdfjs() {
+  return PDFP || (PDFP = (async () => {
+    const lib = await import(PDFB + 'pdf.min.mjs');
+    const code = await (await fetch(PDFB + 'pdf.worker.min.mjs')).text();
+    lib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+    return lib;
+  })().catch(e => { PDFP = null; throw e; }));
+}
+function openReader(url, title) {
+  const m = modal(`<div class="rdh"><b>${esc(title || 'Dokumen')}</b><span id="rpg"></span><button id="rzo" aria-label="Perkecil">−</button><button id="rzi" aria-label="Perbesar">+</button></div><div class="rdb" id="rdb"><div class="rdi" id="rdi"><div class="rdm">Memuat dokumen…</div></div></div>`);
+  m.el.classList.add('rdo');
+  const box = $('#rdb', m.el), inner = $('#rdi', m.el), pgl = $('#rpg', m.el);
+  const Z = [.6, .8, 1, 1.3, 1.7, 2.2, 3]; let zi = 2, pdf = null, N = 0, asp = 1.414, io = null, dead = false, pages = [];
+  const baseW = () => Math.max(160, Math.min(box.clientWidth - 16, 920));
+  const W = () => Math.round(baseW() * Z[zi]);
+  const fail = why => { if (dead) return; inner.innerHTML = `<div class="rdm">${esc(why)}<br><a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div>`; };
+  const size = el => { const w = W(); el.style.width = w + 'px'; el.style.height = Math.round(w * (el._a || asp)) + 'px'; };
+  const release = el => { if (!el._r) return; el._r = 0; el.classList.remove('ok'); try { el._t && el._t.cancel(); } catch { } const c = el.firstChild; if (c) { c.width = 0; c.height = 0; } };
+  async function paint(el) {
+    if (el._r || dead) return; el._r = 1; const i = +el.dataset.p;
+    try {
+      const page = await pdf.getPage(i); if (dead || !el._r) return;
+      const v1 = page.getViewport({ scale: 1 }); el._a = v1.height / v1.width; size(el);
+      const sc = W() / v1.width * Math.min(devicePixelRatio || 1, 2), vp = page.getViewport({ scale: sc });
+      let c = el.firstChild; if (!c) { c = document.createElement('canvas'); el.appendChild(c); }
+      c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+      const ctx = c.getContext('2d');
+      el._t = page.render({ canvasContext: ctx, canvas: c, viewport: vp });
+      await el._t.promise; el.classList.add('ok');
+    } catch (e) { if (!/cancel/i.test(String(e && (e.name || e.message)))) el._r = 0; }
+  }
+  const visible = () => { const t = box.scrollTop, h = box.clientHeight; pages.forEach(el => { const y = el.offsetTop; (y + el.offsetHeight > t - h && y < t + 2 * h) ? paint(el) : release(el); }); };
+  let raf = 0;
+  const onScroll = () => {
+    if (raf) return; raf = requestAnimationFrame(() => {
+      raf = 0; const mid = box.scrollTop + box.clientHeight / 3; let lo = 0, hi = N - 1;
+      while (lo < hi) { const c = (lo + hi + 1) >> 1; if (pages[c].offsetTop <= mid) lo = c; else hi = c - 1; }
+      pgl.textContent = `${lo + 1} / ${N}`; visible();
+    });
+  };
+  const zoom = d => {
+    const n = Math.max(0, Math.min(Z.length - 1, zi + d)); if (n === zi || !N) return;
+    const k = Z[n] / Z[zi], top = box.scrollTop * k; zi = n;
+    pages.forEach(el => { release(el); size(el); }); box.scrollTop = top; onScroll();
+  };
+  $('#rzo', m.el).onclick = () => zoom(-1); $('#rzi', m.el).onclick = () => zoom(1);
+  box.addEventListener('scroll', onScroll, { passive: true });
+  const close0 = m.entry.close;
+  m.entry.close = () => { dead = true; try { pdf && pdf.destroy(); } catch { } box.removeEventListener('scroll', onScroll); close0(); };
+  $('.x', m.el).onclick = m.entry.close;
+  (async () => {
+    let src;
+    try {
+      const c = await fileGet(url); const lib = await loadPdfjs();
+      src = c ? { data: new Uint8Array(await c.arrayBuffer()) } : { url, disableAutoFetch: true };
+      pdf = await lib.getDocument(src).promise;
+    } catch (e) {
+      const name = String(e && e.name);
+      return fail(!navigator.onLine ? 'Perlu internet untuk membuka dokumen ini.' : /Password/i.test(name) ? 'Dokumen ini dikunci dengan kata sandi.' : 'Dokumen ini tidak bisa ditampilkan di sini (situs asal tidak mengizinkan, atau bukan PDF).');
+    }
+    if (dead) return;
+    N = pdf.numPages;
+    try { const p1 = await pdf.getPage(1), v = p1.getViewport({ scale: 1 }); asp = v.height / v.width; } catch { }
+    inner.innerHTML = ''; pages = [];
+    for (let i = 1; i <= N; i++) { const el = document.createElement('div'); el.className = 'pg'; el.dataset.p = i; size(el); inner.appendChild(el); pages.push(el); }
+    pgl.textContent = `1 / ${N}`; visible();
+  })();
 }
 
 V.komunitas = el => {
@@ -748,7 +907,7 @@ async function showQris(box, url) {
   if (!url) { box.innerHTML = '<div class="empty" style="padding:26px 10px">QRIS belum dipasang</div>'; return; }
   let src = url; const cached = await fileGet(url);
   if (cached) src = URL.createObjectURL(cached);
-  box.innerHTML = `<img src="${esc(src)}" alt="QRIS dukungan untuk pengembang Nawa">`;
+  box.innerHTML = `<img src="${esc(src)}" alt="QRIS dukungan untuk pengembang Nawa" data-fb="g">`;
   if (!cached && navigator.onLine && /^https?:/i.test(url)) (async () => { try { const r = await fetch(url); if (r.ok) await (await caches.open(FILES)).put(url, r); } catch { } })();
 }
 async function qrisSave(url) {
@@ -759,25 +918,13 @@ async function qrisSave(url) {
     document.body.appendChild(a); a.click(); a.remove(); toast('Gambar QRIS disimpan');
   } catch { window.open(url, '_blank'); }
 }
-async function qrisUpload(file, done) {
-  if (needNet()) return;
-  if (!file || !/^image\//.test(file.type)) return toast('Pilih file gambar');
-  try {
-    toast('Mengunggah…');
-    let blob = file;
-    if (file.size > 1500000) { blob = await shrink(file); if (!blob) throw new Error('Gambar terlalu besar'); }
-    const ext = ({ 'image/png': 'png', 'image/webp': 'webp' })[blob.type] || 'jpg';
-    const path = `qris/qris_${Date.now()}.${ext}`;
-    const up = await sb.storage.from('media').upload(path, blob, { contentType: blob.type || 'image/jpeg' });
-    if (up.error) throw up.error;
-    const url = sb.storage.from('media').getPublicUrl(path).data.publicUrl;
-    const old = lsRead('qris');
-    const { error } = await sb.from('app_settings').upsert({ key: 'qris_url', value: url, updated_at: new Date().toISOString() });
-    if (error) throw error;
-    lsSave('qris', url);
-    const o = old && old.split('/media/')[1]; if (o) sb.storage.from('media').remove([decodeURIComponent(o.split('?')[0])]).catch(() => { });
-    toast('QRIS tersimpan'); done(url);
-  } catch (e) { toast(msg(e)); }
+async function qrisSet(url, done) {
+  const old = lsRead('qris');
+  const { error } = await sb.from('app_settings').upsert({ key: 'qris_url', value: url, updated_at: new Date().toISOString() });
+  if (error) throw error;
+  lsSave('qris', url);
+  const o = old && old.split('/media/')[1]; if (o) sb.storage.from('media').remove([decodeURIComponent(o.split('?')[0])]).catch(() => { });
+  toast('QRIS tersimpan'); done(url);
 }
 function dukunganView(ls) {
   ls.innerHTML = `<div class="card sup">
@@ -791,10 +938,10 @@ function dukunganView(ls) {
   const draw = url => {
     showQris(qr, url);
     qa.innerHTML = (url ? '<button class="btn" id="qs">Simpan Gambar QRIS</button>' : '') +
-      (S.admin ? `<button class="btn ghost" id="qu">${url ? 'Ganti QRIS' : 'Unggah QRIS'}</button><input type="file" id="qf" accept="image/*" hidden>` : '');
+      (S.admin ? `<button class="btn ghost" id="qu">${url ? 'Ganti QRIS' : 'Pasang QRIS (tautan)'}</button>` : '');
     const qs = $('#qs', qa); if (qs) qs.onclick = () => qrisSave(url);
-    const qu = $('#qu', qa), qf = $('#qf', qa);
-    if (qu) { qu.onclick = () => qf.click(); qf.onchange = () => qrisUpload(qf.files[0], u => draw(u)); }
+    const qu = $('#qu', qa);
+    if (qu) qu.onclick = () => { if (!needNet()) askUrl('QRIS Dukungan', 'Tempel tautan gambar QRIS dari situs mana saja.', url, u => qrisSet(u, draw)); };
   };
   draw(lsRead('qris') || null);
   if (navigator.onLine) sb.from('app_settings').select('value').eq('key', 'qris_url').maybeSingle().then(({ data, error }) => {
@@ -861,9 +1008,9 @@ V.profil = el => {
     <div class="card" style="padding:4px 14px">
       ${standalone() ? '' : `<button class="lrow" data-a="install">${ic('download')}Cara Install Aplikasi</button>`}
       <button class="lrow" data-a="update">${ic('refresh')}Periksa Pembaruan</button>
-      <button class="lrow" data-a="info">${ic('info')}Info Versi · Ver. ${esc(C.VERSION)}</button>
       <button class="lrow" data-a="go:dukung:dukungan">${ic('heart')}Support Developer</button>
       <button class="lrow out" data-a="logout">${ic('logout')}Keluar</button></div>
+    ${S.admin ? '' : '<div class="dz-end"><button data-a="delacc">Hapus akun</button></div>'}
   </div>`;
   if (S.admin) load('pengumuman', rows => {
     const kb = $('#kb', el); if (!kb || !rows) return;
@@ -914,10 +1061,32 @@ function playYt(t, id) {
   t.removeAttribute('data-a');
   t.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1" title="Video" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
 }
+const linkCard = (u, pdf, id) => `<${pdf ? `div data-a="pdf:${id}" role="button"` : `a href="${esc(u)}" target="_blank" rel="noopener noreferrer"`} class="lnk">${ic(pdf ? 'book' : 'link', 22)}<span><b>${esc(hostOf(u))}</b><small>${pdf ? 'Dokumen PDF' : 'Tautan'}</small></span><i>${pdf ? 'Baca' : 'Buka'}</i></${pdf ? 'div' : 'a'}>`;
+function mediaHtml(p) {
+  if (p.youtube_id) return ytHtml(p.youtube_id);
+  if (p.video_url) return `<video class="pvid" controls preload="metadata" playsinline src="${esc(p.video_url)}"></video>`;
+  const u = p.media_url;
+  if (u && /^https?:/i.test(u)) {
+    const k = mediaKind(u);
+    if (k.k === 'yt') return ytHtml(k.id);
+    if (k.k === 'img') return `<img class="pimg" loading="lazy" src="${esc(k.u)}" alt="" data-fb="post">`;
+    if (k.k === 'vid') return `<video class="pvid" controls preload="metadata" playsinline src="${esc(k.u)}"></video>`;
+    if (k.k === 'aud') return `<audio class="paud" controls preload="none" src="${esc(k.u)}"></audio>`;
+    if (k.k === 'tt' || k.k === 'drive') return `<div class="vid emb ${k.k}" data-a="emb:${p.id}" role="button" aria-label="Tampilkan"><span class="embl">${k.k === 'tt' ? 'TikTok' : 'Google Drive'}</span><span class="play"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></div>`;
+    return linkCard(k.u, k.k === 'pdf', p.id);
+  }
+  return p.gambar_url ? `<img class="pimg" loading="lazy" src="${esc(p.gambar_url)}" alt="" data-fb="post">` : '';
+}
+function playEmb(t, id) {
+  const p = FEED?.find(x => x.id === id), k = p?.media_url && mediaKind(p.media_url); if (!k) return;
+  const src = k.k === 'tt' ? `https://www.tiktok.com/embed/v2/${k.id}` : k.k === 'drive' ? `https://drive.google.com/file/d/${k.id}/preview` : null; if (!src) return;
+  t.removeAttribute('data-a'); t.removeAttribute('role');
+  t.innerHTML = `<iframe src="${src}" title="Konten" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+}
 function postHtml(p) {
   return `<article class="post" data-id="${p.id}">
     <div class="ph"><img src="tile.png" alt=""><div><b>Nawa</b><small>${ago(p.created_at)}</small></div>${S.admin ? `<div class="adm"><button class="dl" data-a="delpost:${p.id}" aria-label="Hapus">${ic('trash', 18)}</button></div>` : ''}</div>
-    ${p.youtube_id ? ytHtml(p.youtube_id) : p.video_url ? `<video class="pvid" controls preload="metadata" playsinline src="${esc(p.video_url)}"></video>` : p.gambar_url ? `<img class="pimg" loading="lazy" src="${esc(p.gambar_url)}" alt="">` : ''}
+    ${mediaHtml(p)}
     ${p.isi ? `<p class="pt">${esc(p.isi)}</p>` : ''}
     <div class="pa"><button data-a="like:${p.id}" class="${p.liked ? 'liked' : ''}" aria-label="Suka">${ic('heart', 22)}<span>${p.likes}</span></button><button data-a="coms:${p.id}" aria-label="Komentar">${ic('comment', 22)}<span>${p.coms}</span></button></div>
   </article>`;
@@ -970,80 +1139,31 @@ async function deletePost(id) {
   if (p?.gambar_url) { const n = p.gambar_url.split('/posts/')[1]; if (n) sb.storage.from('posts').remove([decodeURIComponent(n.split('?')[0])]); }
   FEED = FEED.filter(x => x.id !== id); renderFeed(); toast('Postingan dihapus');
 }
-function pickImage() {
-  return new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = () => res(i.files[0] || null); i.click(); });
-}
-// Kecilkan gambar sampai <= 1 MB (maks. sisi 1280px, JPEG)
-async function shrink(file) {
-  const LIMIT = 1000000;
-  try {
-    const bm = await createImageBitmap(file), k = Math.min(1, 1280 / Math.max(bm.width, bm.height));
-    const w = Math.round(bm.width * k), h = Math.round(bm.height * k);
-    for (let sc = 1; sc >= .4; sc -= .15) {
-      const c = document.createElement('canvas'); c.width = Math.round(w * sc); c.height = Math.round(h * sc);
-      c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
-      for (let q = .85; q >= .5; q -= .1) {
-        const b = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
-        if (b && b.size <= LIMIT) return b;
-      }
-    }
-  } catch { }
-  return null;
-}
 function composePost() {
   if (needNet()) return;
-  let blob = null;
   const m = modal(`<h3>Buat Postingan</h3><form>
     <label class="fld"><span>Tulisan</span><textarea name="isi" rows="4" maxlength="2000"></textarea></label>
-    <label class="fld"><span>Tautan video YouTube (opsional)</span><input name="yt" inputmode="url" autocomplete="off" placeholder="https://youtu.be/..."></label>
-    <div class="gp"><div class="pv" id="pv"></div><button type="button" class="btn ghost" id="ppick" style="width:auto;padding:10px 20px">Pilih Gambar (maks. 1 MB)</button></div>
-    <div class="gp"><button type="button" class="btn ghost" id="vpick" style="width:auto;padding:10px 20px">Unggah Video MP4 (maks. 10 MB)</button><small class="mu" id="vnm"></small><input type="file" id="vf" accept="video/mp4" hidden></div>
+    <label class="fld"><span>Tautan konten (opsional)</span><input name="u" inputmode="url" autocomplete="off" placeholder="https://… foto, video, YouTube, TikTok, Drive, dll."></label>
+    <div class="pv" id="pv"></div><small class="mu" id="pvn" style="display:block;margin-bottom:10px"></small>
     <button class="btn">Posting</button></form>`);
-  let vfile = null;
-  $('#vpick', m.el).onclick = () => $('#vf', m.el).click();
-  $('#vf', m.el).onchange = e => {
-    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    if (f.type !== 'video/mp4' && !/\.mp4$/i.test(f.name)) return toast('Video harus berformat MP4');
-    if (f.size > 10 * 1024 * 1024) return toast('Ukuran video maksimal 10 MB');
-    vfile = f; $('#vnm', m.el).textContent = `${f.name} (${(f.size / 1048576).toFixed(1)} MB)`; $('#vpick', m.el).textContent = 'Ganti Video';
-  };
-  $('#ppick', m.el).onclick = async () => {
-    const f = await pickImage(); if (!f) return;
-    toast('Memproses gambar…');
-    const b = await shrink(f);
-    if (!b) return toast('Gambar tidak bisa dikecilkan ke 1 MB');
-    blob = b; showPv();
-    $('#ppick', m.el).textContent = `Ganti Gambar (${Math.round(b.size / 1024)} KB)`;
-  };
+  const NM = { yt: 'Video YouTube', tt: 'Video TikTok', drive: 'Google Drive', img: 'Foto', vid: 'Video', aud: 'Audio', pdf: 'Dokumen PDF', link: 'Tautan biasa (tampil sebagai kartu)' };
+  let tm = 0;
   const showPv = () => {
-    const id = ytId($('[name=yt]', m.el).value);
-    $('#pv', m.el).innerHTML = id ? `<img src="${ytThumb(id)}" alt="">` : blob ? `<img src="${URL.createObjectURL(blob)}" alt="">` : '';
+    const x = normUrl($('[name=u]', m.el).value), pv = $('#pv', m.el), nn = $('#pvn', m.el);
+    if (!x) { pv.innerHTML = ''; nn.textContent = ''; return; }
+    const k = mediaKind(x); nn.textContent = 'Terdeteksi: ' + NM[k.k];
+    pv.innerHTML = k.k === 'yt' ? `<img src="${ytThumb(k.id)}" alt="">` : k.k === 'img' ? `<img src="${esc(k.u)}" alt="" data-fb="g">` : '';
   };
-  $('[name=yt]', m.el).addEventListener('input', showPv);
+  $('[name=u]', m.el).addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(showPv, 350); });
   $('form', m.el).onsubmit = async e => {
     e.preventDefault();
-    const fd = new FormData(e.target), isi = fd.get('isi').trim(), ytRaw = (fd.get('yt') || '').trim(), vid = ytId(ytRaw);
-    if (ytRaw && !vid) return toast('Tautan YouTube tidak valid');
-    if ([!!vid, !!blob, !!vfile].filter(Boolean).length > 1) return toast('Pilih salah satu: gambar, tautan YouTube, atau video MP4');
-    if (!isi && !blob && !vid && !vfile) return toast('Tulis sesuatu, pilih gambar, atau pilih video');
+    const fd = new FormData(e.target), isi = fd.get('isi').trim(), raw = (fd.get('u') || '').trim(), x = raw ? normUrl(raw) : null;
+    if (raw && !x) return toast('Tautan tidak valid');
+    if (!isi && !x) return toast('Tulis sesuatu atau tempel tautan konten');
     const btn = $('form>.btn', m.el); btn.disabled = true; btn.textContent = 'Memposting…';
     try {
-      let url = null;
-      if (blob) {
-        const path = Date.now() + '.jpg';
-        const { error } = await sb.storage.from('posts').upload(path, blob, { contentType: 'image/jpeg' });
-        if (error) throw error;
-        url = sb.storage.from('posts').getPublicUrl(path).data.publicUrl;
-      }
-      let vurl = null;
-      if (vfile) {
-        btn.textContent = 'Mengunggah video…';
-        const vp = Date.now() + '.mp4';
-        const { error } = await sb.storage.from('videos').upload(vp, vfile, { contentType: 'video/mp4' });
-        if (error) throw error;
-        vurl = sb.storage.from('videos').getPublicUrl(vp).data.publicUrl;
-      }
-      const row = { isi: isi || null, gambar_url: url }; if (vid) row.youtube_id = vid; if (vurl) row.video_url = vurl;
+      const row = { isi: isi || null };
+      if (x) { const k = mediaKind(x); if (k.k === 'yt') row.youtube_id = k.id; else row.media_url = k.u; }
       const { error } = await sb.from('posts').insert(row);
       if (error) throw error;
       m.close(); toast('Terposting');
@@ -1112,6 +1232,35 @@ async function changePhoto() {
     if (error) throw error;
     S.profile.foto_url = url; updAv(); trackMe(); refresh(); toast('Foto diperbarui');
   } catch (e) { toast(msg(e)); }
+}
+// Hapus akun: 3 langkah (peringatan → ketik nama akun persis → hapus permanen)
+function deleteAccount() {
+  if (needNet() || !S.profile) return;
+  const nama = (S.profile.nama || '').trim();
+  const m1 = modal(`<h3>Hapus akun?</h3><p>Akunmu akan dihapus <b>permanen</b>: profil, foto, komentar, suka, dan pesan acaramu ikut terhapus. Tindakan ini tidak bisa dibatalkan.</p>
+    <button class="btn dng" id="d1">Lanjutkan</button><button class="btn ghost" id="d0">Batal</button>`);
+  $('#d0', m1.el).onclick = m1.close;
+  $('#d1', m1.el).onclick = () => {
+    m1.close();
+    const m2 = modal(`<h3>Konfirmasi hapus akun</h3><p>Ketik nama akunmu persis seperti ini untuk melanjutkan:</p><p class="dnm">${esc(nama)}</p>
+      <label class="fld"><span>Nama akun</span><input id="dn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ketik nama di atas"></label>
+      <button class="btn dng" id="d2" disabled>Hapus akun saya selamanya</button><button class="btn ghost" id="d3">Batal</button>`);
+    const inp = $('#dn', m2.el), gb = $('#d2', m2.el);
+    inp.oninput = () => { gb.disabled = inp.value.trim() !== nama; };
+    $('#d3', m2.el).onclick = m2.close;
+    gb.onclick = async () => {
+      if (inp.value.trim() !== nama || needNet()) return;
+      gb.disabled = true; gb.textContent = 'Menghapus…';
+      try {
+        if (S.profile.foto_url) await sb.storage.from('avatars').remove([`${S.user.id}/avatar.jpg`]).catch(() => { });
+        const { error } = await sb.rpc('hapus_akun');
+        if (error) throw error;
+        m2.close(); stopPresence(); try { await sb.auth.signOut(); } catch { }
+        Object.keys(cache).forEach(k => delete cache[k]); FEED = null; lsWipe(); S.offMember = false; S.recover = false; guestMode();
+        toast('Akun sudah dihapus');
+      } catch (e) { toast(msg(e)); gb.disabled = false; gb.textContent = 'Hapus akun saya selamanya'; }
+    };
+  };
 }
 function gate() {
   let blob = null;
