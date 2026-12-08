@@ -24,6 +24,10 @@ const I = {
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   download: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v4M17 18h4"/>',
+  cap: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/>',
+  max: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
+  restore: '<path d="M20 10h-6V4M4 14h6v6M14 10l7-7M3 21l7-7"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
   palette: '<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.1-.4-1 .2-1.9 1.3-1.9H17a4 4 0 0 0 4-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
@@ -306,6 +310,59 @@ function otpStep(wa) {
   };
 }
 
+/* ---------- Aplikasi lain (Qalbu, Sinau) dalam jendela popup ala macOS ---------- */
+const APPS = {
+  qalbu: { n: 'Qalbu', u: 'https://uronly1one.github.io/qalbu/index.html' },
+  sinau: { n: 'Sinau', u: 'https://sinau.app/app' }
+};
+function openApp(key, src) {
+  const A = APPS[key]; if (!A || $('.aw-ov') || needNet()) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, SPRING = 'cubic-bezier(.2,.95,.3,1.12)';
+  const ov = document.createElement('div'); ov.className = 'aw-ov';
+  ov.innerHTML = `<div class="aw" role="dialog" aria-label="${A.n}"><div class="awh"><b>${A.n}</b><span><button id="awm" aria-label="Layar penuh">${ic('max', 18)}</button><button id="awx" aria-label="Tutup">${ic('x', 18)}</button></span></div><div class="awb"><div class="awl"><i></i><i></i><i></i><button id="awo" hidden>Tidak tampil? Buka langsung</button></div></div></div>`;
+  document.body.appendChild(ov);
+  const w = $('.aw', ov), body = $('.awb', ov), loader = $('.awl', ov);
+  // Animasi dari kotak a ke kotak b: hanya transform & opacity (ringan untuk HP kentang)
+  const tf = (a, b) => `translate(${a.left + a.width / 2 - (b.left + b.width / 2)}px,${a.top + a.height / 2 - (b.top + b.height / 2)}px) scale(${Math.max(.05, a.width / b.width)},${Math.max(.05, a.height / b.height)})`;
+  const play = (frames, ms, ease) => calm ? null : w.animate(frames, { duration: ms, easing: ease, fill: 'both' });
+  ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: calm ? 0 : 280, easing: 'ease-out', fill: 'both' });
+  const to = w.getBoundingClientRect(), from = src && src.isConnected ? src.getBoundingClientRect() : null;
+  const opening = from
+    ? play([{ transform: tf(from, to), opacity: .4 }, { transform: 'none', opacity: 1 }], 520, SPRING)
+    : play([{ transform: 'scale(.86)', opacity: 0 }, { transform: 'none', opacity: 1 }], 420, SPRING);
+  let loaded = false, closing = false, fb = 0;
+  const loadFrame = () => {
+    const f = document.createElement('iframe');
+    f.title = A.n; f.setAttribute('allow', 'clipboard-write; fullscreen; camera; microphone; geolocation; autoplay; encrypted-media; picture-in-picture');
+    f.allowFullscreen = true; f.referrerPolicy = 'no-referrer-when-downgrade';
+    f.onload = () => { loaded = true; clearTimeout(fb); setTimeout(() => loader.classList.add('off'), 250); };
+    f.src = A.u; body.appendChild(f);
+    fb = setTimeout(() => { if (!loaded) { const b = $('#awo', ov); b.hidden = false; b.onclick = () => window.open(A.u, '_blank', 'noopener'); } }, 7000);
+  };
+  if (opening) { opening.finished.then(loadFrame).catch(loadFrame); } else loadFrame();
+  const entry = { dismissable: true, close: () => (ov.classList.contains('max') ? toggle() : close()) };
+  modals.push(entry);
+  function toggle() {
+    if (closing) return;
+    const a = w.getBoundingClientRect(); ov.classList.toggle('max'); const b = w.getBoundingClientRect(), mx = ov.classList.contains('max');
+    $('#awm', ov).innerHTML = ic(mx ? 'restore' : 'max', 18); $('#awm', ov).setAttribute('aria-label', mx ? 'Perkecil' : 'Layar penuh');
+    play([{ transform: tf(a, b) }, { transform: 'none' }], 480, SPRING);
+  }
+  function close() {
+    if (closing) return; closing = true; clearTimeout(fb);
+    const i = modals.indexOf(entry); if (i >= 0) modals.splice(i, 1);
+    const a = w.getBoundingClientRect(), t = src && src.isConnected ? src.getBoundingClientRect() : null;
+    const fin = () => ov.remove();
+    if (calm) return fin();
+    ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'both' });
+    const an = t ? w.animate([{ transform: 'none', opacity: 1 }, { transform: tf(t, a), opacity: .2 }], { duration: 340, easing: 'cubic-bezier(.5,0,.8,.45)', fill: 'both' })
+                 : w.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.88)', opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'both' });
+    an.finished.then(fin).catch(fin);
+  }
+  $('#awx', ov).onclick = close; $('#awm', ov).onclick = toggle;
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+}
+
 // Ringkasan Kebijakan Privasi (popup mini) + tautan ke halaman lengkap
 function privacyPop() {
   const m = modal(`<h3>Kebijakan Privasi</h3><div class="pvl">
@@ -579,6 +636,7 @@ function onAction(e) {
   else if (a === 'photo') changePhoto();
   else if (a === 'delacc') deleteAccount();
   else if (a === 'tone') tonePicker();
+  else if (a === 'app') openApp(x, t);
   else if (a === 'theme') { localStorage.setItem('nawa_theme', x); applyTheme(); refresh(); }
   else if (a === 'logout') confirmBox('Keluar dari aplikasi?', async () => { S.user = null; stopPresence(); await sb.auth.signOut(); Object.keys(cache).forEach(k => delete cache[k]); FEED = null; lsWipe(); S.offMember = false; S.recover = false; guestMode(); }, 'Keluar');
 }
@@ -623,8 +681,8 @@ async function bannerSet(n, url) {
 
 V.beranda = el => {
   const name = S.admin ? 'Admin' : S.user ? first(S.profile?.nama) : 'Sahabat Nawa';
-  const qa = [['Jadwal', 'calendar', 'go:jadwal'], ['Ebook', 'book', 'go:pustaka:ebook'], ['Audio', 'music', 'go:pustaka:audio'],
-              ['Galeri', 'image', 'go:pustaka:galeri'], ['Dukungan', 'heart', 'go:dukung:dukungan'], ['Pesan Acara', 'users', 'go:komunitas:usulan']];
+  const qa = [['Qalbu', 'sparkle', 'app:qalbu'], ['Ebook', 'book', 'go:pustaka:ebook'], ['Audio', 'music', 'go:pustaka:audio'],
+              ['Galeri', 'image', 'go:pustaka:galeri'], ['Dukungan', 'heart', 'go:dukung:dukungan'], ['Sinau', 'cap', 'app:sinau']];
   const bn = BNS.map((B, i) => i + 1).filter(n => S.admin || lsRead(BNS[n - 1].ls));
   el.innerHTML = `<div class="tkw"><div class="ticker"><div class="tk-ic">📢</div><div class="tk-win st" id="tk">Memuat kabar…</div></div></div>
     <div class="pad stg">
