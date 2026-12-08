@@ -310,10 +310,10 @@ function otpStep(wa) {
   };
 }
 
-/* ---------- Aplikasi lain (Qalbu, Sinau) dalam jendela popup ala macOS ---------- */
+/* ---------- Aplikasi lain (Qalbu, Amtsilati) dalam jendela popup ala macOS ---------- */
 const APPS = {
   qalbu: { n: 'Qalbu', u: 'https://uronly1one.github.io/qalbu/index.html' },
-  sinau: { n: 'Sinau', u: 'https://sinau.app/app' }
+  amtsilati: { n: 'Amtsilati', u: 'https://uronly1one.github.io/amtsilati/' }
 };
 function openApp(key, src) {
   const A = APPS[key]; if (!A || $('.aw-ov') || needNet()) return;
@@ -682,7 +682,7 @@ async function bannerSet(n, url) {
 V.beranda = el => {
   const name = S.admin ? 'Admin' : S.user ? first(S.profile?.nama) : 'Sahabat Nawa';
   const qa = [['Qalbu', 'sparkle', 'app:qalbu'], ['Ebook', 'book', 'go:pustaka:ebook'], ['Audio', 'music', 'go:pustaka:audio'],
-              ['Galeri', 'image', 'go:pustaka:galeri'], ['Dukungan', 'heart', 'go:dukung:dukungan'], ['Sinau', 'cap', 'app:sinau']];
+              ['Galeri', 'image', 'go:pustaka:galeri'], ['Dukungan', 'heart', 'go:dukung:dukungan'], ['Amtsilati', 'cap', 'app:amtsilati']];
   const bn = BNS.map((B, i) => i + 1).filter(n => S.admin || lsRead(BNS[n - 1].ls));
   el.innerHTML = `<div class="tkw"><div class="ticker"><div class="tk-ic">📢</div><div class="tk-win st" id="tk">Memuat kabar…</div></div></div>
     <div class="pad stg">

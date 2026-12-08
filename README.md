@@ -123,6 +123,9 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 - **Tema** (Profil, kartu sendiri di bawah saklar Otomatis/Terang/Gelap; ketuk untuk memilih lewat popup): **Milky** (tampilan sekarang, bawaan) dan **Pastel** (hijau pastel sebelum v3.4). Pilihan tersimpan di HP masing-masing dan berlaku juga untuk mode gelap. CSS dipisah: `style.css` (Pastel/dasar), `milky.css` (hanya dimuat saat Milky), `fn.css` (fitur v3.6+). Warna bilah sistem Android dari manifest tetap abu-abu. Tidak ada SQL baru.
 
 ## v4.0
-- **Akses Cepat:** pintasan Jadwal diganti **Qalbu** (https://uronly1one.github.io/qalbu/index.html) dan Pesan Acara diganti **Sinau** (https://sinau.app/app). Tab Jadwal & Komunitas tetap ada di dock/menu.
+- **Akses Cepat:** pintasan Jadwal diganti **Qalbu** (https://uronly1one.github.io/qalbu/index.html) dan Pesan Acara diganti **Amtsilati** (https://uronly1one.github.io/amtsilati/). Tab Jadwal & Komunitas tetap ada di dock/menu.
 - **Jendela aplikasi ala macOS:** ketuk Qalbu/Sinau -> jendela popup membesar dari kotak pintasan (animasi spring, hanya transform/opacity jadi ringan). Alamat tidak ditampilkan. Pojok kanan atas: ikon 2 panah = layar penuh (animasi spring), ketuk lagi untuk memperkecil; X atau ketuk luar jendela = tutup (menyusut balik ke kotak). Tombol kembali HP menutup/memperkecil jendela. Menghormati pengaturan "kurangi animasi".
 - **Catatan:** jendela memakai iframe. Situs yang mengirim header `X-Frame-Options`/`frame-ancestors` akan menolak tampil. Untuk Sinau, minta partner mengizinkan `frame-ancestors https://uronly1one.github.io`. Jika tidak tampil dalam 7 detik muncul tombol kecil "Tidak tampil? Buka langsung". Daftar aplikasi ada di `APPS` dalam app.js. Tidak ada SQL baru.
+
+## v4.1
+- Pintasan **Sinau** diganti **Amtsilati** (https://uronly1one.github.io/amtsilati/), karena sinau.app menolak tampil di iframe. Cara kerja jendela sama seperti Qalbu. Tidak ada SQL baru.
