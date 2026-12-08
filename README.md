@@ -129,3 +129,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v4.1
 - Pintasan **Sinau** diganti **Amtsilati** (https://uronly1one.github.io/amtsilati/), karena sinau.app menolak tampil di iframe. Cara kerja jendela sama seperti Qalbu. Tidak ada SQL baru.
+
+## v4.2
+- Akses Cepat: **Dukungan** diganti **Sukaku** (https://uronly1one.github.io/sukaku/). Urutan baru: Ebook, Audio, Galeri / Qalbu, Sukaku, Amtsilati. Dukungan tetap ada di dock Support. Tidak ada SQL baru.
