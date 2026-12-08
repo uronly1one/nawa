@@ -1,7 +1,7 @@
-const CACHE = 'nawa-v3.7';
+const CACHE = 'nawa-v3.9';
 const IMG = 'nawa-img';     // gambar yang pernah dibuka (foto, avatar, thumbnail video)
 const FILES = 'nawa-files'; // audio/ebook yang disimpan manual oleh pengguna
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'changelog.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.png', 'tile.png'];
+const SHELL = ['./', 'index.html', 'style.css', 'milky.css', 'fn.css', 'app.js', 'config.js', 'changelog.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.png', 'tile.png'];
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
 
 // Pasang: ambil file TERBARU langsung dari server (lewati cache browser), lalu aktif seketika

@@ -1,0 +1,130 @@
+/* Tema Milky (soft UI abu-abu terang). Dimatikan saat tema Pastel dipilih. */
+/* =====================================================================
+   v3.4 — Tampilan Soft UI (neumorphic) abu-abu monokrom
+   Hanya warna & tekstur; tata letak, menu, dan fitur tidak berubah.
+   ===================================================================== */
+:root{
+  --bg:#e3e4e8;--sf:#e3e4e8;--sf2:#d4d6db;--tx:#17181b;--mu:#5b5e66;
+  --pr:#25272b;--pr2:#6e727b;--on:#f1f2f4;--bd:rgba(255,255,255,.35);--ac:#e3e4e8;
+  --t0:#dcdee2;--t1:#dcdee2;--t2:#dcdee2;--dn:#b3392d;
+  --hl:rgba(255,255,255,.92);--sd:rgba(146,151,165,.55);
+  --nr:-6px -6px 14px var(--hl),7px 7px 16px var(--sd);
+  --nrs:-3px -3px 8px var(--hl),4px 4px 10px var(--sd);
+  --ni:inset 5px 5px 11px var(--sd),inset -5px -5px 11px var(--hl);
+  --nis:inset 3px 3px 7px var(--sd),inset -3px -3px 7px var(--hl);
+  --sh:var(--nr);
+  --cc1:#2a2c31;--cc2:#3d4047;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#2b2e33;--sf:#2b2e33;--sf2:#212428;--tx:#d9dbe0;--mu:#9ea2aa;
+    --pr:#cdd0d6;--pr2:#868a93;--on:#1f2125;--bd:rgba(255,255,255,.03);--ac:#2b2e33;
+    --t0:#272a2e;--t1:#272a2e;--t2:#272a2e;--dn:#f0998d;
+    --hl:rgba(255,255,255,.045);--sd:rgba(0,0,0,.42);
+    --cc1:#1f2124;--cc2:#33363c
+  }
+}
+:root[data-theme=dark]{
+  --bg:#2b2e33;--sf:#2b2e33;--sf2:#212428;--tx:#d9dbe0;--mu:#9ea2aa;
+  --pr:#cdd0d6;--pr2:#868a93;--on:#1f2125;--bd:rgba(255,255,255,.03);--ac:#2b2e33;
+  --t0:#272a2e;--t1:#272a2e;--t2:#272a2e;--dn:#f0998d;
+  --hl:rgba(255,255,255,.045);--sd:rgba(0,0,0,.42);
+  --cc1:#1f2124;--cc2:#33363c
+}
+
+/* Header & ikon */
+.top{background:var(--bg);color:var(--tx);box-shadow:0 10px 20px -6px var(--sd),0 -1px 0 var(--hl) inset}
+.top::before{display:none}
+.top h1{color:var(--tx)}
+.ib{box-shadow:var(--nrs);background:var(--bg)}
+.ib:active{background:var(--bg);box-shadow:var(--nis)}
+.av b{background:var(--bg);box-shadow:var(--nis);color:var(--tx)}
+.av img{border:2px solid var(--bg)}
+
+/* Dock */
+.bot{border-color:transparent;background:var(--bg);box-shadow:var(--nr)}
+.ind{background:var(--bg);box-shadow:var(--ni)}
+.bot button.on{color:var(--pr)}
+
+/* Kabar berjalan */
+.ticker{border-color:transparent;box-shadow:var(--ni);background:var(--bg)}
+.tk-ic{background:var(--bg);box-shadow:var(--nrs)}
+
+/* Sapaan, lonceng, akses cepat */
+.bell{border-color:transparent;background:var(--bg);box-shadow:var(--nrs);color:var(--tx)}
+.bell:active{box-shadow:var(--nis)}
+.nb{background:var(--pr);border-color:var(--bg)}
+.qa{border-color:transparent;background:var(--bg);box-shadow:var(--nr)}
+.qa:active{box-shadow:var(--ni)}
+.qa i,.qa i.t0,.qa i.t1,.qa i.t2{background:var(--bg);box-shadow:var(--nis);color:var(--tx)}
+.dz{background:var(--bg);border-color:transparent;box-shadow:var(--ni)}
+.chip2{background:var(--bg);color:var(--tx);box-shadow:var(--nrs)}
+
+/* Kartu bertumpuk */
+.sc{background:var(--bg);color:var(--tx);box-shadow:var(--nr)}
+.sc .chip{background:var(--bg);color:var(--tx);box-shadow:var(--nis)}
+.sc.banner{background:var(--bg);color:var(--tx)}
+.banner::before,.banner::after{display:none}
+.banner h3{padding-right:0}
+.bpill{background:var(--pr);color:var(--on);box-shadow:var(--nrs)}
+.c-sholat{background:var(--bg)}
+.sp-r div{box-shadow:var(--nis)}
+.sp-r .on{background:var(--pr);color:var(--on);box-shadow:var(--nrs)}
+.c-hijri{background:linear-gradient(160deg,var(--cc1),var(--cc2));color:#f1f2f4}
+.c-hijri .chip{background:rgba(255,255,255,.12);box-shadow:none;color:#f1f2f4}
+.c-sh{background:var(--sf2);color:var(--tx)}
+.c-sh .chip{background:var(--bg);box-shadow:var(--nis)}
+.sh-btn{background:var(--pr);color:var(--on);box-shadow:var(--nr)}
+.sdots button::after{background:var(--sd);opacity:.6}
+.sdots button.on::after{background:var(--pr);opacity:1}
+.offb{background:var(--bg);border-color:transparent;box-shadow:var(--nis)}
+
+/* Kartu & komponen umum */
+.card{border-color:transparent;background:var(--bg)}
+.dt{background:var(--bg);box-shadow:var(--nis);color:var(--tx)}
+.uav,.vz .vi{background:var(--bg);box-shadow:var(--nis);color:var(--tx)}
+.vrow span{background:var(--bg);box-shadow:var(--nis)}
+.empty{background:var(--bg);box-shadow:var(--ni)}
+.ni{background:var(--bg);box-shadow:var(--nrs)}
+.ni.new{box-shadow:var(--nrs),inset 0 0 0 2px var(--pr2)}
+.badge{background:var(--bg);color:var(--tx);box-shadow:var(--nis)}
+.corner,.rb{border-color:transparent;background:var(--bg);box-shadow:var(--nrs)}
+.rb:active,.corner:active{box-shadow:var(--nis)}
+
+/* Tab */
+.seg{background:var(--bg);box-shadow:var(--ni)}
+.seg button.on{background:var(--bg);border-color:transparent;color:var(--tx);box-shadow:var(--nrs);font-weight:700}
+
+/* Form & tombol */
+.fld input,.fld textarea,.fld select{border:1.5px solid transparent;background:var(--bg);box-shadow:var(--nis)}
+.fld input:focus,.fld textarea:focus,.fld select:focus{border-color:var(--pr2);box-shadow:var(--nis)}
+.sb input,.cf input{border:1.5px solid transparent;background:var(--bg);box-shadow:var(--nis)}
+.sb input:focus,.cf input:focus{border-color:var(--pr2)}
+.btn{background:var(--pr);color:var(--on);box-shadow:var(--nrs)}
+.btn:active{box-shadow:var(--nis)}
+.btn.ghost{background:var(--bg);color:var(--tx);box-shadow:var(--nrs)}
+.btn.dng{background:#b3392d;color:#fff}
+.mini{box-shadow:var(--nrs)}
+.fab{background:var(--pr);color:var(--on);box-shadow:var(--nr)}
+
+/* Popup */
+.md{background:var(--bg);border-color:transparent;box-shadow:0 22px 56px rgba(0,0,0,.38)}
+.isheet{background:var(--bg);border-color:transparent;box-shadow:var(--nr),0 14px 34px rgba(0,0,0,.18)}
+.toast{background:var(--pr);color:var(--on)}
+.auth{background:var(--bg)}
+.auth .logo{box-shadow:var(--nr)}
+
+/* Postingan, galeri, profil */
+.post{border-color:transparent;background:var(--bg)}
+.gal figure{box-shadow:var(--nrs);background:var(--bg)}
+.idcard::before{background:var(--sf2)}
+.avbig{border-color:var(--bg);box-shadow:var(--nr);background:var(--bg)}
+.camb{background:var(--pr);color:var(--on);border-color:var(--bg)}
+.lrow .ic{background:var(--bg);box-shadow:var(--nis)}
+.lrow.out .ic{background:var(--bg)}
+.lrow{border-top-color:color-mix(in srgb,var(--sd) 35%,transparent)}
+.ir{border-top-color:color-mix(in srgb,var(--sd) 35%,transparent)}
+
+/* Layar pembuka dalam app mengikuti warna latar (sama dengan background_color manifest) */
+#splash{background:var(--bg)}
+

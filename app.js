@@ -24,6 +24,8 @@ const I = {
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   download: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.1-.4-1 .2-1.9 1.3-1.9H17a4 4 0 0 0 4-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
   music: '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/>',
@@ -71,11 +73,27 @@ function setOff(v) { OFF = !!v; OFFB.classList.toggle('on', OFF); }
 const needNet = () => { if (navigator.onLine) return false; toast('Perlu internet untuk ini'); return true; };
 
 /* ---------- Tema ---------- */
+const TONES = {
+  milky: { n: 'Milky', d: 'Putih keabuan lembut dengan tampilan timbul (soft UI).', sw: ['#e3e4e8', '#d4d6db', '#25272b'], bar: ['#e3e4e8', '#2b2e33'] },
+  pastel: { n: 'Pastel', d: 'Hijau pastel segar dengan kartu putih bersih.', sw: ['#f3f7f4', '#ffffff', '#0f7a4f'], bar: ['#f3f7f4', '#0e1511'] }
+};
+const getTone = () => { try { return localStorage.getItem('nawa_tone') === 'pastel' ? 'pastel' : 'milky'; } catch { return 'milky'; } };
 function applyTheme() {
-  const t = localStorage.getItem('nawa_theme') || 'auto';
+  const t = localStorage.getItem('nawa_theme') || 'auto', tone = getTone();
   if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+  document.documentElement.dataset.tone = tone;
+  const css = document.getElementById('tonecss'); if (css) css.media = tone === 'pastel' ? 'not all' : 'all';
   const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  $('meta[name=theme-color]').content = dark ? '#2b2e33' : '#e3e4e8';
+  $('meta[name=theme-color]').content = TONES[tone].bar[dark ? 1 : 0];
+}
+function tonePicker() {
+  const cur = getTone();
+  const m = modal(`<h3>Pilih Tema</h3><div class="tpick">${Object.entries(TONES).map(([k, t]) => `<button class="tcard${k === cur ? ' on' : ''}" data-t="${k}"><span class="tsw">${t.sw.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${t.n}</b><small>${t.d}</small>${k === cur ? `<span class="tck">${ic('check', 16)}</span>` : ''}</button>`).join('')}</div>`);
+  $('.tpick', m.el).onclick = e => {
+    const b = e.target.closest('.tcard'); if (!b) return;
+    if (b.dataset.t !== cur) { try { localStorage.setItem('nawa_tone', b.dataset.t); } catch { } applyTheme(); if (S.route === 'profil') go('profil', undefined, true); toast('Tema ' + TONES[b.dataset.t].n); }
+    m.close();
+  };
 }
 applyTheme();
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
@@ -382,7 +400,6 @@ function shell() {
   $('#main').onclick = onAction;
   OFFB.classList.toggle('on', OFF);
   S.route = 'beranda';
-  history.replaceState({ r: 'beranda', a: null }, '');
   go('beranda', undefined, false, true);
 }
 
@@ -393,7 +410,6 @@ function go(r, arg, still, fromPop) {
   const prev = ORDER.indexOf(S.route), st = main.scrollTop;
   const was = S.route;
   S.route = r; S.arg = arg ?? DEF[r] ?? null;
-  if (!still && !fromPop) { const stt = { r, a: S.arg }; if (r !== was) history.pushState(stt, ''); else history.replaceState(stt, ''); }
   $$('.bot button').forEach(b => b.classList.toggle('on', b.dataset.r === r));
   const ix = NAV.findIndex(n => n[0] === r), ind = $('.ind');
   if (ind) { ind.style.opacity = ix < 0 ? 0 : 1; ind.style.transform = `translateX(${Math.max(ix, 0) * 100}%)`; }
@@ -555,7 +571,6 @@ function onAction(e) {
   else if (a === 'coms') openComments(x);
   else if (a === 'post') composePost();
   else if (a === 'emb') playEmb(t, x);
-  else if (a === 'pdf') { const p = FEED?.find(z => z.id === x); if (p?.media_url) openReader(p.media_url, p.isi ? p.isi.slice(0, 40) : 'Dokumen'); }
   else if (a === 'delpost') confirmBox('Hapus postingan ini?', () => deletePost(x));
   else if (a === 'update') cekUpdate();
   else if (a === 'install') installHelp();
@@ -563,6 +578,7 @@ function onAction(e) {
   else if (a === 'notif') openNotif();
   else if (a === 'photo') changePhoto();
   else if (a === 'delacc') deleteAccount();
+  else if (a === 'tone') tonePicker();
   else if (a === 'theme') { localStorage.setItem('nawa_theme', x); applyTheme(); refresh(); }
   else if (a === 'logout') confirmBox('Keluar dari aplikasi?', async () => { S.user = null; stopPresence(); await sb.auth.signOut(); Object.keys(cache).forEach(k => delete cache[k]); FEED = null; lsWipe(); S.offMember = false; S.recover = false; guestMode(); }, 'Keluar');
 }
@@ -713,113 +729,16 @@ function openItem(r) {
   if (!r) return;
   const u = /^https?:/i.test(r.url || '') ? r.url : null, k = u ? mediaKind(u) : null;
   const bacaan = r.kategori === 'teks' || (r.kategori === 'ebook' && r.isi && !u);
-  const direct = !!k && !['yt', 'drive'].includes(k.k);      // file bisa disimpan untuk offline
-  const file = direct && (r.kategori === 'audio' || r.kategori === 'ebook');
   let body = '';
   if (bacaan) body = `<div class="txt arab" dir="auto">${esc(r.isi || '')}</div>`;
   else if (r.isi) body = `<p class="txt">${esc(r.isi)}</p>`;
-  const openA = `<a class="btn ghost" id="ob" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Buka di tab baru</a>`;
   if (!bacaan && u) {
     if (k.k === 'yt') body += ytHtml(k.id);
-    else if (k.k === 'drive') body += `<div class="vid drv"><iframe src="https://drive.google.com/file/d/${esc(k.id)}/preview" title="${esc(r.judul)}" allowfullscreen></iframe></div>` + openA;
-    else if (r.kategori === 'audio') body += `<audio controls preload="none" src="${esc(k.u)}" id="au"></audio>` + openA;
-    else body += `<button class="btn" id="rd">Baca di sini</button>` + openA;
+    else if (r.kategori === 'audio' && k.k !== 'drive') body += `<audio controls preload="none" src="${esc(k.u)}"></audio>`;
+    else body += `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Buka ${esc(r.kategori)}</a>`;
   }
-  if (file) body += `<button class="btn ghost" id="sv">Simpan untuk offline</button><small class="mu" id="svn" style="display:block;text-align:center;margin-top:8px"></small>`;
   const m = modal(`<h3>${esc(r.judul)}</h3>${body || '<p class="mu">Belum ada isi.</p>'}`);
   const yv = $('.vid[data-a^="yt:"]', m.el); if (yv) yv.onclick = () => playYt(yv, k.id);
-  const rd = $('#rd', m.el); if (rd) rd.onclick = () => openReader(u, r.judul);
-  if (!file) return;
-  const sv = $('#sv', m.el), note = $('#svn', m.el); let objUrl = null;
-  const useBlob = blob => { objUrl && URL.revokeObjectURL(objUrl); objUrl = blob ? URL.createObjectURL(blob) : null; const au = $('#au', m.el); if (au) au.src = objUrl || k.u; };
-  const mark = saved => { sv.textContent = saved ? 'Hapus dari HP' : 'Simpan untuk offline'; note.textContent = saved ? 'Tersimpan di HP, bisa dibuka tanpa internet' : (OFF ? 'Butuh internet untuk membuka file ini' : ''); };
-  fileGet(u).then(b => { if (b) useBlob(b); mark(!!b); });
-  sv.onclick = async () => {
-    sv.disabled = true;
-    try {
-      const c = await caches.open(FILES);
-      if (await c.match(u)) { await c.delete(u); useBlob(null); mark(false); }
-      else {
-        if (needNet()) return;
-        sv.textContent = 'Menyimpan…';
-        const resp = await fetch(u); if (!resp.ok) throw new Error('x');
-        await c.put(u, resp.clone()); useBlob(await resp.blob()); mark(true); toast('Tersimpan untuk offline');
-      }
-    } catch { toast('Situs ini tidak mengizinkan file disimpan di HP'); mark(false); }
-    sv.disabled = false;
-  };
-}
-
-/* ---------- Pembaca PDF minimalis (PDF.js dimuat hanya saat PDF dibuka) ---------- */
-const PDFB = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
-let PDFP = null;
-function loadPdfjs() {
-  return PDFP || (PDFP = (async () => {
-    const lib = await import(PDFB + 'pdf.min.mjs');
-    const code = await (await fetch(PDFB + 'pdf.worker.min.mjs')).text();
-    lib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
-    return lib;
-  })().catch(e => { PDFP = null; throw e; }));
-}
-function openReader(url, title) {
-  const m = modal(`<div class="rdh"><b>${esc(title || 'Dokumen')}</b><span id="rpg"></span><button id="rzo" aria-label="Perkecil">−</button><button id="rzi" aria-label="Perbesar">+</button></div><div class="rdb" id="rdb"><div class="rdi" id="rdi"><div class="rdm">Memuat dokumen…</div></div></div>`);
-  m.el.classList.add('rdo');
-  const box = $('#rdb', m.el), inner = $('#rdi', m.el), pgl = $('#rpg', m.el);
-  const Z = [.6, .8, 1, 1.3, 1.7, 2.2, 3]; let zi = 2, pdf = null, N = 0, asp = 1.414, io = null, dead = false, pages = [];
-  const baseW = () => Math.max(160, Math.min(box.clientWidth - 16, 920));
-  const W = () => Math.round(baseW() * Z[zi]);
-  const fail = why => { if (dead) return; inner.innerHTML = `<div class="rdm">${esc(why)}<br><a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div>`; };
-  const size = el => { const w = W(); el.style.width = w + 'px'; el.style.height = Math.round(w * (el._a || asp)) + 'px'; };
-  const release = el => { if (!el._r) return; el._r = 0; el.classList.remove('ok'); try { el._t && el._t.cancel(); } catch { } const c = el.firstChild; if (c) { c.width = 0; c.height = 0; } };
-  async function paint(el) {
-    if (el._r || dead) return; el._r = 1; const i = +el.dataset.p;
-    try {
-      const page = await pdf.getPage(i); if (dead || !el._r) return;
-      const v1 = page.getViewport({ scale: 1 }); el._a = v1.height / v1.width; size(el);
-      const sc = W() / v1.width * Math.min(devicePixelRatio || 1, 2), vp = page.getViewport({ scale: sc });
-      let c = el.firstChild; if (!c) { c = document.createElement('canvas'); el.appendChild(c); }
-      c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
-      const ctx = c.getContext('2d');
-      el._t = page.render({ canvasContext: ctx, canvas: c, viewport: vp });
-      await el._t.promise; el.classList.add('ok');
-    } catch (e) { if (!/cancel/i.test(String(e && (e.name || e.message)))) el._r = 0; }
-  }
-  const visible = () => { const t = box.scrollTop, h = box.clientHeight; pages.forEach(el => { const y = el.offsetTop; (y + el.offsetHeight > t - h && y < t + 2 * h) ? paint(el) : release(el); }); };
-  let raf = 0;
-  const onScroll = () => {
-    if (raf) return; raf = requestAnimationFrame(() => {
-      raf = 0; const mid = box.scrollTop + box.clientHeight / 3; let lo = 0, hi = N - 1;
-      while (lo < hi) { const c = (lo + hi + 1) >> 1; if (pages[c].offsetTop <= mid) lo = c; else hi = c - 1; }
-      pgl.textContent = `${lo + 1} / ${N}`; visible();
-    });
-  };
-  const zoom = d => {
-    const n = Math.max(0, Math.min(Z.length - 1, zi + d)); if (n === zi || !N) return;
-    const k = Z[n] / Z[zi], top = box.scrollTop * k; zi = n;
-    pages.forEach(el => { release(el); size(el); }); box.scrollTop = top; onScroll();
-  };
-  $('#rzo', m.el).onclick = () => zoom(-1); $('#rzi', m.el).onclick = () => zoom(1);
-  box.addEventListener('scroll', onScroll, { passive: true });
-  const close0 = m.entry.close;
-  m.entry.close = () => { dead = true; try { pdf && pdf.destroy(); } catch { } box.removeEventListener('scroll', onScroll); close0(); };
-  $('.x', m.el).onclick = m.entry.close;
-  (async () => {
-    let src;
-    try {
-      const c = await fileGet(url); const lib = await loadPdfjs();
-      src = c ? { data: new Uint8Array(await c.arrayBuffer()) } : { url, disableAutoFetch: true };
-      pdf = await lib.getDocument(src).promise;
-    } catch (e) {
-      const name = String(e && e.name);
-      return fail(!navigator.onLine ? 'Perlu internet untuk membuka dokumen ini.' : /Password/i.test(name) ? 'Dokumen ini dikunci dengan kata sandi.' : 'Dokumen ini tidak bisa ditampilkan di sini (situs asal tidak mengizinkan, atau bukan PDF).');
-    }
-    if (dead) return;
-    N = pdf.numPages;
-    try { const p1 = await pdf.getPage(1), v = p1.getViewport({ scale: 1 }); asp = v.height / v.width; } catch { }
-    inner.innerHTML = ''; pages = [];
-    for (let i = 1; i <= N; i++) { const el = document.createElement('div'); el.className = 'pg'; el.dataset.p = i; size(el); inner.appendChild(el); pages.push(el); }
-    pgl.textContent = `1 / ${N}`; visible();
-  })();
 }
 
 V.komunitas = el => {
@@ -1005,6 +924,7 @@ V.profil = el => {
     ${S.admin ? `<h2 class="sec">Kelola Kabar Berjalan</h2><div class="card"><div id="kb"></div><button class="btn" style="margin-top:12px" data-a="add:pengumuman">+ Tambah Kabar</button></div>` : ''}
     <h2 class="sec">Tampilan</h2>
     <div class="card" style="padding:4px 0 10px">${seg([['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']], th).replace(/data-a="arg:/g, 'data-a="theme:')}</div>
+    <div class="card" style="padding:0 14px"><button class="lrow tonerow" data-a="tone" style="border-top:0">${ic('palette')}<span style="flex:1">Tema</span><small class="mu">${TONES[getTone()].n} ›</small></button></div>
     <div class="card" style="padding:4px 14px">
       ${standalone() ? '' : `<button class="lrow" data-a="install">${ic('download')}Cara Install Aplikasi</button>`}
       <button class="lrow" data-a="update">${ic('refresh')}Periksa Pembaruan</button>
@@ -1061,7 +981,7 @@ function playYt(t, id) {
   t.removeAttribute('data-a');
   t.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1" title="Video" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
 }
-const linkCard = (u, pdf, id) => `<${pdf ? `div data-a="pdf:${id}" role="button"` : `a href="${esc(u)}" target="_blank" rel="noopener noreferrer"`} class="lnk">${ic(pdf ? 'book' : 'link', 22)}<span><b>${esc(hostOf(u))}</b><small>${pdf ? 'Dokumen PDF' : 'Tautan'}</small></span><i>${pdf ? 'Baca' : 'Buka'}</i></${pdf ? 'div' : 'a'}>`;
+const linkCard = (u, pdf) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" class="lnk">${ic(pdf ? 'book' : 'link', 22)}<span><b>${esc(hostOf(u))}</b><small>${pdf ? 'Dokumen PDF' : 'Tautan'}</small></span><i>Buka</i></a>`;
 function mediaHtml(p) {
   if (p.youtube_id) return ytHtml(p.youtube_id);
   if (p.video_url) return `<video class="pvid" controls preload="metadata" playsinline src="${esc(p.video_url)}"></video>`;
@@ -1073,7 +993,7 @@ function mediaHtml(p) {
     if (k.k === 'vid') return `<video class="pvid" controls preload="metadata" playsinline src="${esc(k.u)}"></video>`;
     if (k.k === 'aud') return `<audio class="paud" controls preload="none" src="${esc(k.u)}"></audio>`;
     if (k.k === 'tt' || k.k === 'drive') return `<div class="vid emb ${k.k}" data-a="emb:${p.id}" role="button" aria-label="Tampilkan"><span class="embl">${k.k === 'tt' ? 'TikTok' : 'Google Drive'}</span><span class="play"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></div>`;
-    return linkCard(k.u, k.k === 'pdf', p.id);
+    return linkCard(k.u, k.k === 'pdf');
   }
   return p.gambar_url ? `<img class="pimg" loading="lazy" src="${esc(p.gambar_url)}" alt="" data-fb="post">` : '';
 }
@@ -1566,10 +1486,14 @@ addEventListener('online', onBack);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { shFlush(); updNotif(); } });
 
 /* ---------- Mulai ---------- */
-addEventListener('popstate', e => {
-  if (modals.length) { const m = modals[modals.length - 1]; if (m.dismissable) m.close(); history.pushState({ r: S.route, a: S.arg }, ''); return; }
+// Tombol kembali (asli HP): tidak pernah keluar dari Nawa. Hanya menutup popup,
+// atau mundur dari tab lain ke tab utama di menu yang sama (mis. Audio -> Ebook).
+try { history.replaceState({ nawa: 0 }, ''); history.pushState({ nawa: 1 }, ''); } catch { }
+addEventListener('popstate', () => {
+  try { history.pushState({ nawa: 1 }, ''); } catch { }
+  if (modals.length) { const m = modals[modals.length - 1]; if (m.dismissable) m.close(); return; }
   if (!S.user || !$('#main')) return;
-  const st = e.state; if (st && st.r) go(st.r, st.a ?? undefined, false, true);
+  const d = DEF[S.route]; if (d && S.arg !== d) go(S.route, d);
 });
 sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && S.user) guestMode(); });
 let swReg = null, swReloaded = false;

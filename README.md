@@ -98,7 +98,7 @@ Jalankan `update-v2.7.sql` satu kali di Supabase SQL Editor (format Pesan Acara 
 **Wajib:** jalankan `update-v3.7.sql` di Supabase SQL Editor (kolom tautan postingan, hapus akun, batas kirim harian, tabel OTP).
 
 - **Konten lewat tautan.** Semua "pilih file" untuk konten dihapus (postingan, ebook, audio, galeri, banner 1-3, QRIS). Admin cukup menempel tautan dari situs mana saja. Postingan mengenali otomatis: YouTube, TikTok (tautan lengkap `/video/angka`), Google Drive, foto, video (.mp4/.webm), audio, PDF, dan tautan lain (tampil sebagai kartu "Buka"). Postingan lama tetap tampil. Foto profil anggota tetap dipilih dari HP.
-- **Pembaca PDF** di popup layar penuh (PDF.js dimuat hanya saat PDF dibuka). Tautan Google Drive tampil lewat pratinjau Drive. Jika situs asal tidak mengizinkan, muncul tombol "Buka di tab baru". EPUB belum didukung (dibuka lewat tautan).
+- (Pembaca PDF bawaan v3.7 dicabut di v3.8, lihat di bawah.)
 - **Kebijakan Privasi:** halaman `privasi.html`, popup ringkas (kata "Kebijakan" dan "Privasi" bisa diklik), dan ceklis wajib di form daftar.
 - **Hapus akun:** Profil, paling bawah ("Hapus akun" kecil). Peringatan, lalu ketik nama akun persis, baru tombol hapus menyala. Tidak tersedia untuk admin.
 - **Batas kirim harian** (per anggota, hari WIB, admin bebas): Pesan Acara 3/hari, komentar 20/hari. Ubah dengan `update public.rate_limits set maks = 5 where tabel = 'usulan';`
@@ -112,3 +112,12 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 2. Di Supabase > Edge Functions buat `otp-request` dan `otp-verify` (isi dari folder `edge-functions/`), lalu isi Secrets: `FONNTE_TOKEN`, `OTP_PEPPER` (teks acak panjang).
 3. Ubah `OTP_ENABLED: true`, coba login memakai nomor sendiri sampai kode WhatsApp masuk dan berhasil.
 4. BARU SETELAH ITU jalankan `aktifkan-otp.sql` (mengacak kata sandi anggota; sebelumnya OTP bisa dilewati karena kata sandi dapat ditebak). Cara kembali ada di komentar file tersebut.
+
+## v3.8
+- **PDF/ebook** kembali seperti v3.6: popup berisi satu tombol "Buka ebook" (tanpa pembaca bawaan, tanpa tombol tab baru tambahan, tanpa "Simpan untuk offline"). PDF.js dan CSS pembacanya dihapus.
+- **Audio:** popup hanya berisi pemutar (tanpa "Buka di tab baru" dan "Simpan untuk offline"). Audio dari tautan YouTube tetap diputar.
+- **Tombol kembali (asli HP):** tidak pernah keluar dari Nawa. Fungsinya hanya: menutup popup, atau dari tab lain kembali ke tab utama menu itu (Pustaka: Audio/Galeri -> Ebook; Komunitas: Pesan Acara/Program -> User; Support: Visible/Laporan -> Dukungan). Di tab utama, Beranda, Jadwal, dan Profil, tombol kembali tidak melakukan apa-apa. Tidak ada SQL baru.
+
+## v3.9
+- **OTP WhatsApp langsung aktif:** `OTP_ENABLED: true` di config.js. Syarat: fungsi `otp-request` & `otp-verify` terpasang dan rahasia `FONNTE_TOKEN`, `OTP_PEPPER` terisi. Setelah login OTP terbukti berhasil, jalankan `aktifkan-otp.sql` agar OTP tidak bisa dilewati. Darurat: ubah ke `false` dan lihat komentar di aktifkan-otp.sql.
+- **Tema** (Profil, kartu sendiri di bawah saklar Otomatis/Terang/Gelap; ketuk untuk memilih lewat popup): **Milky** (tampilan sekarang, bawaan) dan **Pastel** (hijau pastel sebelum v3.4). Pilihan tersimpan di HP masing-masing dan berlaku juga untuk mode gelap. CSS dipisah: `style.css` (Pastel/dasar), `milky.css` (hanya dimuat saat Milky), `fn.css` (fitur v3.6+). Warna bilah sistem Android dari manifest tetap abu-abu. Tidak ada SQL baru.
