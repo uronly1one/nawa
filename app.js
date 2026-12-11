@@ -1,4 +1,4 @@
-/* Nawa — v2.1 */
+/* Nawa — © 2026 Nawa App, seluruh hak dilindungi. Dilarang menyalin atau memakai ulang tanpa izin tertulis. */
 (() => {
 'use strict';
 const C = window.NAWA_CONFIG;

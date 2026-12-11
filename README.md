@@ -132,3 +132,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v4.2
 - Akses Cepat: **Dukungan** diganti **Sukaku** (https://uronly1one.github.io/sukaku/). Urutan baru: Ebook, Audio, Galeri / Qalbu, Sukaku, Amtsilati. Dukungan tetap ada di dock Support. Tidak ada SQL baru.
+
+## v4.3
+- Menambah file `LICENSE` (hak cipta, dilarang menyalin/memakai ulang tanpa izin) dan keterangan hak cipta di baris atas `index.html` dan `app.js`. Tidak ada perubahan fitur atau tampilan. Tidak ada SQL baru.
