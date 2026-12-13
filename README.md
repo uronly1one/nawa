@@ -135,3 +135,8 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v4.3
 - Menambah file `LICENSE` (hak cipta, dilarang menyalin/memakai ulang tanpa izin) dan keterangan hak cipta di baris atas `index.html` dan `app.js`. Tidak ada perubahan fitur atau tampilan. Tidak ada SQL baru.
+
+## v1.0.0 (13 Des 2026)
+- Penomoran versi disamakan dengan Play Store: 1.0.0. Riwayat changelog lama dihapus.
+- Tema ke-3 "Noir" (hitam + hijau) di Profil → Tema.
+- Dock bawah bergaya gelombang: lingkaran aktif bergeser dengan animasi pegas. Posisi dock dan header tidak berubah.

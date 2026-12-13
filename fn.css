@@ -113,3 +113,53 @@ img.bad{opacity:.2;min-height:60px;background:var(--sf2)}
 .awl i:nth-child(2){animation-delay:.15s}.awl i:nth-child(3){animation-delay:.3s}
 @keyframes awd{0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1);opacity:1}}
 .awl button{position:absolute;bottom:22px;font-size:13px;font-weight:600;color:var(--mu);text-decoration:underline;text-underline-offset:3px}
+
+/* =====================================================================
+   v1.0.0 — Tema Noir (hitam + hijau) & dock bergelombang
+   Hanya warna dan gaya dock; posisi header/dock tidak berubah.
+   ===================================================================== */
+:root[data-tone=noir]{
+  --bg:#f8f8f8;--sf:#fff;--sf2:#ececec;--tx:#0f0f0f;--mu:#5c5c5c;
+  --pr:#337418;--pr2:#5dd62c;--on:#fff;--bd:#e2e2e2;--ac:#e4efdd;--dn:#c0392b;
+  --t0:#e4efdd;--t1:#ececec;--t2:#e4efdd;--lk:#d63a6f;
+  --bn1:#337418;--bn2:#4aa823;--bnt:#fff;
+  --hd:#0f0f0f;--hdt:#f8f8f8;--hd1:#0f0f0f;--hd2:#202020;
+  --cb1:#337418;--cb2:#4aa823;--cc1:#0f0f0f;--cc2:#2a2a2a;--cd1:#5dd62c;--cd2:#8fe85f;--cdt:#0f0f0f;--cd-btn:#0f0f0f;--cd-btt:#f8f8f8;
+  --sh:0 4px 16px rgba(0,0,0,.08);--hl:#fff;--sd:rgba(0,0,0,.16);--nr:var(--sh);--nrs:0 2px 8px rgba(0,0,0,.1);--ni:inset 0 1px 4px rgba(0,0,0,.14);--nis:inset 0 1px 4px rgba(0,0,0,.14);
+}
+@media (prefers-color-scheme:dark){
+  :root[data-tone=noir]:not([data-theme=light]){
+    --bg:#0f0f0f;--sf:#202020;--sf2:#2a2a2a;--tx:#f8f8f8;--mu:#a8a8a8;
+    --pr:#5dd62c;--pr2:#337418;--on:#0f0f0f;--bd:#2c2c2c;--ac:#203318;--dn:#ff8f80;
+    --t0:#1c2a17;--t1:#232323;--t2:#1c2a17;--lk:#ff82ab;
+    --bn1:#337418;--bn2:#3f8f1f;--hd:#202020;--hd1:#202020;--hd2:#202020;
+    --cb1:#245212;--cb2:#337418;--cc1:#161616;--cc2:#2d2d2d;--cd1:#337418;--cd2:#4aa823;--cdt:#f8f8f8;--cd-btn:#f8f8f8;--cd-btt:#0f0f0f;
+    --sh:0 4px 16px rgba(0,0,0,.5);--sd:rgba(0,0,0,.5);--nr:var(--sh);--nrs:0 2px 8px rgba(0,0,0,.4);--ni:inset 0 1px 4px rgba(0,0,0,.5);--nis:inset 0 1px 4px rgba(0,0,0,.5)
+  }
+}
+:root[data-tone=noir][data-theme=dark]{
+  --bg:#0f0f0f;--sf:#202020;--sf2:#2a2a2a;--tx:#f8f8f8;--mu:#a8a8a8;
+  --pr:#5dd62c;--pr2:#337418;--on:#0f0f0f;--bd:#2c2c2c;--ac:#203318;--dn:#ff8f80;
+  --t0:#1c2a17;--t1:#232323;--t2:#1c2a17;--lk:#ff82ab;
+  --bn1:#337418;--bn2:#3f8f1f;--hd:#202020;--hd1:#202020;--hd2:#202020;
+  --cb1:#245212;--cb2:#337418;--cc1:#161616;--cc2:#2d2d2d;--cd1:#337418;--cd2:#4aa823;--cdt:#f8f8f8;--cd-btn:#f8f8f8;--cd-btt:#0f0f0f;
+  --sh:0 4px 16px rgba(0,0,0,.5);--sd:rgba(0,0,0,.5);--nr:var(--sh);--nrs:0 2px 8px rgba(0,0,0,.4);--ni:inset 0 1px 4px rgba(0,0,0,.5);--nis:inset 0 1px 4px rgba(0,0,0,.5)
+}
+:root[data-tone=noir] .top{box-shadow:0 8px 22px rgba(0,0,0,.25)}
+:root[data-tone=noir] .tcard.on{outline-color:var(--pr)}
+
+/* Dock: gelombang di atas tab aktif, lingkaran menampung ikon, bergeser dengan pegas */
+.bot{overflow:visible}
+.bot .ind{top:0;bottom:0;border-radius:0;background:none;box-shadow:none;transition:transform .5s cubic-bezier(.34,1.45,.5,1),opacity .2s}
+.bot .ind::before{content:"";position:absolute;left:50%;top:-16px;width:96px;height:22px;margin-left:-48px;background:var(--sf);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 22' preserveAspectRatio='none'%3E%3Cpath d='M0 22V16C17 16 22 0 48 0S79 16 96 16V22Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 22' preserveAspectRatio='none'%3E%3Cpath d='M0 22V16C17 16 22 0 48 0S79 16 96 16V22Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.bot .ind::after{content:"";position:absolute;left:50%;top:-12px;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:var(--pr);box-shadow:0 6px 14px rgba(0,0,0,.22)}
+:root:not([data-tone]) .bot .ind::before,:root:not([data-tone=pastel]):not([data-tone=noir]) .bot .ind::before{background:var(--bg)}
+.bot button.on .ic{transform:translateY(-14px) scale(1.04);color:var(--on)}
+.bot button.on .ic{transition:transform .5s cubic-bezier(.34,1.45,.5,1),color .2s}
+.bot button.on span{color:var(--pr)}
+:root[data-tone=noir] .bot{background:var(--sf);border-color:transparent}
+.bot{box-shadow:var(--nr)}
+.bot .ind::before{filter:drop-shadow(0 -2px 2px var(--hl))}
+@media (prefers-reduced-motion:reduce){.bot .ind,.bot button.on .ic{transition-duration:.01ms}}
