@@ -159,6 +159,9 @@ const UA = navigator.userAgent;
 const IOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const MOBILE_FF = /firefox/i.test(UA) && /android/i.test(UA);
 const ANDROID = /android/i.test(UA);
+// Android: tombol Install langsung membuka Nawa di Google Play (bukan memasang PWA). iPhone & komputer tetap seperti semula.
+const PLAY_URL = 'https://play.google.com/store/apps/details?id=io.github.uronly1one.nawa';
+const goPlay = () => { location.href = PLAY_URL; };
 const INAPP = /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|TikTok|musical_ly|Snapchat|WhatsApp|; wv\)/i.test(UA);
 try { localStorage.removeItem('nawa_installed'); } catch { }   // catatan lama yang bikin popup tak muncul
 const standalone = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
@@ -169,7 +172,7 @@ const ssSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch { } };
 
 const T_PROMPT = 'Pasang di layar utama HP agar lebih mudah dibuka, seperti aplikasi biasa.';
 addEventListener('beforeinstallprompt', e => {
-  e.preventDefault(); dip = e;
+  e.preventDefault(); if (ANDROID) return; dip = e;   // Android: tidak memakai pasang-PWA, diarahkan ke Google Play
   const t = $('#isheet small'); if (t) t.textContent = T_PROMPT;     // popup petunjuk sudah tampil: ubah jadi tombol install asli
   else setTimeout(() => installSheet('prompt'), 1500);
 });
@@ -184,11 +187,13 @@ function installSheet(kind) {
   if (standalone() || $('#isheet')) return;
   const prompt = kind === 'prompt' && dip;
   const e = document.createElement('div'); e.id = 'isheet'; e.className = 'isheet';
-  e.innerHTML = `<img src="tile.png" alt=""><div class="tx"><b>Pasang Aplikasi Nawa</b><small>${prompt ? T_PROMPT : INAPP ? 'Link ini terbuka di dalam aplikasi lain. Ketuk tombol di bawah untuk melihat cara membukanya di Chrome.' : 'Ketuk tombol di bawah untuk melihat cara memasangnya. Sudah terpasang? Buka dari ikon di layar utama.'}</small></div>
-    <div class="acts"><button class="btn" id="is-go">Install Aplikasi</button></div>`;
+  const msg = ANDROID ? 'Pasang Nawa dari Google Play agar lebih mudah dibuka dan selalu terbaru.' : prompt ? T_PROMPT : INAPP ? 'Link ini terbuka di dalam aplikasi lain. Ketuk tombol di bawah untuk melihat cara membukanya di Chrome.' : 'Ketuk tombol di bawah untuk melihat cara memasangnya di layar utama HP.';
+  e.innerHTML = `<img src="tile.png" alt=""><div class="tx"><b>Pasang Aplikasi Nawa</b><small>${msg}</small></div>
+    <div class="acts"><button class="btn" id="is-go">${ANDROID ? 'Buka di Google Play' : 'Install Aplikasi'}</button></div>`;
   document.body.appendChild(e); document.body.classList.add('hasinst');
   requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('on')));
   $('#is-go', e).onclick = async () => {
+    if (ANDROID) return goPlay();
     if (dip) {
       const d = dip; dip = null;
       try { d.prompt(); const r = await d.userChoice; if (r.outcome === 'accepted') hideSheet(); } catch { }
@@ -203,6 +208,7 @@ addEventListener('load', () => {
 });
 
 function installHelp() {
+  if (ANDROID && !standalone()) return goPlay();
   const steps = IOS
     ? '<div><b>iPhone / iPad (Safari)</b><ol><li>Ketuk tombol Bagikan (kotak dengan panah ke atas) di bagian bawah layar</li><li>Geser ke bawah, pilih "Tambah ke Layar Utama"</li><li>Ketuk Tambah</li></ol><small style="margin-top:8px">Jika bukan Safari, buka dulu link aplikasi ini di Safari.</small></div>'
     : '<div><b>Android</b><ol><li>Ketuk menu ⋮ (tiga titik) di pojok kanan atas browser</li><li>Pilih "Instal aplikasi" atau "Tambahkan ke layar utama"</li><li>Ketuk Instal</li></ol></div>';

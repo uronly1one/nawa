@@ -140,3 +140,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 - Penomoran versi disamakan dengan Play Store: 1.0.0. Riwayat changelog lama dihapus.
 - Tema ke-3 "Noir" (hitam + hijau) di Profil → Tema.
 - Dock bawah bergaya gelombang: lingkaran aktif bergeser dengan animasi pegas. Posisi dock dan header tidak berubah.
+
+## v1.1 (16 Des 2026)
+- Android: tombol Install / Cara Install langsung membuka Nawa di Google Play (bukan pasang PWA). iPhone tetap memakai petunjuk pasang manual; komputer tetap seperti semula.
