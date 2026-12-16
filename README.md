@@ -136,10 +136,10 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 ## v4.3
 - Menambah file `LICENSE` (hak cipta, dilarang menyalin/memakai ulang tanpa izin) dan keterangan hak cipta di baris atas `index.html` dan `app.js`. Tidak ada perubahan fitur atau tampilan. Tidak ada SQL baru.
 
-## v1.0.0 (13 Des 2026)
-- Penomoran versi disamakan dengan Play Store: 1.0.0. Riwayat changelog lama dihapus.
+## v4.4 (13 Des 2026)
+- Tampilan versi kembali ke deret 4.x.
 - Tema ke-3 "Noir" (hitam + hijau) di Profil → Tema.
 - Dock bawah bergaya gelombang: lingkaran aktif bergeser dengan animasi pegas. Posisi dock dan header tidak berubah.
 
-## v1.1 (16 Des 2026)
+## v4.5 (16 Des 2026)
 - Android: tombol Install / Cara Install langsung membuka Nawa di Google Play (bukan pasang PWA). iPhone tetap memakai petunjuk pasang manual; komputer tetap seperti semula.

@@ -80,7 +80,7 @@ const needNet = () => { if (navigator.onLine) return false; toast('Perlu interne
 const TONES = {
   milky: { n: 'Milky', d: 'Putih keabuan lembut dengan tampilan timbul (soft UI).', sw: ['#e3e4e8', '#d4d6db', '#25272b'], bar: ['#e3e4e8', '#2b2e33'] },
   pastel: { n: 'Pastel', d: 'Hijau pastel segar dengan kartu putih bersih.', sw: ['#f3f7f4', '#ffffff', '#0f7a4f'], bar: ['#f3f7f4', '#0e1511'] },
-  noir: { n: 'Noir', d: 'Hitam pekat berpadu hijau segar yang tegas.', sw: ['#0f0f0f', '#202020', '#5dd62c'], bar: ['#f8f8f8', '#0f0f0f'] }
+  noir: { n: 'Noir', d: 'Hitam pekat berpadu hijau segar yang tegas.', sw: ['#0f0f0f', '#202020', '#5dd62c'], bar: ['#0f0f0f', '#202020'] }
 };
 const getTone = () => { try { const t = localStorage.getItem('nawa_tone'); return t === 'pastel' || t === 'noir' ? t : 'milky'; } catch { return 'milky'; } };
 function applyTheme() {
@@ -477,7 +477,7 @@ function go(r, arg, still, fromPop) {
   S.route = r; S.arg = arg ?? DEF[r] ?? null;
   $$('.bot button').forEach(b => b.classList.toggle('on', b.dataset.r === r));
   const ix = NAV.findIndex(n => n[0] === r), ind = $('.ind');
-  if (ind) { ind.style.opacity = ix < 0 ? 0 : 1; ind.style.transform = `translateX(${Math.max(ix, 0) * 100}%)`; }
+  if (ind) { ind.style.opacity = ix < 0 ? 0 : 1; ind.style.transform = `translateX(${Math.max(ix, 0) * 100}%)`; const L = ix === 0, R = ix === NAV.length - 1; ind.style.setProperty('--sx', L ? '12px' : R ? '-12px' : '0px'); ind.style.setProperty('--cl', L ? '8px' : '0px'); ind.style.setProperty('--cr', R ? '8px' : '0px'); }
   const v = document.createElement('div');
   v.className = 'view' + (still ? ' still' : ''); v.dataset.v = r;
   v.style.setProperty('--dx', (ORDER.indexOf(r) >= prev ? 14 : -14) + 'px');
