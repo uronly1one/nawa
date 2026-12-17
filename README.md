@@ -143,3 +143,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v4.5 (16 Des 2026)
 - Android: tombol Install / Cara Install langsung membuka Nawa di Google Play (bukan pasang PWA). iPhone tetap memakai petunjuk pasang manual; komputer tetap seperti semula.
+
+## v4.6 (17 Des 2026)
+- Tema Noir diganti palet merah anggur + mawar (referensi #240A12 #4A1020 #7A1F3D #A83D5A #D98A9B #4A3A40). Tanpa latar putih di mode terang maupun gelap. Tidak ada perubahan fitur lain.

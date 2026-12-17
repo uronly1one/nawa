@@ -115,38 +115,39 @@ img.bad{opacity:.2;min-height:60px;background:var(--sf2)}
 .awl button{position:absolute;bottom:22px;font-size:13px;font-weight:600;color:var(--mu);text-decoration:underline;text-underline-offset:3px}
 
 /* =====================================================================
-   v1.0.0 — Tema Noir (hitam + hijau) & dock bergelombang
-   Hanya warna dan gaya dock; posisi header/dock tidak berubah.
+   Tema Noir (merah anggur + mawar) — tanpa latar putih di mode terang maupun gelap.
+   Palet referensi: #240A12 #4A1020 #7A1F3D #A83D5A #D98A9B #4A3A40
    ===================================================================== */
 :root[data-tone=noir]{
-  --bg:#f8f8f8;--sf:#fff;--sf2:#ececec;--tx:#0f0f0f;--mu:#5c5c5c;
-  --pr:#337418;--pr2:#5dd62c;--on:#fff;--bd:#e2e2e2;--ac:#e4efdd;--dn:#c0392b;
-  --t0:#e4efdd;--t1:#ececec;--t2:#e4efdd;--lk:#d63a6f;
-  --bn1:#337418;--bn2:#4aa823;--bnt:#fff;
-  --hd:#0f0f0f;--hdt:#f8f8f8;--hd1:#0f0f0f;--hd2:#202020;
-  --cb1:#337418;--cb2:#4aa823;--cc1:#0f0f0f;--cc2:#2a2a2a;--cd1:#5dd62c;--cd2:#8fe85f;--cdt:#0f0f0f;--cd-btn:#0f0f0f;--cd-btt:#f8f8f8;
-  --sh:0 4px 16px rgba(0,0,0,.08);--hl:#fff;--sd:rgba(0,0,0,.16);--nr:var(--sh);--nrs:0 2px 8px rgba(0,0,0,.1);--ni:inset 0 1px 4px rgba(0,0,0,.14);--nis:inset 0 1px 4px rgba(0,0,0,.14);
+  --bg:#e8c6cf;--sf:#f2d9df;--sf2:#ddb0bc;--tx:#240a12;--mu:#6b4450;
+  --pr:#7a1f3d;--pr2:#a83d5a;--on:#f8e6ea;--bd:#cfa0ae;--ac:#e0b4c0;--dn:#9e1b32;
+  --t0:#f2d9df;--t1:#e0b4c0;--t2:#f2d9df;--lk:#a83d5a;
+  --bn1:#7a1f3d;--bn2:#a83d5a;--bnt:#fbe9ee;
+  --hd:#3a0f1b;--hdt:#f6e3e8;--hd1:#3a0f1b;--hd2:#4a1020;
+  --cb1:#7a1f3d;--cb2:#a83d5a;--cc1:#4a1020;--cc2:#7a1f3d;--cd1:#7a1f3d;--cd2:#a83d5a;--cdt:#fbe9ee;--cd-btn:#240a12;--cd-btt:#f6e3e8;
+  --sh:0 4px 16px rgba(74,16,32,.16);--hl:rgba(255,226,233,.65);--sd:rgba(74,16,32,.24);--nr:var(--sh);--nrs:0 2px 8px rgba(74,16,32,.14);--ni:inset 0 1px 4px rgba(74,16,32,.2);--nis:inset 0 1px 4px rgba(74,16,32,.2);
 }
 @media (prefers-color-scheme:dark){
   :root[data-tone=noir]:not([data-theme=light]){
-    --bg:#0f0f0f;--sf:#202020;--sf2:#2a2a2a;--tx:#f8f8f8;--mu:#a8a8a8;
-    --pr:#5dd62c;--pr2:#337418;--on:#0f0f0f;--bd:#2c2c2c;--ac:#203318;--dn:#ff8f80;
-    --t0:#1c2a17;--t1:#232323;--t2:#1c2a17;--lk:#ff82ab;
-    --bn1:#337418;--bn2:#3f8f1f;--hd:#202020;--hd1:#202020;--hd2:#202020;
-    --cb1:#245212;--cb2:#337418;--cc1:#161616;--cc2:#2d2d2d;--cd1:#337418;--cd2:#4aa823;--cdt:#f8f8f8;--cd-btn:#f8f8f8;--cd-btt:#0f0f0f;
-    --sh:0 4px 16px rgba(0,0,0,.5);--sd:rgba(0,0,0,.5);--nr:var(--sh);--nrs:0 2px 8px rgba(0,0,0,.4);--ni:inset 0 1px 4px rgba(0,0,0,.5);--nis:inset 0 1px 4px rgba(0,0,0,.5)
+    --bg:#240a12;--sf:#3a0f1b;--sf2:#4a1020;--tx:#f6e3e8;--mu:#c9a0ac;
+    --pr:#d98a9b;--pr2:#a83d5a;--on:#240a12;--bd:#5b2336;--ac:#4a1020;--dn:#ff9aa8;
+    --t0:#3a0f1b;--t1:#3a0f1b;--t2:#3a0f1b;--lk:#ff8fb0;
+    --bn1:#7a1f3d;--bn2:#a83d5a;--bnt:#fbe9ee;--hd:#3a0f1b;--hd1:#3a0f1b;--hd2:#4a1020;--hdt:#f6e3e8;
+    --cb1:#7a1f3d;--cb2:#a83d5a;--cc1:#4a1020;--cc2:#5c1c30;--cd1:#7a1f3d;--cd2:#a83d5a;--cdt:#fbe9ee;--cd-btn:#240a12;--cd-btt:#f6e3e8;
+    --sh:0 4px 16px rgba(0,0,0,.5);--hl:rgba(255,160,185,.07);--sd:rgba(0,0,0,.5);--nr:var(--sh);--nrs:0 2px 8px rgba(0,0,0,.4);--ni:inset 0 1px 4px rgba(0,0,0,.5);--nis:inset 0 1px 4px rgba(0,0,0,.5)
   }
 }
 :root[data-tone=noir][data-theme=dark]{
-  --bg:#0f0f0f;--sf:#202020;--sf2:#2a2a2a;--tx:#f8f8f8;--mu:#a8a8a8;
-  --pr:#5dd62c;--pr2:#337418;--on:#0f0f0f;--bd:#2c2c2c;--ac:#203318;--dn:#ff8f80;
-  --t0:#1c2a17;--t1:#232323;--t2:#1c2a17;--lk:#ff82ab;
-  --bn1:#337418;--bn2:#3f8f1f;--hd:#202020;--hd1:#202020;--hd2:#202020;
-  --cb1:#245212;--cb2:#337418;--cc1:#161616;--cc2:#2d2d2d;--cd1:#337418;--cd2:#4aa823;--cdt:#f8f8f8;--cd-btn:#f8f8f8;--cd-btt:#0f0f0f;
-  --sh:0 4px 16px rgba(0,0,0,.5);--sd:rgba(0,0,0,.5);--nr:var(--sh);--nrs:0 2px 8px rgba(0,0,0,.4);--ni:inset 0 1px 4px rgba(0,0,0,.5);--nis:inset 0 1px 4px rgba(0,0,0,.5)
+  --bg:#240a12;--sf:#3a0f1b;--sf2:#4a1020;--tx:#f6e3e8;--mu:#c9a0ac;
+  --pr:#d98a9b;--pr2:#a83d5a;--on:#240a12;--bd:#5b2336;--ac:#4a1020;--dn:#ff9aa8;
+  --t0:#3a0f1b;--t1:#3a0f1b;--t2:#3a0f1b;--lk:#ff8fb0;
+  --bn1:#7a1f3d;--bn2:#a83d5a;--bnt:#fbe9ee;--hd:#3a0f1b;--hd1:#3a0f1b;--hd2:#4a1020;--hdt:#f6e3e8;
+  --cb1:#7a1f3d;--cb2:#a83d5a;--cc1:#4a1020;--cc2:#5c1c30;--cd1:#7a1f3d;--cd2:#a83d5a;--cdt:#fbe9ee;--cd-btn:#240a12;--cd-btt:#f6e3e8;
+  --sh:0 4px 16px rgba(0,0,0,.5);--hl:rgba(255,160,185,.07);--sd:rgba(0,0,0,.5);--nr:var(--sh);--nrs:0 2px 8px rgba(0,0,0,.4);--ni:inset 0 1px 4px rgba(0,0,0,.5);--nis:inset 0 1px 4px rgba(0,0,0,.5)
 }
-:root[data-tone=noir] .top{box-shadow:0 8px 22px rgba(0,0,0,.25)}
+:root[data-tone=noir] .top{box-shadow:0 8px 22px rgba(36,10,18,.35)}
 :root[data-tone=noir] .tcard.on{outline-color:var(--pr)}
+:root[data-tone=noir] .bpill{background:#e8c6cf;color:#240a12}
 
 /* Dock: gelombang di atas tab aktif, lingkaran menampung ikon, bergeser dengan pegas */
 .bot{overflow:visible}
