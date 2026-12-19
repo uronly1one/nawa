@@ -146,3 +146,7 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v4.6 (17 Des 2026)
 - Tema Noir diganti palet merah anggur + mawar (referensi #240A12 #4A1020 #7A1F3D #A83D5A #D98A9B #4A3A40). Tanpa latar putih di mode terang maupun gelap. Tidak ada perubahan fitur lain.
+
+## v4.7 (19 Des 2026)
+- Ebook langsung terbuka saat bukunya diketuk (tanpa tombol "Buka ebook"): tautan Google Drive tampil layar penuh di dalam app, tautan lain dibuka langsung.
+- "Kabar Jama'ah" dipindah permanen dari Beranda ke Komunitas; tab "Program" diganti nama "Buletin" (berisi Kabar Jama'ah dan Program).

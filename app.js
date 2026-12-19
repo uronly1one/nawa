@@ -323,11 +323,13 @@ const APPS = {
   sukaku: { n: 'Sukaku', u: 'https://uronly1one.github.io/sukaku/' },
   amtsilati: { n: 'Amtsilati', u: 'https://uronly1one.github.io/amtsilati/' }
 };
-function openApp(key, src) {
+function openApp(key, src, opt) {
   const A = APPS[key]; if (!A || $('.aw-ov') || needNet()) return;
+  const direct = !!(opt && opt.max);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, SPRING = 'cubic-bezier(.2,.95,.3,1.12)';
   const ov = document.createElement('div'); ov.className = 'aw-ov';
   ov.innerHTML = `<div class="aw" role="dialog" aria-label="${A.n}"><div class="awh"><b>${A.n}</b><span><button id="awm" aria-label="Layar penuh">${ic('max', 18)}</button><button id="awx" aria-label="Tutup">${ic('x', 18)}</button></span></div><div class="awb"><div class="awl"><i></i><i></i><i></i><button id="awo" hidden>Tidak tampil? Buka langsung</button></div></div></div>`;
+  if (direct) ov.classList.add('max');
   document.body.appendChild(ov);
   const w = $('.aw', ov), body = $('.awb', ov), loader = $('.awl', ov);
   // Animasi dari kotak a ke kotak b: hanya transform & opacity (ringan untuk HP kentang)
@@ -348,7 +350,7 @@ function openApp(key, src) {
     fb = setTimeout(() => { if (!loaded) { const b = $('#awo', ov); b.hidden = false; b.onclick = () => window.open(A.u, '_blank', 'noopener'); } }, 7000);
   };
   if (opening) { opening.finished.then(loadFrame).catch(loadFrame); } else loadFrame();
-  const entry = { dismissable: true, close: () => (ov.classList.contains('max') ? toggle() : close()) };
+  const entry = { dismissable: true, close: () => (!direct && ov.classList.contains('max') ? toggle() : close()) };
   modals.push(entry);
   function toggle() {
     if (closing) return;
@@ -628,7 +630,7 @@ function onAction(e) {
     cache[x] = (cache[x] || []).filter(r => r.id !== y); toast('Dihapus'); refresh();
   });
   else if (a === 'usr') userInfo(ROWS['profiles:' + x]);
-  else if (a === 'open') openItem(ROWS[x + ':' + y]);
+  else if (a === 'open') openItem(ROWS[x + ':' + y], t);
   else if (a === 'img') openImg(ROWS['galeri:' + x]);
   else if (a === 'copy') { navigator.clipboard?.writeText(t.dataset.v || '').then(() => toast('Nomor disalin'), () => toast('Gagal menyalin')); }
   else if (a === 'like') toggleLike(x);
@@ -703,8 +705,6 @@ V.beranda = el => {
       <h2 class="sec">Akses Cepat</h2>
       <div class="grid">${qa.map(([l, i, a], n) => `<button class="qa" data-a="${a}"><i class="t${n % 3}">${ic(i, 22)}</i>${l}</button>`).join('')}</div>
       ${dzikirCard()}
-      <div class="sec-row"><h2 class="sec">Kabar Jama'ah</h2>${S.admin ? `<button class="mini" data-a="post">${ic('plus', 14)} Postingan</button>` : ''}</div>
-      <div class="feed" id="feed">${FSK}</div>
     </div>`;
   stackInit(el); updNotif();
   bn.forEach(n => bannerDraw(el, n));
@@ -791,9 +791,15 @@ V.pustaka = el => {
   $('#q', el).oninput = draw;
   load(cur === 'galeri' ? 'galeri' : 'pustaka', (rows, err) => { DATA = rows; DERR = err; draw(); });
 };
-function openItem(r) {
+// Ebook (PDF) langsung terbuka saat bukunya diketuk: Google Drive tampil di jendela dalam app, tautan lain dibuka langsung.
+function openEbook(r, k, src) {
+  if (k.k === 'drive') { APPS.ebook = { n: esc(r.judul), u: 'https://drive.google.com/file/d/' + k.id + '/preview' }; openApp('ebook', src, { max: true }); }
+  else window.open(k.u, '_blank', 'noopener');
+}
+function openItem(r, src) {
   if (!r) return;
   const u = /^https?:/i.test(r.url || '') ? r.url : null, k = u ? mediaKind(u) : null;
+  if (u && (r.kategori === 'ebook' || r.kategori === 'teks') && k.k !== 'yt') return openEbook(r, k, src);
   const bacaan = r.kategori === 'teks' || (r.kategori === 'ebook' && r.isi && !u);
   let body = '';
   if (bacaan) body = `<div class="txt arab" dir="auto">${esc(r.isi || '')}</div>`;
@@ -809,8 +815,13 @@ function openItem(r) {
 
 V.komunitas = el => {
   const cur = S.arg;
-  el.innerHTML = head('Komunitas', 'Pengguna, pesan acara, dan program') + seg([['user', 'User'], ['usulan', 'Pesan Acara'], ['program', 'Program']], cur) + (cur === 'user' && S.admin ? sbar('Cari user…') : '') +
-    `<div class="pad stg" id="ls">${SK}</div>` + (cur === 'usulan' ? `<button class="fab" data-a="add:usulan" aria-label="Pesan acara">${ic('plus', 26)}</button>` : cur === 'program' ? fab(cur) : '');
+  el.innerHTML = head('Komunitas', 'Pengguna, pesan acara, dan buletin') + seg([['user', 'User'], ['usulan', 'Pesan Acara'], ['program', 'Buletin']], cur) + (cur === 'user' && S.admin ? sbar('Cari user…') : '') +
+    (cur === 'program'
+      ? `<div class="pad"><div class="sec-row"><h2 class="sec">Kabar Jama'ah</h2>${S.admin ? `<button class="mini" data-a="post">${ic('plus', 14)} Postingan</button>` : ''}</div><div class="feed" id="feed">${FSK}</div>
+         <div class="sec-row" style="margin-top:22px"><h2 class="sec">Program</h2>${S.admin ? `<button class="mini" data-a="add:program">${ic('plus', 14)} Program</button>` : ''}</div></div>`
+      : '') +
+    `<div class="pad stg" id="ls">${SK}</div>` + (cur === 'usulan' ? `<button class="fab" data-a="add:usulan" aria-label="Pesan acara">${ic('plus', 26)}</button>` : '');
+  if (cur === 'program') loadFeed();
   if (cur === 'user') {
     if (S.admin) $('#q', el).oninput = renderUsers;
     if (S.admin) load('profiles', (rows, err) => { const ls = $('#ls', el); if (err && ls) ls.innerHTML = `<div class="empty">Gagal memuat.<br>${esc(msg(err))}</div>`; else renderUsers(); });
