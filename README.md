@@ -161,4 +161,10 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 - Flipbook: tombol "Buka di browser" dihapus.
 
 ## v5.1 (20 Des 2026)
-- Beranda: "Akses Cepat" diganti widget **Movie** (carousel cover film, geser/ketuk, glow mengikuti warna cover). Admin menambah film (tautan + thumbnail dari galeri HP) lewat tombol + Film; disimpan di tabel pustaka (kategori movie), thumbnail di bucket media. Tamu perlu `update-v5.1.sql` agar bisa melihat film.
+- Beranda: "Akses Cepat" diganti widget **Movie** (carousel cover film, geser/ketuk, glow mengikuti warna cover). Admin menambah film (tautan + thumbnail dari galeri HP) lewat tombol + Film; disimpan di tabel pustaka (kategori movie), thumbnail di bucket media. 
+
+## v5.2 (21 Des 2026)
+- Beranda: tombol mengambang kanan bawah (di atas dock) berisi Qalbu, Sukaku, Amtsilati; menu naik ke atas saat diketuk. Widget Movie hanya untuk yang sudah login (tamu tidak melihatnya).
+
+## v5.3 (21 Des 2026)
+- Movie tampil untuk semua (tamu juga); menonton wajib login. Tamu hanya membaca cover lewat view `movie_cover` (jalankan `update-v5.3.sql`), tautan film tidak terbuka untuk tamu.

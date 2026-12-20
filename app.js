@@ -722,6 +722,8 @@ function movieAdd(done) {
   };
 }
 function openMovie(r, src) {
+  if (!S.user && !S.admin) { toast('Silakan masuk dulu untuk menonton'); needLogin(null); return; }
+  if (!r.url) return toast('Film sedang dimuat, coba sebentar lagi');
   const k = mediaKind(r.url);
   if (k.k === 'yt') { const m = modal(ytHtml(k.id)); const yv = $('.vid[data-a^="yt:"]', m.el); if (yv) playYt(yv, k.id); }
   else if (k.k === 'drive') { APPS.ebook = { n: 'Movie', u: 'https://drive.google.com/file/d/' + k.id + '/preview', nb: 1 }; openApp('ebook', src, { max: true }); }
@@ -762,8 +764,8 @@ function movieInit(el) {
     if (S.admin && n) { const d = document.createElement('button'); d.id = 'mvdel'; d.className = 'mvd'; d.setAttribute('aria-label', 'Hapus film'); d.innerHTML = ic('trash', 18); d.onclick = () => { const r = rows[act()]; confirmBox('Hapus film ini?', async () => { if (needNet()) return; const { error } = await sb.from('pustaka').delete().eq('id', r.id); if (error) return toast(msg(error)); const p = r.isi && r.isi.split('/media/')[1]; if (p) sb.storage.from('media').remove([decodeURIComponent(p.split('?')[0])]).catch(() => { }); delete cache.pustaka; toast('Film dihapus'); fetchRows(); }); }; box.appendChild(d); }
     pos = tgt = Math.min(Math.round(tgt), n - 1) || 0; if (n) { render(); rows.forEach((r, i) => color(r.isi, i)); glow(); }
   };
-  const fetchRows = () => { if (!navigator.onLine) return; sb.from('pustaka').select('id,url,isi,created_at').eq('kategori', 'movie').order('created_at', { ascending: false }).then(({ data, error }) => { if (error || !box.isConnected) return; if (JSON.stringify(data) !== JSON.stringify(rows)) { rows = data; lsSave('movie', data); build(); } }); };
-  const cached = lsRead('movie'); if (Array.isArray(cached) && cached.length) { rows = cached; build(); }
+  const fetchRows = () => { if (!navigator.onLine) return; (S.user || S.admin ? sb.from('pustaka').select('id,url,isi,created_at').eq('kategori', 'movie') : sb.from('movie_cover').select('id,isi,created_at')).order('created_at', { ascending: false }).then(({ data, error }) => { if (error || !box.isConnected) return; if (JSON.stringify(data) !== JSON.stringify(rows)) { rows = data; lsSave(LK, data); build(); } }); };
+  const LK = S.user || S.admin ? 'movie' : 'movie_g', cached = lsRead(LK); if (Array.isArray(cached) && cached.length) { rows = cached; build(); }
   fetchRows();
   if (add) add.onclick = () => movieAdd(fetchRows);
   st.addEventListener('pointerdown', e => { if (n < 1) return; drag = { x: e.clientX, p: pos, t: e.timeStamp, vx: 0, lx: e.clientX, lt: e.timeStamp, mv: false, tg: e.target }; idle = Date.now(); });
@@ -800,8 +802,14 @@ V.beranda = el => {
       <div class="sec-row"><h2 class="sec">Movie</h2>${S.admin ? `<button class="mini" id="mvadd">${ic('plus', 14)} Film</button>` : ''}</div>
       <div class="mv" id="mv"><div class="mvg"></div><div class="mvs"></div><div class="mve" hidden></div></div>
       ${dzikirCard()}
-    </div>`;
+    </div>
+    <div class="qfw"><div class="qfm" id="qfm">${[['Qalbu', 'sparkle', 'qalbu'], ['Sukaku', 'check', 'sukaku'], ['Amtsilati', 'cap', 'amtsilati']].map(([l, i, k], n) => `<button class="qfi" data-a="app:${k}" style="--n:${n}"><span>${l}</span><i>${ic(i, 22)}</i></button>`).join('')}</div><button class="fab qfb" id="qfb" aria-label="Aplikasi" aria-expanded="false">${ic('plus', 26)}</button></div>`;
   stackInit(el); updNotif(); movieInit(el);
+  { const w = $('.qfw', el), b = $('#qfb', el); let ent = null;
+    const shut = () => { w.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); if (ent) { const i = modals.indexOf(ent); if (i >= 0) modals.splice(i, 1); ent = null; } document.removeEventListener('pointerdown', out, true); };
+    const out = e => { if (!w.contains(e.target)) shut(); };
+    b.onclick = () => { if (w.classList.contains('on')) return shut(); w.classList.add('on'); b.setAttribute('aria-expanded', 'true'); ent = { dismissable: true, close: shut }; modals.push(ent); setTimeout(() => document.addEventListener('pointerdown', out, true), 0); };
+    $('#qfm', el).addEventListener('click', shut); }
   bn.forEach(n => bannerDraw(el, n));
   if (navigator.onLine) BNS.forEach((B, i) => sb.from('app_settings').select('value').eq('key', B.key).maybeSingle().then(({ data, error }) => {
     if (error || !$('#stk')) return;
