@@ -159,3 +159,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v5.0 (20 Des 2026)
 - Flipbook: tombol "Buka di browser" dihapus.
+
+## v5.1 (20 Des 2026)
+- Beranda: "Akses Cepat" diganti widget **Movie** (carousel cover film, geser/ketuk, glow mengikuti warna cover). Admin menambah film (tautan + thumbnail dari galeri HP) lewat tombol + Film; disimpan di tabel pustaka (kategori movie), thumbnail di bucket media. Tamu perlu `update-v5.1.sql` agar bisa melihat film.

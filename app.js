@@ -80,7 +80,7 @@ const needNet = () => { if (navigator.onLine) return false; toast('Perlu interne
 const TONES = {
   milky: { n: 'Milky', d: 'Putih keabuan lembut dengan tampilan timbul (soft UI).', sw: ['#e3e4e8', '#d4d6db', '#25272b'], bar: ['#e3e4e8', '#2b2e33'] },
   pastel: { n: 'Pastel', d: 'Hijau pastel segar dengan kartu putih bersih.', sw: ['#f3f7f4', '#ffffff', '#0f7a4f'], bar: ['#f3f7f4', '#0e1511'] },
-  noir: { n: 'Noir', d: 'Merah anggur pekat berpadu mawar lembut.', sw: ['#240a12', '#7a1f3d', '#d98a9b'], bar: ['#3a0f1b', '#3a0f1b'] }
+  noir: { n: 'Noir', d: 'Merah anggur pekat berpadu mawar lembut.', sw: ['#240a12', '#a8243f', '#d98a9b'], bar: ['#3a0f1b', '#3a0f1b'] }
 };
 const getTone = () => { try { const t = localStorage.getItem('nawa_tone'); return t === 'pastel' || t === 'noir' ? t : 'milky'; } catch { return 'milky'; } };
 function applyTheme() {
@@ -349,7 +349,7 @@ function openApp(key, src, opt) {
     f.src = A.u; body.appendChild(f);
     if (direct) {   // ebook: Drive kadang lama/tidak memicu 'load' -> loader dilepas lebih awal + tombol cadangan selalu tersedia
       setTimeout(() => loader.classList.add('off'), 2500);
-      if (A.bt) return; // flipbook: tanpa tombol cadangan
+      if (A.bt || A.nb) return; // flipbook/movie: tanpa tombol cadangan
       setTimeout(() => { if (!ov.isConnected) return; const b = document.createElement('button'); b.className = 'awo2'; b.textContent = A.bt || 'Buka di Google Drive'; b.onclick = () => window.open(A.x || A.u, '_blank', 'noopener'); body.appendChild(b); }, 3000);
     }
     fb = setTimeout(() => { if (!loaded) { const b = $('#awo', ov); b.hidden = false; b.onclick = () => window.open(A.u, '_blank', 'noopener'); } }, 7000);
@@ -694,10 +694,100 @@ async function bannerSet(n, url) {
   toast('Banner tersimpan');
 }
 
+// ---------- Movie (widget carousel di Beranda) ----------
+async function mvThumb(file) {
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Gambar tidak bisa dibaca')); i.src = URL.createObjectURL(file); });
+  const w = 440, h = 660, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'), k = Math.max(w / img.width, h / img.height), dw = img.width * k, dh = img.height * k;
+  x.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh); URL.revokeObjectURL(img.src);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', .82));
+}
+function movieAdd(done) {
+  if (needNet()) return;
+  const m = modal(`<h3>Tambah film</h3><form><label class="fld"><span>Tautan film</span><input name="u" inputmode="url" autocomplete="off" placeholder="https://…"></label><label class="fld"><span>Thumbnail (dari galeri HP)</span><input name="f" type="file" accept="image/*"></label><button class="btn">Simpan</button></form>`);
+  $('form', m.el).onsubmit = async e => {
+    e.preventDefault(); const b = $('.btn', m.el); b.disabled = true;
+    try {
+      const fd = new FormData(e.target), u = normUrl((fd.get('u') || '').toString().trim()), f = fd.get('f');
+      if (!u) throw new Error('Tautan film tidak valid');
+      if (!f || !f.size) throw new Error('Pilih thumbnail dari galeri HP');
+      const blob = await mvThumb(f), path = 'movie/' + Date.now() + '.jpg';
+      const up = await sb.storage.from('media').upload(path, blob, { contentType: 'image/jpeg' });
+      if (up.error) throw up.error;
+      const th = sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+      const { error } = await sb.from('pustaka').insert({ judul: 'Movie', kategori: 'movie', url: u, isi: th });
+      if (error) { sb.storage.from('media').remove([path]).catch(() => { }); throw error; }
+      delete cache.pustaka; toast('Film ditambahkan'); m.close(); done();
+    } catch (err) { toast(msg(err)); b.disabled = false; }
+  };
+}
+function openMovie(r, src) {
+  const k = mediaKind(r.url);
+  if (k.k === 'yt') { const m = modal(ytHtml(k.id)); const yv = $('.vid[data-a^="yt:"]', m.el); if (yv) playYt(yv, k.id); }
+  else if (k.k === 'drive') { APPS.ebook = { n: 'Movie', u: 'https://drive.google.com/file/d/' + k.id + '/preview', nb: 1 }; openApp('ebook', src, { max: true }); }
+  else if (k.k === 'vid') modal(`<video controls autoplay playsinline src="${esc(k.u)}" style="width:100%;border-radius:14px;background:#000;max-height:70vh"></video>`);
+  else window.open(k.u, '_blank', 'noopener');
+}
+function movieInit(el) {
+  const box = $('#mv', el); if (!box) return;
+  const st = $('.mvs', box), em = $('.mve', box), add = $('#mvadd', el);
+  let rows = [], n = 0, cs = [], cols = [], pos = 0, tgt = 0, raf = 0, last = 0, drag = null, idle = Date.now(), tm = 0;
+  const X = 108, act = () => ((Math.round(tgt) % n) + n) % n;
+  const render = () => {
+    for (let i = 0; i < n; i++) {
+      let d = i - pos; d -= n * Math.round(d / n); const a = Math.abs(d), c = cs[i];
+      const sc = a <= 1 ? 1 - a * .2 : Math.max(.5, .8 - (a - 1) * .18), x = Math.sign(d) * (a <= 1 ? a * X : X + (a - 1) * X * .62);
+      c.style.transform = `translate3d(${x}px,0,0) scale(${sc})`;
+      c.style.opacity = a <= 1 ? 1 : Math.max(0, 1 - (a - 1) * .8);
+      c.style.setProperty('--dm', Math.min(a, 1) * .55);
+      c.style.zIndex = 100 - Math.round(a * 10); c.style.visibility = a > 2.4 ? 'hidden' : 'visible';
+    }
+  };
+  const glow = () => { if (n) box.style.setProperty('--gl', cols[act()] || '#a8243f'); };
+  const tick = t => {
+    raf = 0; if (!box.isConnected) return;
+    const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
+    pos += (tgt - pos) * (1 - Math.exp(-dt * 8));
+    if (Math.abs(tgt - pos) < .002) pos = tgt; render();
+    if (pos !== tgt) raf = requestAnimationFrame(tick);
+  };
+  const go = () => { glow(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const color = (u, i) => { try { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 8; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 8, 8); const p = x.getImageData(0, 0, 8, 8).data; let r = 0, g = 0, b = 0; for (let j = 0; j < p.length; j += 4) { r += p[j]; g += p[j + 1]; b += p[j + 2]; } const q = p.length / 4, f = 1.25; cols[i] = `rgb(${Math.min(255, r / q * f | 0)},${Math.min(255, g / q * f | 0)},${Math.min(255, b / q * f | 0)})`; if (i === act()) glow(); } catch { } }; im.src = u; } catch { } };
+  const build = () => {
+    n = rows.length; cols = []; cs = [];
+    st.innerHTML = rows.map(r => `<div class="mvc"><img src="${esc(r.isi)}" alt="" draggable="false" data-fb="g"></div>`).join('');
+    cs = [...st.children]; em.hidden = n > 0;
+    em.textContent = S.admin ? 'Belum ada film. Ketuk "+ Film" untuk menambah.' : 'Belum ada film';
+    $('#mvdel', box)?.remove();
+    if (S.admin && n) { const d = document.createElement('button'); d.id = 'mvdel'; d.className = 'mvd'; d.setAttribute('aria-label', 'Hapus film'); d.innerHTML = ic('trash', 18); d.onclick = () => { const r = rows[act()]; confirmBox('Hapus film ini?', async () => { if (needNet()) return; const { error } = await sb.from('pustaka').delete().eq('id', r.id); if (error) return toast(msg(error)); const p = r.isi && r.isi.split('/media/')[1]; if (p) sb.storage.from('media').remove([decodeURIComponent(p.split('?')[0])]).catch(() => { }); delete cache.pustaka; toast('Film dihapus'); fetchRows(); }); }; box.appendChild(d); }
+    pos = tgt = Math.min(Math.round(tgt), n - 1) || 0; if (n) { render(); rows.forEach((r, i) => color(r.isi, i)); glow(); }
+  };
+  const fetchRows = () => { if (!navigator.onLine) return; sb.from('pustaka').select('id,url,isi,created_at').eq('kategori', 'movie').order('created_at', { ascending: false }).then(({ data, error }) => { if (error || !box.isConnected) return; if (JSON.stringify(data) !== JSON.stringify(rows)) { rows = data; lsSave('movie', data); build(); } }); };
+  const cached = lsRead('movie'); if (Array.isArray(cached) && cached.length) { rows = cached; build(); }
+  fetchRows();
+  if (add) add.onclick = () => movieAdd(fetchRows);
+  st.addEventListener('pointerdown', e => { if (n < 1) return; drag = { x: e.clientX, p: pos, t: e.timeStamp, vx: 0, lx: e.clientX, lt: e.timeStamp, mv: false, tg: e.target }; idle = Date.now(); });
+  st.addEventListener('pointermove', e => {
+    if (!drag) return; const dx = e.clientX - drag.x;
+    if (!drag.mv && Math.abs(dx) > 6) { drag.mv = true; try { st.setPointerCapture(e.pointerId); } catch { } }
+    if (!drag.mv) return;
+    const dt = e.timeStamp - drag.lt; if (dt > 0) drag.vx = (e.clientX - drag.lx) / dt; drag.lx = e.clientX; drag.lt = e.timeStamp;
+    pos = drag.p - dx / X; tgt = pos; render();
+  });
+  const up = e => {
+    if (!drag) return; const d = drag; drag = null; idle = Date.now();
+    if (d.mv) { tgt = Math.round(pos - Math.max(-1.2, Math.min(1.2, d.vx * 90 / X))); go(); return; }
+    if (e.type === 'pointercancel') return;
+    const c = d.tg.closest && d.tg.closest('.mvc'); if (!c) return;
+    const i = cs.indexOf(c); let o = i - Math.round(tgt); o -= n * Math.round(o / n);
+    if (o === 0) openMovie(rows[i], c); else { tgt = Math.round(tgt) + o; go(); }
+  };
+  st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  tm = setInterval(() => { if (!box.isConnected) return clearInterval(tm); if (n > 1 && !drag && !document.hidden && !modals.length && Date.now() - idle > 5000) { tgt = Math.round(tgt) + 1; go(); } }, 3800);
+}
+
 V.beranda = el => {
   const name = S.admin ? 'Admin' : S.user ? first(S.profile?.nama) : 'Sahabat Nawa';
-  const qa = [['Ebook', 'book', 'go:pustaka:ebook'], ['Audio', 'music', 'go:pustaka:audio'], ['Galeri', 'image', 'go:pustaka:galeri'],
-                  ['Qalbu', 'sparkle', 'app:qalbu'], ['Sukaku', 'check', 'app:sukaku'], ['Amtsilati', 'cap', 'app:amtsilati']];
   const bn = BNS.map((B, i) => i + 1).filter(n => S.admin || lsRead(BNS[n - 1].ls));
   el.innerHTML = `<div class="tkw"><div class="ticker"><div class="tk-ic">📢</div><div class="tk-win st" id="tk">Memuat kabar…</div></div></div>
     <div class="pad stg">
@@ -707,11 +797,11 @@ V.beranda = el => {
         <div class="sc banner" id="bn"><span class="chip">Agenda Terdekat</span><h3>Memuat…</h3></div>
         <div class="sc c-sholat"></div><div class="sc c-hijri"></div><div class="sc c-sh"></div>${bn.map(n => `<div class="sc c-bn" id="bnc${n}"></div>`).join('')}</div>
         <div class="sdots" id="sdots">${[0, 1, 2, 3, ...bn.map((_, i) => 4 + i)].map(i => `<button aria-label="Kartu ${i + 1}"></button>`).join('')}</div></div>
-      <h2 class="sec">Akses Cepat</h2>
-      <div class="grid">${qa.map(([l, i, a], n) => `<button class="qa" data-a="${a}"><i class="t${n % 3}">${ic(i, 22)}</i>${l}</button>`).join('')}</div>
+      <div class="sec-row"><h2 class="sec">Movie</h2>${S.admin ? `<button class="mini" id="mvadd">${ic('plus', 14)} Film</button>` : ''}</div>
+      <div class="mv" id="mv"><div class="mvg"></div><div class="mvs"></div><div class="mve" hidden></div></div>
       ${dzikirCard()}
     </div>`;
-  stackInit(el); updNotif();
+  stackInit(el); updNotif(); movieInit(el);
   bn.forEach(n => bannerDraw(el, n));
   if (navigator.onLine) BNS.forEach((B, i) => sb.from('app_settings').select('value').eq('key', B.key).maybeSingle().then(({ data, error }) => {
     if (error || !$('#stk')) return;
