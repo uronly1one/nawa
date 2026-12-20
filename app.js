@@ -349,6 +349,7 @@ function openApp(key, src, opt) {
     f.src = A.u; body.appendChild(f);
     if (direct) {   // ebook: Drive kadang lama/tidak memicu 'load' -> loader dilepas lebih awal + tombol cadangan selalu tersedia
       setTimeout(() => loader.classList.add('off'), 2500);
+      if (A.bt) return; // flipbook: tanpa tombol cadangan
       setTimeout(() => { if (!ov.isConnected) return; const b = document.createElement('button'); b.className = 'awo2'; b.textContent = A.bt || 'Buka di Google Drive'; b.onclick = () => window.open(A.x || A.u, '_blank', 'noopener'); body.appendChild(b); }, 3000);
     }
     fb = setTimeout(() => { if (!loaded) { const b = $('#awo', ov); b.hidden = false; b.onclick = () => window.open(A.u, '_blank', 'noopener'); } }, 7000);

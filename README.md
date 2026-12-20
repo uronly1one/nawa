@@ -156,3 +156,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v4.9 (20 Des 2026)
 - Ebook flipbook (AnyFlip, FlipHTML5, PubHTML5, Heyzine, Flipsnack) terbuka di jendela dalam Nawa, tanpa bilah browser/alamat.
+
+## v5.0 (20 Des 2026)
+- Flipbook: tombol "Buka di browser" dihapus.
