@@ -153,3 +153,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v4.8 (19 Des 2026)
 - Ebook Drive: loader dilepas setelah 2,5 dtk walau Drive tidak memicu event load; tombol "Buka di Google Drive" muncul setelah 3 dtk sebagai cadangan.
+
+## v4.9 (20 Des 2026)
+- Ebook flipbook (AnyFlip, FlipHTML5, PubHTML5, Heyzine, Flipsnack) terbuka di jendela dalam Nawa, tanpa bilah browser/alamat.
