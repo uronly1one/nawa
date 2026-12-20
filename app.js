@@ -347,6 +347,10 @@ function openApp(key, src, opt) {
     f.allowFullscreen = true; f.referrerPolicy = 'no-referrer-when-downgrade';
     f.onload = () => { loaded = true; clearTimeout(fb); setTimeout(() => loader.classList.add('off'), 250); };
     f.src = A.u; body.appendChild(f);
+    if (direct) {   // ebook: Drive kadang lama/tidak memicu 'load' -> loader dilepas lebih awal + tombol cadangan selalu tersedia
+      setTimeout(() => loader.classList.add('off'), 2500);
+      setTimeout(() => { if (!ov.isConnected) return; const b = document.createElement('button'); b.className = 'awo2'; b.textContent = 'Buka di Google Drive'; b.onclick = () => window.open(A.x || A.u, '_blank', 'noopener'); body.appendChild(b); }, 3000);
+    }
     fb = setTimeout(() => { if (!loaded) { const b = $('#awo', ov); b.hidden = false; b.onclick = () => window.open(A.u, '_blank', 'noopener'); } }, 7000);
   };
   if (opening) { opening.finished.then(loadFrame).catch(loadFrame); } else loadFrame();
@@ -793,7 +797,7 @@ V.pustaka = el => {
 };
 // Ebook (PDF) langsung terbuka saat bukunya diketuk: Google Drive tampil di jendela dalam app, tautan lain dibuka langsung.
 function openEbook(r, k, src) {
-  if (k.k === 'drive') { APPS.ebook = { n: esc(r.judul), u: 'https://drive.google.com/file/d/' + k.id + '/preview' }; openApp('ebook', src, { max: true }); }
+  if (k.k === 'drive') { APPS.ebook = { n: esc(r.judul), u: 'https://drive.google.com/file/d/' + k.id + '/preview', x: 'https://drive.google.com/file/d/' + k.id + '/view' }; openApp('ebook', src, { max: true }); }
   else window.open(k.u, '_blank', 'noopener');
 }
 function openItem(r, src) {

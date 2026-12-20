@@ -150,3 +150,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 ## v4.7 (19 Des 2026)
 - Ebook langsung terbuka saat bukunya diketuk (tanpa tombol "Buka ebook"): tautan Google Drive tampil layar penuh di dalam app, tautan lain dibuka langsung.
 - "Kabar Jama'ah" dipindah permanen dari Beranda ke Komunitas; tab "Program" diganti nama "Buletin" (berisi Kabar Jama'ah dan Program).
+
+## v4.8 (19 Des 2026)
+- Ebook Drive: loader dilepas setelah 2,5 dtk walau Drive tidak memicu event load; tombol "Buka di Google Drive" muncul setelah 3 dtk sebagai cadangan.

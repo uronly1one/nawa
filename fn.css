@@ -164,3 +164,6 @@ img.bad{opacity:.2;min-height:60px;background:var(--sf2)}
 .bot{box-shadow:var(--nr)}
 .bot .ind::before{filter:drop-shadow(0 -2px 2px var(--hl))}
 @media (prefers-reduced-motion:reduce){.bot .ind,.bot button.on .ic{transition-duration:.01ms}}
+
+.awo2{position:absolute;left:50%;bottom:calc(var(--sab,0px) + 18px);transform:translateX(-50%);z-index:2;padding:10px 20px;border-radius:99px;background:var(--pr);color:var(--on);font-size:13.5px;font-weight:700;box-shadow:var(--nrs);white-space:nowrap;animation:awf .4s ease both}
+@keyframes awf{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
