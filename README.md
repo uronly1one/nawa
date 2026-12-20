@@ -168,3 +168,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v5.3 (21 Des 2026)
 - Movie tampil untuk semua (tamu juga); menonton wajib login. Tamu hanya membaca cover lewat view `movie_cover` (jalankan `update-v5.3.sql`), tautan film tidak terbuka untuk tamu.
+
+## v5.4 (21 Des 2026)
+- Movie: jenis Film/Series. Series = satu cover dengan banyak episode (disimpan sebagai JSON di kolom url, judul 'Series'); user yang login melihat popup pilihan episode (grid angka). Tanpa SQL tambahan.

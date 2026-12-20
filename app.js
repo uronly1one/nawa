@@ -702,33 +702,68 @@ async function mvThumb(file) {
   x.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh); URL.revokeObjectURL(img.src);
   return new Promise(r => c.toBlob(r, 'image/jpeg', .82));
 }
-function movieAdd(done) {
+const isSeries = r => r && r.judul === 'Series';
+const epList = r => { try { const a = JSON.parse(r.url); return Array.isArray(a) ? a.filter(x => Array.isArray(x) && x[0] > 0 && /^https?:/i.test(x[1])).sort((p, q) => p[0] - q[0]) : []; } catch { return []; } };
+function movieAdd(done, rows) {
   if (needNet()) return;
-  const m = modal(`<h3>Tambah film</h3><form><label class="fld"><span>Tautan film</span><input name="u" inputmode="url" autocomplete="off" placeholder="https://…"></label><label class="fld"><span>Thumbnail (dari galeri HP)</span><input name="f" type="file" accept="image/*"></label><button class="btn">Simpan</button></form>`);
-  $('form', m.el).onsubmit = async e => {
-    e.preventDefault(); const b = $('.btn', m.el); b.disabled = true;
+  const ser = (rows || []).filter(isSeries).sort((a, b) => (a.created_at || '').localeCompare(b.created_at || ''));
+  const m = modal(`<h3>Tambah film</h3><form>
+    <label class="fld"><span>Jenis</span><select name="j"><option value="film">Film</option><option value="series">Series (berepisode)</option></select></label>
+    <div id="sr" hidden>
+      <label class="fld"><span>Series</span><select name="s"><option value="">Series baru</option>${ser.map((r, k) => `<option value="${esc(r.id)}">Series ke-${k + 1} (${epList(r).length} episode)</option>`).join('')}</select></label>
+      <label class="fld"><span>Episode</span><select name="e"></select></label>
+    </div>
+    <label class="fld"><span>Tautan</span><input name="u" inputmode="url" autocomplete="off" placeholder="https://…"></label>
+    <label class="fld" id="thw"><span>Thumbnail (dari galeri HP)</span><input name="f" type="file" accept="image/*"></label>
+    <button class="btn">Simpan</button></form>`);
+  const f = $('form', m.el), J = f.j, Sx = f.s, E = f.e, sr = $('#sr', m.el), thw = $('#thw', m.el);
+  const sync = () => {
+    const isS = J.value === 'series'; sr.hidden = !isS;
+    const cur = ser.find(r => r.id === Sx.value), mx = cur ? Math.max(0, ...epList(cur).map(x => x[0])) : 0, top = cur ? mx + 1 : 50;
+    E.innerHTML = Array.from({ length: top }, (_, k) => `<option value="${k + 1}">Episode ${k + 1}${cur && k + 1 === top ? ' (baru)' : ''}</option>`).join('');
+    E.value = String(cur ? top : 1); thw.hidden = isS && !!cur;
+  };
+  J.onchange = sync; Sx.onchange = sync; sync();
+  f.onsubmit = async e => {
+    e.preventDefault(); const b = $('.btn', m.el); b.disabled = true; let path = null;
     try {
-      const fd = new FormData(e.target), u = normUrl((fd.get('u') || '').toString().trim()), f = fd.get('f');
-      if (!u) throw new Error('Tautan film tidak valid');
-      if (!f || !f.size) throw new Error('Pilih thumbnail dari galeri HP');
-      const blob = await mvThumb(f), path = 'movie/' + Date.now() + '.jpg';
-      const up = await sb.storage.from('media').upload(path, blob, { contentType: 'image/jpeg' });
-      if (up.error) throw up.error;
-      const th = sb.storage.from('media').getPublicUrl(path).data.publicUrl;
-      const { error } = await sb.from('pustaka').insert({ judul: 'Movie', kategori: 'movie', url: u, isi: th });
-      if (error) { sb.storage.from('media').remove([path]).catch(() => { }); throw error; }
-      delete cache.pustaka; toast('Film ditambahkan'); m.close(); done();
-    } catch (err) { toast(msg(err)); b.disabled = false; }
+      const fd = new FormData(f), u = normUrl((fd.get('u') || '').toString().trim()), file = fd.get('f'), isS = J.value === 'series', cur = isS ? ser.find(r => r.id === Sx.value) : null, ep = +E.value || 1;
+      if (!u) throw new Error('Tautan tidak valid');
+      if (cur) {
+        const l = epList(cur).filter(x => x[0] !== ep); l.push([ep, u]); l.sort((p, q) => p[0] - q[0]);
+        const { error } = await sb.from('pustaka').update({ url: JSON.stringify(l) }).eq('id', cur.id); if (error) throw error;
+      } else {
+        if (!file || !file.size) throw new Error('Pilih thumbnail dari galeri HP');
+        const blob = await mvThumb(file); path = 'movie/' + Date.now() + '.jpg';
+        const up = await sb.storage.from('media').upload(path, blob, { contentType: 'image/jpeg' }); if (up.error) throw up.error;
+        const th = sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+        const { error } = await sb.from('pustaka').insert({ judul: isS ? 'Series' : 'Movie', kategori: 'movie', url: isS ? JSON.stringify([[ep, u]]) : u, isi: th });
+        if (error) throw error;
+      }
+      delete cache.pustaka; toast(cur ? 'Episode ditambahkan' : 'Film ditambahkan'); m.close(); done();
+    } catch (err) { if (path) sb.storage.from('media').remove([path]).catch(() => { }); toast(msg(err)); b.disabled = false; }
   };
 }
-function openMovie(r, src) {
-  if (!S.user && !S.admin) { toast('Silakan masuk dulu untuk menonton'); needLogin(null); return; }
-  if (!r.url) return toast('Film sedang dimuat, coba sebentar lagi');
-  const k = mediaKind(r.url);
+function playLink(url, src) {
+  const k = mediaKind(url);
   if (k.k === 'yt') { const m = modal(ytHtml(k.id)); const yv = $('.vid[data-a^="yt:"]', m.el); if (yv) playYt(yv, k.id); }
   else if (k.k === 'drive') { APPS.ebook = { n: 'Movie', u: 'https://drive.google.com/file/d/' + k.id + '/preview', nb: 1 }; openApp('ebook', src, { max: true }); }
   else if (k.k === 'vid') modal(`<video controls autoplay playsinline src="${esc(k.u)}" style="width:100%;border-radius:14px;background:#000;max-height:70vh"></video>`);
   else window.open(k.u, '_blank', 'noopener');
+}
+function epPopup(r, src) {
+  const eps = epList(r), wk = 'mvw_' + r.id, seen = new Set(lsRead(wk) || []);
+  const m = modal(`<h3>Pilih episode</h3>${eps.length ? `<div class="eps">${eps.map(([n]) => `<button class="ep${seen.has(n) ? ' sn' : ''}" data-n="${n}">${n}</button>`).join('')}</div>` : '<p class="mu">Belum ada episode.</p>'}`);
+  $$('.ep', m.el).forEach(b => b.onclick = () => {
+    const n = +b.dataset.n, e = eps.find(x => x[0] === n); if (!e) return;
+    seen.add(n); lsSave(wk, [...seen]); b.classList.add('sn'); playLink(e[1], b);
+  });
+}
+function openMovie(r, src) {
+  if (!S.user && !S.admin) { toast('Silakan masuk dulu untuk menonton'); needLogin(null); return; }
+  if (!r.url) return toast('Film sedang dimuat, coba sebentar lagi');
+  if (isSeries(r)) return epPopup(r, src);
+  playLink(r.url, src);
 }
 function movieInit(el) {
   const box = $('#mv', el); if (!box) return;
@@ -761,13 +796,13 @@ function movieInit(el) {
     cs = [...st.children]; em.hidden = n > 0;
     em.textContent = S.admin ? 'Belum ada film. Ketuk "+ Film" untuk menambah.' : 'Belum ada film';
     $('#mvdel', box)?.remove();
-    if (S.admin && n) { const d = document.createElement('button'); d.id = 'mvdel'; d.className = 'mvd'; d.setAttribute('aria-label', 'Hapus film'); d.innerHTML = ic('trash', 18); d.onclick = () => { const r = rows[act()]; confirmBox('Hapus film ini?', async () => { if (needNet()) return; const { error } = await sb.from('pustaka').delete().eq('id', r.id); if (error) return toast(msg(error)); const p = r.isi && r.isi.split('/media/')[1]; if (p) sb.storage.from('media').remove([decodeURIComponent(p.split('?')[0])]).catch(() => { }); delete cache.pustaka; toast('Film dihapus'); fetchRows(); }); }; box.appendChild(d); }
+    if (S.admin && n) { const d = document.createElement('button'); d.id = 'mvdel'; d.className = 'mvd'; d.setAttribute('aria-label', 'Hapus film'); d.innerHTML = ic('trash', 18); d.onclick = () => { const r = rows[act()]; confirmBox(isSeries(r) ? 'Hapus series ini beserta semua episodenya?' : 'Hapus film ini?', async () => { if (needNet()) return; const { error } = await sb.from('pustaka').delete().eq('id', r.id); if (error) return toast(msg(error)); const p = r.isi && r.isi.split('/media/')[1]; if (p) sb.storage.from('media').remove([decodeURIComponent(p.split('?')[0])]).catch(() => { }); delete cache.pustaka; toast('Film dihapus'); fetchRows(); }); }; box.appendChild(d); }
     pos = tgt = Math.min(Math.round(tgt), n - 1) || 0; if (n) { render(); rows.forEach((r, i) => color(r.isi, i)); glow(); }
   };
-  const fetchRows = () => { if (!navigator.onLine) return; (S.user || S.admin ? sb.from('pustaka').select('id,url,isi,created_at').eq('kategori', 'movie') : sb.from('movie_cover').select('id,isi,created_at')).order('created_at', { ascending: false }).then(({ data, error }) => { if (error || !box.isConnected) return; if (JSON.stringify(data) !== JSON.stringify(rows)) { rows = data; lsSave(LK, data); build(); } }); };
+  const fetchRows = () => { if (!navigator.onLine) return; (S.user || S.admin ? sb.from('pustaka').select('id,judul,url,isi,created_at').eq('kategori', 'movie') : sb.from('movie_cover').select('id,isi,created_at')).order('created_at', { ascending: false }).then(({ data, error }) => { if (error || !box.isConnected) return; if (JSON.stringify(data) !== JSON.stringify(rows)) { rows = data; lsSave(LK, data); build(); } }); };
   const LK = S.user || S.admin ? 'movie' : 'movie_g', cached = lsRead(LK); if (Array.isArray(cached) && cached.length) { rows = cached; build(); }
   fetchRows();
-  if (add) add.onclick = () => movieAdd(fetchRows);
+  if (add) add.onclick = () => movieAdd(fetchRows, rows);
   st.addEventListener('pointerdown', e => { if (n < 1) return; drag = { x: e.clientX, p: pos, t: e.timeStamp, vx: 0, lx: e.clientX, lt: e.timeStamp, mv: false, tg: e.target }; idle = Date.now(); });
   st.addEventListener('pointermove', e => {
     if (!drag) return; const dx = e.clientX - drag.x;
