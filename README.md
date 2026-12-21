@@ -174,3 +174,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v5.5 (21 Des 2026)
 - Movie: semua pemutar (YouTube, Drive, mp4) memakai popup lebar 16:9 (pas kanan-kiri, tanpa zoom); animasi nyembul dari cover/tombol episode saat buka-tutup (juga popup episode); layar penuh otomatis landscape.
+
+## v5.6 (21 Des 2026)
+- Perbaikan: popup Movie/episode langsung menutup sendiri di HP (klik susulan dari ketukan cover mengenai overlay). Overlay mengabaikan sentuhan 450 ms pertama.

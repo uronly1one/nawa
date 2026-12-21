@@ -746,6 +746,7 @@ function movieAdd(done, rows) {
 }
 function moviePop(html, src, wide) {   // popup dengan animasi nyembul dari tombol/cover yang diketuk
   const m = modal(html); m.el.classList.add('mvp'); if (wide) m.el.classList.add('mvm');
+  m.el.style.pointerEvents = 'none'; setTimeout(() => { m.el.style.pointerEvents = ''; }, 450);   // 'klik' susulan dari ketukan yang sama jangan langsung menutup popup
   const md = $('.md', m.el), r = src && src.isConnected ? src.getBoundingClientRect() : null;
   if (r) md.style.transformOrigin = (r.left + r.width / 2 - md.offsetLeft) + 'px ' + (r.top + r.height / 2 - md.offsetTop) + 'px';
   return m;
