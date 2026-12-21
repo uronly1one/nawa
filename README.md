@@ -177,3 +177,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v5.6 (21 Des 2026)
 - Perbaikan: popup Movie/episode langsung menutup sendiri di HP (klik susulan dari ketukan cover mengenai overlay). Overlay mengabaikan sentuhan 450 ms pertama.
+
+## v5.7 (21 Des 2026)
+- Movie: wadah pemutar menyesuaikan rasio asli video (dari thumbnail Drive / metadata mp4, 1:2 s.d. 2,4:1) agar isi tidak terpotong/zoom.
