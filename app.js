@@ -753,12 +753,25 @@ function moviePop(html, src, wide) {   // popup dengan animasi nyembul dari tomb
 }
 function playLink(url, src) {
   const k = mediaKind(url), ifr = u => `<iframe src="${esc(u)}" title="Movie" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+  const vid = u => `<div class="mvf"><video controls autoplay playsinline src="${esc(u)}"></video></div>`;
+  // pemutar bawaan HP (kontrol kecil); onFail dipanggil bila file tidak bisa diputar
+  const wire = (m, onFail) => {
+    const f = $('.mvf', m.el), v = $('video', f); let ok = false, t = 0;
+    const fail = () => { if (ok || !f.isConnected) return; clearTimeout(t); if (onFail) onFail(f); };
+    v.onloadedmetadata = () => { if (!v.videoWidth) return fail(); ok = true; clearTimeout(t); f.style.setProperty('--ar', Math.min(2.4, Math.max(.5, v.videoWidth / v.videoHeight)).toFixed(4)); };
+    v.onerror = fail; if (onFail) t = setTimeout(() => { if (!ok) fail(); }, 12000);
+  };
   if (k.k === 'yt') { const m = moviePop(ytHtml(k.id), src, true); const yv = $('.vid[data-a^="yt:"]', m.el); if (yv) playYt(yv, k.id); }
   else if (k.k === 'drive') {
-    const m = moviePop(`<div class="mvf drv">${ifr('https://drive.google.com/file/d/' + k.id + '/preview')}<button class="mvfs" aria-label="Layar penuh">${ic('max', 18)}</button></div>`, src, true), f = $('.mvf', m.el);
-    $('.mvfs', f).onclick = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); else (f.requestFullscreen || f.webkitRequestFullscreen || (() => { })).call(f); };
-  }   // pemutar Drive butuh tinggi ekstra untuk bilah atasnya
-  else if (k.k === 'vid') { const m = moviePop(`<div class="mvf"><video controls autoplay playsinline src="${esc(k.u)}"></video></div>`, src, true), v = $('video', m.el); v.onloadedmetadata = () => { if (v.videoWidth && v.videoHeight) $('.mvf', m.el).style.setProperty('--ar', Math.min(2.4, Math.max(.5, v.videoWidth / v.videoHeight)).toFixed(4)); }; }
+    // 1) coba putar langsung (tanpa kontrol Drive); 2) bila gagal, pemutar Drive di dalam bingkai
+    const m = moviePop(vid('https://drive.usercontent.google.com/download?id=' + encodeURIComponent(k.id) + '&export=download&confirm=t'), src, true);
+    wire(m, f => {
+      f.className = 'mvf drv'; f.style.removeProperty('--ar');
+      f.innerHTML = ifr('https://drive.google.com/file/d/' + k.id + '/preview') + `<button class="mvfs" aria-label="Layar penuh">${ic('max', 18)}</button>`;
+      $('.mvfs', f).onclick = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); else (f.requestFullscreen || f.webkitRequestFullscreen || (() => { })).call(f); };
+    });
+  }
+  else if (k.k === 'vid') wire(moviePop(vid(k.u), src, true));
   else window.open(k.u, '_blank', 'noopener');
 }
 // Layar penuh pemutar Movie -> otomatis landscape (lebar)

@@ -186,3 +186,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v5.9 (21 Des 2026)
 - Movie Drive: tombol layar penuh buatan Nawa (pojok kiri atas pemutar). Di layar penuh, iframe Drive diperbesar 161% lalu diskalakan 0,62 sehingga bilah kontrol Drive (pause, seek, volume, dll.) tampil lebih kecil dan tidak menutupi film.
+
+## v6.0 (21 Des 2026)
+- Movie Drive: diputar langsung lewat pemutar video bawaan HP (drive.usercontent.google.com/download?...&confirm=t) agar tanpa kontrol/latar gelap Drive; bila gagal (galat, codec tidak didukung, >12 dtk tanpa metadata) otomatis kembali ke pemutar Drive di bingkai (v5.9).
