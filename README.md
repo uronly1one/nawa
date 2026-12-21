@@ -171,3 +171,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v5.4 (21 Des 2026)
 - Movie: jenis Film/Series. Series = satu cover dengan banyak episode (disimpan sebagai JSON di kolom url, judul 'Series'); user yang login melihat popup pilihan episode (grid angka). Tanpa SQL tambahan.
+
+## v5.5 (21 Des 2026)
+- Movie: semua pemutar (YouTube, Drive, mp4) memakai popup lebar 16:9 (pas kanan-kiri, tanpa zoom); animasi nyembul dari cover/tombol episode saat buka-tutup (juga popup episode); layar penuh otomatis landscape.

@@ -744,16 +744,28 @@ function movieAdd(done, rows) {
     } catch (err) { if (path) sb.storage.from('media').remove([path]).catch(() => { }); toast(msg(err)); b.disabled = false; }
   };
 }
+function moviePop(html, src, wide) {   // popup dengan animasi nyembul dari tombol/cover yang diketuk
+  const m = modal(html); m.el.classList.add('mvp'); if (wide) m.el.classList.add('mvm');
+  const md = $('.md', m.el), r = src && src.isConnected ? src.getBoundingClientRect() : null;
+  if (r) md.style.transformOrigin = (r.left + r.width / 2 - md.offsetLeft) + 'px ' + (r.top + r.height / 2 - md.offsetTop) + 'px';
+  return m;
+}
 function playLink(url, src) {
-  const k = mediaKind(url);
-  if (k.k === 'yt') { const m = modal(ytHtml(k.id)); const yv = $('.vid[data-a^="yt:"]', m.el); if (yv) playYt(yv, k.id); }
-  else if (k.k === 'drive') { APPS.ebook = { n: 'Movie', u: 'https://drive.google.com/file/d/' + k.id + '/preview', nb: 1 }; openApp('ebook', src, { max: true }); }
-  else if (k.k === 'vid') modal(`<video controls autoplay playsinline src="${esc(k.u)}" style="width:100%;border-radius:14px;background:#000;max-height:70vh"></video>`);
+  const k = mediaKind(url), fr = u => `<div class="mvf"><iframe src="${esc(u)}" title="Movie" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>`;
+  if (k.k === 'yt') { const m = moviePop(ytHtml(k.id), src, true); const yv = $('.vid[data-a^="yt:"]', m.el); if (yv) playYt(yv, k.id); }
+  else if (k.k === 'drive') moviePop(fr('https://drive.google.com/file/d/' + k.id + '/preview'), src, true);
+  else if (k.k === 'vid') moviePop(`<div class="mvf"><video controls autoplay playsinline src="${esc(k.u)}"></video></div>`, src, true);
   else window.open(k.u, '_blank', 'noopener');
 }
+// Layar penuh pemutar Movie -> otomatis landscape (lebar)
+document.addEventListener('fullscreenchange', () => {
+  const e = document.fullscreenElement, o = screen.orientation; if (!o || !o.lock) return;
+  if (e && e.closest && e.closest('.mvm')) o.lock('landscape').catch(() => { });
+  else if (!e) { try { o.unlock(); } catch { } }
+});
 function epPopup(r, src) {
   const eps = epList(r), wk = 'mvw_' + r.id, seen = new Set(lsRead(wk) || []);
-  const m = modal(`<h3>Pilih episode</h3>${eps.length ? `<div class="eps">${eps.map(([n]) => `<button class="ep${seen.has(n) ? ' sn' : ''}" data-n="${n}">${n}</button>`).join('')}</div>` : '<p class="mu">Belum ada episode.</p>'}`);
+  const m = moviePop(`<h3>Pilih episode</h3>${eps.length ? `<div class="eps">${eps.map(([n]) => `<button class="ep${seen.has(n) ? ' sn' : ''}" data-n="${n}">${n}</button>`).join('')}</div>` : '<p class="mu">Belum ada episode.</p>'}`, src);
   $$('.ep', m.el).forEach(b => b.onclick = () => {
     const n = +b.dataset.n, e = eps.find(x => x[0] === n); if (!e) return;
     seen.add(n); lsSave(wk, [...seen]); b.classList.add('sn'); playLink(e[1], b);
