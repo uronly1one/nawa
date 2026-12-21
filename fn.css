@@ -213,7 +213,10 @@ img.bad{opacity:.2;min-height:60px;background:var(--sf2)}
 .mvf.drv{width:100%;aspect-ratio:auto;height:calc(min(100vw - 26px,678px)*.5625 + 60px);max-height:76vh}
 
 /* Layar penuh Drive buatan Nawa: iframe diperbesar lalu diskalakan agar bilah kontrol Drive tampak lebih kecil */
-.mvfs{position:absolute;left:8px;top:8px;z-index:3;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff}
-.mvf:fullscreen{background:#000;overflow:hidden}
-.mvf:fullscreen iframe{position:absolute;left:0;top:0;width:161%;height:161%;transform:scale(.62);transform-origin:0 0}
-.mvf:fullscreen .mvfs{left:calc(env(safe-area-inset-left,0px) + 10px);top:10px}
+.ov.mvm:fullscreen{padding:0;background:#000}
+.ov.mvm:fullscreen .md{max-width:none;width:100%;height:100%;max-height:none;padding:0;border-radius:0;display:grid;place-items:center;transform:none}
+.ov.mvm:fullscreen .mvf{width:min(100vw,calc(100vh * var(--ar,1.7778)));height:auto}
+.ov.mvm:fullscreen .mvf.drv{width:100vw;height:100vh;max-height:none;aspect-ratio:auto;overflow:hidden}
+.ov.mvm:fullscreen .mvf.drv iframe{left:0;top:0;width:161%;height:161%;transform:scale(.62);transform-origin:0 0}
+.ov.mvm:fullscreen .vid{width:min(100vw,calc(100vh * 1.7778))}
+.ov.mvm:fullscreen .x{top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 10px)}

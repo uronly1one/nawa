@@ -6,7 +6,7 @@
 // =====================================================================
 window.NAWA_CHANGELOG = [
   {
-    v: '6.0', t: '21 Desember 2026',
+    v: '6.1', t: '21 Desember 2026',
     add: [
       'Peningkatan fitur'
     ],

@@ -744,11 +744,16 @@ function movieAdd(done, rows) {
     } catch (err) { if (path) sb.storage.from('media').remove([path]).catch(() => { }); toast(msg(err)); b.disabled = false; }
   };
 }
+let mvCur = null;
 function moviePop(html, src, wide) {   // popup dengan animasi nyembul dari tombol/cover yang diketuk
   const m = modal(html); m.el.classList.add('mvp'); if (wide) m.el.classList.add('mvm');
   m.el.style.pointerEvents = 'none'; setTimeout(() => { m.el.style.pointerEvents = ''; }, 450);   // 'klik' susulan dari ketukan yang sama jangan langsung menutup popup
   const md = $('.md', m.el), r = src && src.isConnected ? src.getBoundingClientRect() : null;
   if (r) md.style.transformOrigin = (r.left + r.width / 2 - md.offsetLeft) + 'px ' + (r.top + r.height / 2 - md.offsetTop) + 'px';
+  if (wide) {   // ketukan pengguna -> langsung layar penuh + landscape
+    mvCur = m; const rq = m.el.requestFullscreen || m.el.webkitRequestFullscreen;
+    if (rq) try { const p = rq.call(m.el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => { }); } catch { }
+  }
   return m;
 }
 function playLink(url, src) {
@@ -767,8 +772,7 @@ function playLink(url, src) {
     const m = moviePop(vid('https://drive.usercontent.google.com/download?id=' + encodeURIComponent(k.id) + '&export=download&confirm=t'), src, true);
     wire(m, f => {
       f.className = 'mvf drv'; f.style.removeProperty('--ar');
-      f.innerHTML = ifr('https://drive.google.com/file/d/' + k.id + '/preview') + `<button class="mvfs" aria-label="Layar penuh">${ic('max', 18)}</button>`;
-      $('.mvfs', f).onclick = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); else (f.requestFullscreen || f.webkitRequestFullscreen || (() => { })).call(f); };
+      f.innerHTML = ifr('https://drive.google.com/file/d/' + k.id + '/preview');
     });
   }
   else if (k.k === 'vid') wire(moviePop(vid(k.u), src, true));
@@ -777,10 +781,12 @@ function playLink(url, src) {
 // Layar penuh pemutar Movie -> otomatis landscape (lebar)
 document.addEventListener('fullscreenchange', () => {
   const e = document.fullscreenElement, o = screen.orientation;
-  $$('.mvfs').forEach(b => { b.innerHTML = ic(e ? 'restore' : 'max', 18); b.setAttribute('aria-label', e ? 'Keluar layar penuh' : 'Layar penuh'); });
-  if (!o || !o.lock) return;
-  if (e && e.closest && e.closest('.mvm')) o.lock('landscape').catch(() => { });
-  else if (!e) { try { o.unlock(); } catch { } }
+  if (e && e.classList && e.classList.contains('mvm')) { if (o && o.lock) o.lock('landscape').catch(() => { }); }
+  else if (!e) {
+    if (o && o.unlock) { try { o.unlock(); } catch { } }
+    if (mvCur && mvCur.el.isConnected && mvCur.el.classList.contains('on')) mvCur.close();   // keluar layar penuh = tutup pemutar
+    mvCur = null;
+  }
 });
 function epPopup(r, src) {
   const eps = epList(r), wk = 'mvw_' + r.id, seen = new Set(lsRead(wk) || []);

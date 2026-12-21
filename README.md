@@ -189,3 +189,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v6.0 (21 Des 2026)
 - Movie Drive: diputar langsung lewat pemutar video bawaan HP (drive.usercontent.google.com/download?...&confirm=t) agar tanpa kontrol/latar gelap Drive; bila gagal (galat, codec tidak didukung, >12 dtk tanpa metadata) otomatis kembali ke pemutar Drive di bingkai (v5.9).
+
+## v6.1 (21 Des 2026)
+- Movie: ketuk film/episode langsung layar penuh + landscape otomatis (overlay jadi elemen fullscreen); keluar layar penuh menutup pemutar; tombol layar penuh manual dihapus.
