@@ -751,20 +751,10 @@ function moviePop(html, src, wide) {   // popup dengan animasi nyembul dari tomb
   if (r) md.style.transformOrigin = (r.left + r.width / 2 - md.offsetLeft) + 'px ' + (r.top + r.height / 2 - md.offsetTop) + 'px';
   return m;
 }
-const mvAR = {};   // id Drive -> rasio lebar/tinggi video (dari thumbnail Drive), supaya wadah pas dengan isinya
-function mvDriveAR(id, cb) {
-  if (mvAR[id]) return cb(mvAR[id]);
-  let done = false; const fin = v => { if (done) return; done = true; if (v) mvAR[id] = v; cb(v); };
-  const im = new Image(); im.onload = () => fin(im.naturalWidth && im.naturalHeight ? Math.min(2.4, Math.max(.5, im.naturalWidth / im.naturalHeight)) : 0); im.onerror = () => fin(0);
-  im.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w320'; setTimeout(() => fin(0), 1200);
-}
 function playLink(url, src) {
   const k = mediaKind(url), ifr = u => `<iframe src="${esc(u)}" title="Movie" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
   if (k.k === 'yt') { const m = moviePop(ytHtml(k.id), src, true); const yv = $('.vid[data-a^="yt:"]', m.el); if (yv) playYt(yv, k.id); }
-  else if (k.k === 'drive') {
-    const m = moviePop('<div class="mvf"></div>', src, true), f = $('.mvf', m.el);
-    mvDriveAR(k.id, ar => { if (!f.isConnected) return; if (ar) f.style.setProperty('--ar', ar.toFixed(4)); f.innerHTML = ifr('https://drive.google.com/file/d/' + k.id + '/preview'); });
-  }
+  else if (k.k === 'drive') moviePop(`<div class="mvf drv">${ifr('https://drive.google.com/file/d/' + k.id + '/preview')}</div>`, src, true);   // pemutar Drive butuh tinggi ekstra untuk bilah atasnya
   else if (k.k === 'vid') { const m = moviePop(`<div class="mvf"><video controls autoplay playsinline src="${esc(k.u)}"></video></div>`, src, true), v = $('video', m.el); v.onloadedmetadata = () => { if (v.videoWidth && v.videoHeight) $('.mvf', m.el).style.setProperty('--ar', Math.min(2.4, Math.max(.5, v.videoWidth / v.videoHeight)).toFixed(4)); }; }
   else window.open(k.u, '_blank', 'noopener');
 }
@@ -820,7 +810,7 @@ function movieInit(el) {
     em.textContent = S.admin ? 'Belum ada film. Ketuk "+ Film" untuk menambah.' : 'Belum ada film';
     $('#mvdel', box)?.remove();
     if (S.admin && n) { const d = document.createElement('button'); d.id = 'mvdel'; d.className = 'mvd'; d.setAttribute('aria-label', 'Hapus film'); d.innerHTML = ic('trash', 18); d.onclick = () => { const r = rows[act()]; confirmBox(isSeries(r) ? 'Hapus series ini beserta semua episodenya?' : 'Hapus film ini?', async () => { if (needNet()) return; const { error } = await sb.from('pustaka').delete().eq('id', r.id); if (error) return toast(msg(error)); const p = r.isi && r.isi.split('/media/')[1]; if (p) sb.storage.from('media').remove([decodeURIComponent(p.split('?')[0])]).catch(() => { }); delete cache.pustaka; toast('Film dihapus'); fetchRows(); }); }; box.appendChild(d); }
-    pos = tgt = Math.min(Math.round(tgt), n - 1) || 0; if (n) { render(); rows.forEach((r, i) => { color(r.isi, i); if (r.url && !isSeries(r)) { const q = mediaKind(r.url); if (q.k === 'drive') mvDriveAR(q.id, () => { }); } }); glow(); }
+    pos = tgt = Math.min(Math.round(tgt), n - 1) || 0; if (n) { render(); rows.forEach((r, i) => color(r.isi, i)); glow(); }
   };
   const fetchRows = () => { if (!navigator.onLine) return; (S.user || S.admin ? sb.from('pustaka').select('id,judul,url,isi,created_at').eq('kategori', 'movie') : sb.from('movie_cover').select('id,isi,created_at')).order('created_at', { ascending: false }).then(({ data, error }) => { if (error || !box.isConnected) return; if (JSON.stringify(data) !== JSON.stringify(rows)) { rows = data; lsSave(LK, data); build(); } }); };
   const LK = S.user || S.admin ? 'movie' : 'movie_g', cached = lsRead(LK); if (Array.isArray(cached) && cached.length) { rows = cached; build(); }

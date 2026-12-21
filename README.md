@@ -180,3 +180,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v5.7 (21 Des 2026)
 - Movie: wadah pemutar menyesuaikan rasio asli video (dari thumbnail Drive / metadata mp4, 1:2 s.d. 2,4:1) agar isi tidak terpotong/zoom.
+
+## v5.8 (21 Des 2026)
+- Movie Drive: wadah pemutar dibuat lebih tinggi (lebar x 9/16 + 60px) karena pemutar Drive menggambar video selebar wadah plus bilah atas; sebelumnya bagian bawah terpotong. Penyesuaian rasio otomatis (v5.7) dicabut untuk Drive.
