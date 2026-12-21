@@ -183,3 +183,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v5.8 (21 Des 2026)
 - Movie Drive: wadah pemutar dibuat lebih tinggi (lebar x 9/16 + 60px) karena pemutar Drive menggambar video selebar wadah plus bilah atas; sebelumnya bagian bawah terpotong. Penyesuaian rasio otomatis (v5.7) dicabut untuk Drive.
+
+## v5.9 (21 Des 2026)
+- Movie Drive: tombol layar penuh buatan Nawa (pojok kiri atas pemutar). Di layar penuh, iframe Drive diperbesar 161% lalu diskalakan 0,62 sehingga bilah kontrol Drive (pause, seek, volume, dll.) tampil lebih kecil dan tidak menutupi film.

@@ -754,13 +754,18 @@ function moviePop(html, src, wide) {   // popup dengan animasi nyembul dari tomb
 function playLink(url, src) {
   const k = mediaKind(url), ifr = u => `<iframe src="${esc(u)}" title="Movie" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
   if (k.k === 'yt') { const m = moviePop(ytHtml(k.id), src, true); const yv = $('.vid[data-a^="yt:"]', m.el); if (yv) playYt(yv, k.id); }
-  else if (k.k === 'drive') moviePop(`<div class="mvf drv">${ifr('https://drive.google.com/file/d/' + k.id + '/preview')}</div>`, src, true);   // pemutar Drive butuh tinggi ekstra untuk bilah atasnya
+  else if (k.k === 'drive') {
+    const m = moviePop(`<div class="mvf drv">${ifr('https://drive.google.com/file/d/' + k.id + '/preview')}<button class="mvfs" aria-label="Layar penuh">${ic('max', 18)}</button></div>`, src, true), f = $('.mvf', m.el);
+    $('.mvfs', f).onclick = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); else (f.requestFullscreen || f.webkitRequestFullscreen || (() => { })).call(f); };
+  }   // pemutar Drive butuh tinggi ekstra untuk bilah atasnya
   else if (k.k === 'vid') { const m = moviePop(`<div class="mvf"><video controls autoplay playsinline src="${esc(k.u)}"></video></div>`, src, true), v = $('video', m.el); v.onloadedmetadata = () => { if (v.videoWidth && v.videoHeight) $('.mvf', m.el).style.setProperty('--ar', Math.min(2.4, Math.max(.5, v.videoWidth / v.videoHeight)).toFixed(4)); }; }
   else window.open(k.u, '_blank', 'noopener');
 }
 // Layar penuh pemutar Movie -> otomatis landscape (lebar)
 document.addEventListener('fullscreenchange', () => {
-  const e = document.fullscreenElement, o = screen.orientation; if (!o || !o.lock) return;
+  const e = document.fullscreenElement, o = screen.orientation;
+  $$('.mvfs').forEach(b => { b.innerHTML = ic(e ? 'restore' : 'max', 18); b.setAttribute('aria-label', e ? 'Keluar layar penuh' : 'Layar penuh'); });
+  if (!o || !o.lock) return;
   if (e && e.closest && e.closest('.mvm')) o.lock('landscape').catch(() => { });
   else if (!e) { try { o.unlock(); } catch { } }
 });

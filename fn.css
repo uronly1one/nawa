@@ -211,3 +211,9 @@ img.bad{opacity:.2;min-height:60px;background:var(--sf2)}
 .mvm .vid img{object-fit:contain;background:#000}
 
 .mvf.drv{width:100%;aspect-ratio:auto;height:calc(min(100vw - 26px,678px)*.5625 + 60px);max-height:76vh}
+
+/* Layar penuh Drive buatan Nawa: iframe diperbesar lalu diskalakan agar bilah kontrol Drive tampak lebih kecil */
+.mvfs{position:absolute;left:8px;top:8px;z-index:3;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff}
+.mvf:fullscreen{background:#000;overflow:hidden}
+.mvf:fullscreen iframe{position:absolute;left:0;top:0;width:161%;height:161%;transform:scale(.62);transform-origin:0 0}
+.mvf:fullscreen .mvfs{left:calc(env(safe-area-inset-left,0px) + 10px);top:10px}
