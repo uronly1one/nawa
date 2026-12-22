@@ -1183,8 +1183,8 @@ async function qrisSet(url, done) {
 }
 function dukunganView(ls) {
   ls.innerHTML = `<div class="card sup">
-    <div class="sup-h">${ic('heart', 26)}<h3>Dukung <span class="lnk" data-a="app:eson" role="link" tabindex="0">Pengembang</span> Nawa</h3></div>
-    <p>Nawa dibuat dengan niat berbagi: gratis untuk seluruh jama'ah dan tanpa iklan. Kalau aplikasi ini terasa bermanfaat untuk sholawat dan kegiatan kita, dukunganmu jadi semangat besar bagi <span class="lnk" data-a="app:eson" role="link" tabindex="0">pengembang</span> untuk terus merawat dan menambah fitur-fitur baru.</p>
+    <div class="sup-h"><button class="hbtn" data-a="app:eson" aria-label="Lihat portofolio pengembang">${ic('heart', 22)}</button><h3>Dukung Pengembang Nawa</h3></div>
+    <p>Nawa dibuat dengan niat berbagi: gratis untuk seluruh jama'ah dan tanpa iklan. Kalau aplikasi ini terasa bermanfaat untuk sholawat dan kegiatan kita, dukunganmu jadi semangat besar bagi pengembang untuk terus merawat dan menambah fitur-fitur baru.</p>
     <p>Berapa pun nilainya sangat berarti, dan doa baikmu sudah lebih dari cukup. Jazakumullahu khairan.</p>
     <div class="qr" id="qr"><div class="empty" style="padding:26px 10px">Memuat QRIS…</div></div>
     <div id="qa" class="qbt"></div>

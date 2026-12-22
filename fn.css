@@ -409,7 +409,6 @@ img.bad{opacity:.2;min-height:60px;background:var(--sf2)}
 :root[data-tone=circuit] .cb{border:1px solid var(--glb)}
 :root[data-tone=circuit] .ch-f input{background:var(--sf2)}
 
-/* v6.5 */
 .view[data-ct] .ch-h{display:none}
-.lnk{color:var(--lk,var(--pr));text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer;font-weight:inherit}
-.sup-h h3 .lnk{color:var(--pr)}
+.hbtn{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--pr);background:var(--sf2);border:1.5px solid var(--pr);padding:0;transition:transform .15s}
+.hbtn:active{transform:scale(.9)}

@@ -204,3 +204,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v6.5 (22 Des 2026)
 - Chat: judul ganda 'Chat' di HP dihapus (tab tetap); pesan otomatis hilang setelah 24 jam (policy select + trigger + pg_cron opsional, update-v6.5.sql; juga disaring di aplikasi). Dukungan: kata 'pengembang' (judul & narasi) bisa diketuk -> jendela mini portofolio https://uronly1one.github.io/esonstudio/.
+
+## v6.6 (22 Des 2026)
+- Dukungan: teks kembali normal; ikon hati di judul jadi tombol bulat yang membuka jendela mini portofolio.
