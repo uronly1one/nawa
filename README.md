@@ -207,3 +207,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v6.6 (22 Des 2026)
 - Dukungan: teks kembali normal; ikon hati di judul jadi tombol bulat yang membuka jendela mini portofolio.
+
+## v6.7 (23 Des 2026)
+- Qalbu, Sukaku, Amtsilati di jendela mini tidak lagi diblok notifikasi "Perlu internet" saat offline (memakai cache offline masing-masing aplikasi). Ebook & Eson Studio tetap perlu internet.

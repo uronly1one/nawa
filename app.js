@@ -322,13 +322,14 @@ function otpStep(wa) {
 
 /* ---------- Aplikasi lain (Qalbu, Sukaku, Amtsilati) dalam jendela popup ala macOS ---------- */
 const APPS = {
-  qalbu: { n: 'Qalbu', u: 'https://uronly1one.github.io/qalbu/index.html' },
-  sukaku: { n: 'Sukaku', u: 'https://uronly1one.github.io/sukaku/' },
-  amtsilati: { n: 'Amtsilati', u: 'https://uronly1one.github.io/amtsilati/' },
+  qalbu: { off: 1, n: 'Qalbu', u: 'https://uronly1one.github.io/qalbu/index.html' },
+  sukaku: { off: 1, n: 'Sukaku', u: 'https://uronly1one.github.io/sukaku/' },
+  amtsilati: { off: 1, n: 'Amtsilati', u: 'https://uronly1one.github.io/amtsilati/' },
   eson: { n: 'Eson Studio', u: 'https://uronly1one.github.io/esonstudio/' }
 };
 function openApp(key, src, opt) {
-  const A = APPS[key]; if (!A || $('.aw-ov') || needNet()) return;
+  const A = APPS[key]; if (!A || $('.aw-ov')) return;
+  if (!(A.off && !(opt && opt.max)) && needNet()) return;   // app mini yang punya mode offline sendiri tidak diblok
   const direct = !!(opt && opt.max);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, SPRING = 'cubic-bezier(.2,.95,.3,1.12)';
   const ov = document.createElement('div'); ov.className = 'aw-ov';
