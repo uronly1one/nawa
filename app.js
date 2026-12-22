@@ -324,7 +324,8 @@ function otpStep(wa) {
 const APPS = {
   qalbu: { n: 'Qalbu', u: 'https://uronly1one.github.io/qalbu/index.html' },
   sukaku: { n: 'Sukaku', u: 'https://uronly1one.github.io/sukaku/' },
-  amtsilati: { n: 'Amtsilati', u: 'https://uronly1one.github.io/amtsilati/' }
+  amtsilati: { n: 'Amtsilati', u: 'https://uronly1one.github.io/amtsilati/' },
+  eson: { n: 'Eson Studio', u: 'https://uronly1one.github.io/esonstudio/' }
 };
 function openApp(key, src, opt) {
   const A = APPS[key]; if (!A || $('.aw-ov') || needNet()) return;
@@ -1039,7 +1040,8 @@ V.komunitas = el => {
 };
 
 /* ---------- Chat jama'ah (v6.4): hanya foto bulat; ketuk foto = info singkat ---------- */
-let CHC = null; let CHAT = [];
+let CHC = null, CHT = 0; let CHAT = [];
+const CH_TTL = 24 * 3600 * 1000, chFresh = m => Date.now() - new Date(m.created_at).getTime() < CH_TTL;
 const chm = d => { const x = new Date(d); return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
 const dayLbl = d => { const x = new Date(d), t = new Date(), y = new Date(Date.now() - 864e5); const same = (a, b) => a.toDateString() === b.toDateString(); return same(x, t) ? 'Hari ini' : same(x, y) ? 'Kemarin' : x.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); };
 const chatAv = m => m.foto_url ? `<img src="${esc(m.foto_url)}" alt="" loading="lazy">` : esc((m.nama || '?')[0].toUpperCase());
@@ -1049,6 +1051,7 @@ function chatHtml() {
 }
 function chatDraw(stick) {
   const l = $('#chl'); if (!l) return;
+  CHAT = CHAT.filter(chFresh);
   const near = l.scrollHeight - l.scrollTop - l.clientHeight < 90;
   let html = '', pd = '';
   CHAT.forEach((m, i) => {
@@ -1061,8 +1064,9 @@ function chatDraw(stick) {
 }
 function chatPush(m) { if (!m || CHAT.some(x => x.id === m.id)) return; CHAT.push(m); CHAT.sort((a, b) => new Date(a.created_at) - new Date(b.created_at)); if (CHAT.length > 200) CHAT.shift(); chatDraw(m.user_id === S.user.id); lsSave('chat', CHAT.slice(-60)); }
 function chatDel(id) { CHAT = CHAT.filter(x => x.id !== id); chatDraw(); lsSave('chat', CHAT.slice(-60)); }
-function chatStop() { if (CHC) { try { sb.removeChannel(CHC); } catch { } CHC = null; } }
+function chatStop() { clearInterval(CHT); CHT = 0; if (CHC) { try { sb.removeChannel(CHC); } catch { } CHC = null; } }
 function chatLive() {
+  if (!CHT) CHT = setInterval(() => { if (!$('#chl')) { chatStop(); return; } if (CHAT.some(m => !chFresh(m))) chatDraw(); }, 30000);
   if (CHC) return;
   CHC = sb.channel('nawa-chat').on('postgres_changes', { event: '*', schema: 'public', table: 'chat' }, p => {
     if (!$('#chl')) { chatStop(); return; }
@@ -1070,7 +1074,7 @@ function chatLive() {
   }).subscribe(() => { });
 }
 async function chatLoad() {
-  const { data, error } = await sb.from('chat').select('*').order('created_at', { ascending: false }).limit(80);
+  const { data, error } = await sb.from('chat').select('*').gt('created_at', new Date(Date.now() - CH_TTL).toISOString()).order('created_at', { ascending: false }).limit(80);
   if (!$('#chl')) return;
   if (error) { if (!CHAT.length) $('#chl').innerHTML = `<div class="empty">${OFF ? 'Perlu internet untuk membuka chat' : 'Gagal memuat chat.<br>' + esc(msg(error))}</div>`; return; }
   CHAT = (data || []).sort((a, b) => new Date(a.created_at) - new Date(b.created_at)); lsSave('chat', CHAT.slice(-60)); chatDraw(true);
@@ -1082,7 +1086,7 @@ function chatInfo(m) {
 }
 function chatInit(el) {
   if (!$('#chat', el) || !S.user) return;
-  CHAT = lsRead('chat') || []; chatDraw(true); chatLoad(); chatLive();
+  CHAT = (lsRead('chat') || []).filter(chFresh); chatDraw(true); chatLoad(); chatLive();
   const l = $('#chl', el), f = $('#chf', el), inp = $('#chi', el);
   l.onclick = e => {
     const av = e.target.closest('.cav'); if (av && av.dataset.i) { chatInfo(CHAT.find(x => String(x.id) === av.dataset.i)); return; }
@@ -1179,8 +1183,8 @@ async function qrisSet(url, done) {
 }
 function dukunganView(ls) {
   ls.innerHTML = `<div class="card sup">
-    <div class="sup-h">${ic('heart', 26)}<h3>Dukung Pengembang Nawa</h3></div>
-    <p>Nawa dibuat dengan niat berbagi: gratis untuk seluruh jama'ah dan tanpa iklan. Kalau aplikasi ini terasa bermanfaat untuk sholawat dan kegiatan kita, dukunganmu jadi semangat besar bagi pengembang untuk terus merawat dan menambah fitur-fitur baru.</p>
+    <div class="sup-h">${ic('heart', 26)}<h3>Dukung <span class="lnk" data-a="app:eson" role="link" tabindex="0">Pengembang</span> Nawa</h3></div>
+    <p>Nawa dibuat dengan niat berbagi: gratis untuk seluruh jama'ah dan tanpa iklan. Kalau aplikasi ini terasa bermanfaat untuk sholawat dan kegiatan kita, dukunganmu jadi semangat besar bagi <span class="lnk" data-a="app:eson" role="link" tabindex="0">pengembang</span> untuk terus merawat dan menambah fitur-fitur baru.</p>
     <p>Berapa pun nilainya sangat berarti, dan doa baikmu sudah lebih dari cukup. Jazakumullahu khairan.</p>
     <div class="qr" id="qr"><div class="empty" style="padding:26px 10px">Memuat QRIS…</div></div>
     <div id="qa" class="qbt"></div>

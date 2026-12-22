@@ -201,3 +201,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v6.4 (22 Des 2026)
 - Menu tablet menyempit = ikon saja. Chat jama'ah di Komunitas (menggantikan tab User untuk anggota; admin tetap punya tab User): tablet = panel kanan permanen, HP = tab Chat. Gelembung hanya foto bulat; ketuk foto = info mini (foto, nama, tema). Realtime. SQL: update-v6.4.sql (tabel chat + RLS + realtime).
+
+## v6.5 (22 Des 2026)
+- Chat: judul ganda 'Chat' di HP dihapus (tab tetap); pesan otomatis hilang setelah 24 jam (policy select + trigger + pg_cron opsional, update-v6.5.sql; juga disaring di aplikasi). Dukungan: kata 'pengembang' (judul & narasi) bisa diketuk -> jendela mini portofolio https://uronly1one.github.io/esonstudio/.
