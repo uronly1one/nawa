@@ -192,3 +192,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v6.1 (21 Des 2026)
 - Movie: ketuk film/episode langsung layar penuh + landscape otomatis (overlay jadi elemen fullscreen); keluar layar penuh menutup pemutar; tombol layar penuh manual dihapus.
+
+## v6.2 (22 Des 2026)
+- Tata letak tablet/laptop (>=768px lebar & >=480px tinggi): menu bawah jadi bilah kiri (tombol panah melebarkan/menyempitkan, tersimpan), Beranda = sapaan + Movie lebar + dua panel (Agenda, Sholawat), halaman daftar = judul kiri + pencarian kanan + tab + rak kartu, Profil dua kolom. HP tidak berubah. Manifest orientation: natural.

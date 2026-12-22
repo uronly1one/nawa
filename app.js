@@ -465,10 +465,16 @@ function shell() {
       <button class="ib av" id="b-prof" aria-label="${S.user ? 'Profil' : 'Masuk'}">${avatarHtml()}</button>
     </header>
     <main id="main"></main>
-    <nav class="bot"><i class="ind"></i>${NAV.map(([r, l, i]) => `<button data-r="${r}">${ic(i, 23)}<span>${l}</span></button>`).join('')}</nav>`;
+    <nav class="bot"><button class="rtg" id="rtg" type="button" aria-label="Lebarkan menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><i class="ind"></i>${NAV.map(([r, l, i]) => `<button data-r="${r}">${ic(i, 23)}<span>${l}</span></button>`).join('')}</nav>`;
   $('#b-info').onclick = infoVersi;
   $('#b-prof').onclick = () => go('profil');
-  $('.bot').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.r !== S.route) go(b.dataset.r); };
+  $('.bot').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.r && b.dataset.r !== S.route) go(b.dataset.r); };
+  { // Tablet/laptop: menu jadi bilah kiri; tombol panah melebarkan/menyempitkan (tersimpan)
+    let p = null; try { p = localStorage.getItem('nawa_rail'); } catch { }
+    const set = x => { app.classList.toggle('rx', x); const g = $('#rtg'); if (g) g.setAttribute('aria-label', x ? 'Ciutkan menu' : 'Lebarkan menu'); };
+    set(p === null ? innerWidth >= 1100 : p === '1');
+    $('#rtg').onclick = () => { const x = !app.classList.contains('rx'); set(x); try { localStorage.setItem('nawa_rail', x ? '1' : '0'); } catch { } };
+  }
   $('#main').onclick = onAction;
   OFFB.classList.toggle('on', OFF);
   S.route = 'beranda';
