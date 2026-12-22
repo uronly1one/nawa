@@ -198,3 +198,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v6.3 (22 Des 2026)
 - Tema baru "Circuit" (biru malam, efek kaca ala iOS; palet #0A0F1E #14264A #24508A #4C86C6 #9CC4E8 #EEF4FA). Terang = langit biru berkaca, gelap = biru malam dengan bokeh. Blur hanya di header, dock, popup, toast (ringan untuk HP kentang). Pilih lewat Profil > Tema.
+
+## v6.4 (22 Des 2026)
+- Menu tablet menyempit = ikon saja. Chat jama'ah di Komunitas (menggantikan tab User untuk anggota; admin tetap punya tab User): tablet = panel kanan permanen, HP = tab Chat. Gelembung hanya foto bulat; ketuk foto = info mini (foto, nama, tema). Realtime. SQL: update-v6.4.sql (tabel chat + RLS + realtime).

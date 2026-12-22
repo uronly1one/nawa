@@ -1,4 +1,4 @@
-const CACHE = 'nawa-v6.3';
+const CACHE = 'nawa-v6.4';
 const IMG = 'nawa-img';     // gambar yang pernah dibuka (foto, avatar, thumbnail video)
 const FILES = 'nawa-files'; // audio/ebook yang disimpan manual oleh pengguna
 const SHELL = ['./', 'index.html', 'style.css', 'milky.css', 'fn.css', 'app.js', 'config.js', 'changelog.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.png', 'tile.png'];

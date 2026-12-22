@@ -11,6 +11,7 @@ const CHANGELOG = window.NAWA_CHANGELOG || [];
 
 /* ---------- Ikon ---------- */
 const I = {
+  send: '<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
   home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   book: '<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',
@@ -55,7 +56,8 @@ document.addEventListener('copy', e => { if (!inField(e.target)) e.preventDefaul
 /* ---------- State ---------- */
 const S = { user: null, profile: null, admin: false, route: 'beranda', arg: null };
 const cache = {}; const ROWS = {}; const modals = [];
-const DEF = { pustaka: 'ebook', komunitas: 'user', dukung: 'dukungan' };
+const DEF = { pustaka: 'ebook', komunitas: 'chat', dukung: 'dukungan' };
+const isWide = () => matchMedia('(min-width:768px) and (min-height:480px)').matches;
 // Tautan lama (notifikasi/riwayat) diarahkan ke letak baru
 const LEG = { 'pustaka:teks': ['pustaka', 'ebook'], 'komunitas:galeri': ['pustaka', 'galeri'], 'dukung:program': ['komunitas', 'program'], 'dukung:donasi': ['dukung', 'dukungan'] };
 const ORDER = ['beranda', 'jadwal', 'pustaka', 'komunitas', 'dukung', 'profil'];
@@ -488,7 +490,7 @@ function go(r, arg, still, fromPop) {
   if (!S.user && LOCKED.includes(r)) { needLogin({ r, arg }); return; }
   const prev = ORDER.indexOf(S.route), st = main.scrollTop;
   const was = S.route;
-  S.route = r; S.arg = arg ?? DEF[r] ?? null;
+  S.route = r; S.arg = arg ?? (r === 'komunitas' ? (isWide() ? 'usulan' : 'chat') : DEF[r]) ?? null;
   $$('.bot button').forEach(b => b.classList.toggle('on', b.dataset.r === r));
   const ix = NAV.findIndex(n => n[0] === r), ind = $('.ind');
   if (ind) { ind.style.opacity = ix < 0 ? 0 : 1; ind.style.transform = `translateX(${Math.max(ix, 0) * 100}%)`; const L = ix === 0, R = ix === NAV.length - 1; ind.style.setProperty('--sx', L ? '12px' : R ? '-12px' : '0px'); ind.style.setProperty('--cl', L ? '8px' : '0px'); ind.style.setProperty('--cr', R ? '8px' : '0px'); }
@@ -997,13 +999,19 @@ function openItem(r, src) {
 }
 
 V.komunitas = el => {
-  const cur = S.arg;
-  el.innerHTML = head('Komunitas', 'Pengguna, pesan acara, dan buletin') + seg([['user', 'User'], ['usulan', 'Pesan Acara'], ['program', 'Buletin']], cur) + (cur === 'user' && S.admin ? sbar('Cari user…') : '') +
+  const wide = isWide(); let cur = S.arg;
+  if (wide && cur === 'chat') cur = 'usulan';
+  if (cur === 'user' && !S.admin) cur = wide ? 'usulan' : 'chat';
+  const tabs = [...(wide ? [] : [['chat', 'Chat']]), ...(S.admin ? [['user', 'User']] : []), ['usulan', 'Pesan Acara'], ['program', 'Buletin']];
+  if (!wide && cur === 'chat') el.dataset.ct = 1;
+  el.innerHTML = `<div class="kl">` + head('Komunitas', wide ? 'Pesan acara dan buletin' : 'Chat, pesan acara, dan buletin') + seg(tabs, cur) + (cur === 'user' && S.admin ? sbar('Cari user…') : '') +
     (cur === 'program'
       ? `<div class="pad"><div class="sec-row"><h2 class="sec">Kabar Jama'ah</h2>${S.admin ? `<button class="mini" data-a="post">${ic('plus', 14)} Postingan</button>` : ''}</div><div class="feed" id="feed">${FSK}</div>
          <div class="sec-row" style="margin-top:22px"><h2 class="sec">Program</h2>${S.admin ? `<button class="mini" data-a="add:program">${ic('plus', 14)} Program</button>` : ''}</div></div>`
       : '') +
-    `<div class="pad stg" id="ls">${SK}</div>` + (cur === 'usulan' ? `<button class="fab" data-a="add:usulan" aria-label="Pesan acara">${ic('plus', 26)}</button>` : '');
+    (cur === 'chat' ? '' : `<div class="pad stg" id="ls">${SK}</div>`) + (cur === 'usulan' ? `<button class="fab" data-a="add:usulan" aria-label="Pesan acara">${ic('plus', 26)}</button>` : '') + `</div>` + chatHtml();
+  chatInit(el);
+  if (cur === 'chat') return;
   if (cur === 'program') loadFeed();
   if (cur === 'user') {
     if (S.admin) $('#q', el).oninput = renderUsers;
@@ -1030,6 +1038,70 @@ V.komunitas = el => {
   });
 };
 
+/* ---------- Chat jama'ah (v6.4): hanya foto bulat; ketuk foto = info singkat ---------- */
+let CHC = null; let CHAT = [];
+const chm = d => { const x = new Date(d); return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
+const dayLbl = d => { const x = new Date(d), t = new Date(), y = new Date(Date.now() - 864e5); const same = (a, b) => a.toDateString() === b.toDateString(); return same(x, t) ? 'Hari ini' : same(x, y) ? 'Kemarin' : x.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); };
+const chatAv = m => m.foto_url ? `<img src="${esc(m.foto_url)}" alt="" loading="lazy">` : esc((m.nama || '?')[0].toUpperCase());
+function chatHtml() {
+  return `<aside class="chatp" id="chat" aria-label="Chat"><div class="ch-h"><b>Chat</b></div><div class="ch-l" id="chl"><div class="empty">Memuat…</div></div>
+    <form class="ch-f" id="chf" autocomplete="off"><input id="chi" maxlength="500" placeholder="Tulis pesan…" enterkeyhint="send" autocomplete="off"><button class="ch-s" type="submit" aria-label="Kirim">${ic('send', 20)}</button></form></aside>`;
+}
+function chatDraw(stick) {
+  const l = $('#chl'); if (!l) return;
+  const near = l.scrollHeight - l.scrollTop - l.clientHeight < 90;
+  let html = '', pd = '';
+  CHAT.forEach((m, i) => {
+    const d = new Date(m.created_at).toDateString(); if (d !== pd) { html += `<div class="ch-d"><span>${dayLbl(m.created_at)}</span></div>`; pd = d; }
+    const mine = m.user_id === S.user.id, nx = CHAT[i + 1], last = !nx || nx.user_id !== m.user_id || new Date(nx.created_at).toDateString() !== d;
+    html += `<div class="cm${mine ? ' me' : ''}${last ? ' lst' : ''}" data-id="${m.id}">${mine ? '' : last ? `<button class="cav" data-i="${m.id}" aria-label="Lihat profil">${chatAv(m)}</button>` : '<i class="cav sp"></i>'}<div class="cb">${esc(m.isi)}<time>${chm(m.created_at)}</time></div></div>`;
+  });
+  l.innerHTML = html || '<div class="empty">Belum ada obrolan.<br>Ayo mulai dengan salam.</div>';
+  if (stick || near) l.scrollTop = l.scrollHeight;
+}
+function chatPush(m) { if (!m || CHAT.some(x => x.id === m.id)) return; CHAT.push(m); CHAT.sort((a, b) => new Date(a.created_at) - new Date(b.created_at)); if (CHAT.length > 200) CHAT.shift(); chatDraw(m.user_id === S.user.id); lsSave('chat', CHAT.slice(-60)); }
+function chatDel(id) { CHAT = CHAT.filter(x => x.id !== id); chatDraw(); lsSave('chat', CHAT.slice(-60)); }
+function chatStop() { if (CHC) { try { sb.removeChannel(CHC); } catch { } CHC = null; } }
+function chatLive() {
+  if (CHC) return;
+  CHC = sb.channel('nawa-chat').on('postgres_changes', { event: '*', schema: 'public', table: 'chat' }, p => {
+    if (!$('#chl')) { chatStop(); return; }
+    if (p.eventType === 'INSERT') chatPush(p.new); else if (p.eventType === 'DELETE' && p.old) chatDel(p.old.id);
+  }).subscribe(() => { });
+}
+async function chatLoad() {
+  const { data, error } = await sb.from('chat').select('*').order('created_at', { ascending: false }).limit(80);
+  if (!$('#chl')) return;
+  if (error) { if (!CHAT.length) $('#chl').innerHTML = `<div class="empty">${OFF ? 'Perlu internet untuk membuka chat' : 'Gagal memuat chat.<br>' + esc(msg(error))}</div>`; return; }
+  CHAT = (data || []).sort((a, b) => new Date(a.created_at) - new Date(b.created_at)); lsSave('chat', CHAT.slice(-60)); chatDraw(true);
+}
+function chatInfo(m) {
+  if (!m) return;
+  const t = TONES[m.tema] ? TONES[m.tema].n : 'Milky';
+  const mo = modal(`<div class="cpi"><div class="avbig">${chatAv(m)}</div><b>${esc(m.nama || 'Anggota')}</b><span>${esc(t)}</span></div>`); mo.el.classList.add('cpo');
+}
+function chatInit(el) {
+  if (!$('#chat', el) || !S.user) return;
+  CHAT = lsRead('chat') || []; chatDraw(true); chatLoad(); chatLive();
+  const l = $('#chl', el), f = $('#chf', el), inp = $('#chi', el);
+  l.onclick = e => {
+    const av = e.target.closest('.cav'); if (av && av.dataset.i) { chatInfo(CHAT.find(x => String(x.id) === av.dataset.i)); return; }
+    const cb = e.target.closest('.cb'); if (!cb) return;
+    const id = cb.parentElement.dataset.id, m = CHAT.find(x => String(x.id) === id); if (!m) return;
+    if (S.admin || m.user_id === S.user.id) confirmBox('Hapus pesan ini?', async () => { if (needNet()) return; const { error } = await sb.from('chat').delete().eq('id', m.id); if (error) toast('Gagal menghapus'); else chatDel(m.id); });
+  };
+  let busy = false;
+  f.onsubmit = async e => {
+    e.preventDefault(); const t = inp.value.trim(); if (!t || busy || needNet()) return;
+    busy = true; inp.value = ''; inp.focus();
+    const { data, error } = await sb.from('chat').insert({ isi: t.slice(0, 500), nama: (S.profile && S.profile.nama) || (S.admin ? 'Admin' : 'Anggota'), foto_url: (S.profile && S.profile.foto_url) || null, tema: getTone() }).select().single();
+    setTimeout(() => { busy = false; }, 500);
+    if (error) { inp.value = t; toast('Pesan belum terkirim'); return; }
+    if (data) chatPush(data);
+  };
+}
+matchMedia('(min-width:768px) and (min-height:480px)').addEventListener?.('change', () => { if (S.route === 'komunitas') go('komunitas', undefined, true); });
+
 /* ---------- Daftar User (hanya lihat) + status aktif ---------- */
 let PCH = null; const ONLINE = new Map();
 function startPresence() {
@@ -1047,7 +1119,7 @@ function startPresence() {
   PCH = ch;
 }
 function trackMe() { if (PCH && !S.admin && S.profile) PCH.track({ nama: S.profile.nama, foto: S.profile.foto_url || null }).catch(() => { }); }
-function stopPresence() { if (PCH) { sb.removeChannel(PCH); PCH = null; } ONLINE.clear(); }
+function stopPresence() { chatStop(); if (PCH) { sb.removeChannel(PCH); PCH = null; } ONLINE.clear(); }
 function userCard(p, online, admin, me) {
   const av = p.foto_url ? `<img src="${esc(p.foto_url)}" alt="">` : esc((p.nama || '?')[0].toUpperCase());
   return `<div class="card row urow${admin ? ' tap' : ''}"${admin ? ` data-a="usr:${p.id}"` : ''}><div class="uav">${av}${online ? '<i class="od"></i>' : ''}</div><div class="bd"><b>${esc(p.nama)}${me ? ' <span class="me">(Anda)</span>' : ''}</b>${admin ? `<small>${esc(showWa(p.wa))}</small>${p.alamat ? `<small>${esc(p.alamat)}</small>` : ''}` : '<small>Sedang aktif</small>'}</div></div>`;
