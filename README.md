@@ -195,3 +195,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v6.2 (22 Des 2026)
 - Tata letak tablet/laptop (>=768px lebar & >=480px tinggi): menu bawah jadi bilah kiri (tombol panah melebarkan/menyempitkan, tersimpan), Beranda = sapaan + Movie lebar + dua panel (Agenda, Sholawat), halaman daftar = judul kiri + pencarian kanan + tab + rak kartu, Profil dua kolom. HP tidak berubah. Manifest orientation: natural.
+
+## v6.3 (22 Des 2026)
+- Tema baru "Circuit" (biru malam, efek kaca ala iOS; palet #0A0F1E #14264A #24508A #4C86C6 #9CC4E8 #EEF4FA). Terang = langit biru berkaca, gelap = biru malam dengan bokeh. Blur hanya di header, dock, popup, toast (ringan untuk HP kentang). Pilih lewat Profil > Tema.
