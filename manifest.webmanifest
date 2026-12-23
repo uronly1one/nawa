@@ -1,7 +1,7 @@
 {
   "name": "Nawa",
   "short_name": "Nawa",
-  "description": "Nawa App - Jama'ah Nariyah Bawean. Aplikasi sholawat Bawean.",
+  "description": "Nawa - Teman Ibadahmu. Jadwal sholat, agenda, dan sholawat.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

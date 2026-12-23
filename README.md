@@ -219,3 +219,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v7.0 (23 Des 2026)
 - Menu "Jadwal" jadi "Agenda": user login bisa menambah agenda sendiri (pribadi, hanya tampil untuk pembuatnya, termasuk di kartu Agenda Terdekat Beranda); agenda admin = umum, tampil untuk semua termasuk tamu. Nama pembuat di pojok kanan atas kartu. Butuh update-v7.0.sql (kolom user_id/pembuat/umum, RLS baru, trigger notifikasi hanya untuk agenda umum).
+
+## v7.1 (23 Des 2026)
+- Nama toko/web: "Nawa - Teman Ibadahmu" (judul tab, meta description, og, JSON-LD, noscript, manifest, privasi.html + penjelasan lokasi & agenda pribadi). Nama app tetap "Nawa". Tidak ada SQL.

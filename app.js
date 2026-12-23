@@ -387,7 +387,7 @@ function openApp(key, src, opt) {
 // Ringkasan Kebijakan Privasi (popup mini) + tautan ke halaman lengkap
 function privacyPop() {
   const m = modal(`<h3>Kebijakan Privasi</h3><div class="pvl">
-    <p><b>Data yang disimpan.</b> Nama, nomor WhatsApp, foto profil, serta aktivitasmu di aplikasi (suka, komentar, pesan acara). Perangkat untuk notifikasi hanya bila kamu mengaktifkannya.</p>
+    <p><b>Data yang disimpan.</b> Nama, nomor WhatsApp, foto profil, serta aktivitasmu di aplikasi (suka, komentar, pesan acara), dan agenda pribadi yang kamu buat (hanya terlihat olehmu). Perangkat untuk notifikasi hanya bila kamu mengaktifkannya. Lokasi HP hanya dipakai bila kamu memilihnya untuk jadwal sholat dan tersimpan di HP-mu saja.</p>
     <p><b>Untuk apa.</b> Mengenali anggota, mengirim kode OTP login lewat WhatsApp, dan menjalankan fitur komunitas.</p>
     <p><b>Siapa yang melihat.</b> Nama dan foto tampil pada komentar dan pesan acara. Admin dapat melihat nama, nomor WhatsApp, foto, dan tanggal daftar. Data tidak dijual dan tidak dipakai untuk iklan.</p>
     <p><b>Layanan pihak ketiga.</b> Penyimpanan data di Supabase dan pengiriman pesan WhatsApp untuk OTP. Konten dari YouTube, TikTok, atau Google Drive dimuat dari situs masing-masing saat kamu membukanya.</p>
