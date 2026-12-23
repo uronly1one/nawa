@@ -216,3 +216,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v6.9 (23 Des 2026)
 - Tema ke-5 "Retrobit": hitam #161616, krem #e8d8c9, biru baja #4b607f, oranye #f3701e. Mode gelap dari referensi, mode terang krem hangat (improvisasi). Judul/angka besar memakai huruf titik ala papan LED (retrobit.woff, font buatan sendiri, ~2,5 KB). Pilih lewat Profil > Tema.
+
+## v7.0 (23 Des 2026)
+- Menu "Jadwal" jadi "Agenda": user login bisa menambah agenda sendiri (pribadi, hanya tampil untuk pembuatnya, termasuk di kartu Agenda Terdekat Beranda); agenda admin = umum, tampil untuk semua termasuk tamu. Nama pembuat di pojok kanan atas kartu. Butuh update-v7.0.sql (kolom user_id/pembuat/umum, RLS baru, trigger notifikasi hanya untuk agenda umum).

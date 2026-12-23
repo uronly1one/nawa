@@ -61,7 +61,7 @@ const isWide = () => matchMedia('(min-width:768px) and (min-height:480px)').matc
 // Tautan lama (notifikasi/riwayat) diarahkan ke letak baru
 const LEG = { 'pustaka:teks': ['pustaka', 'ebook'], 'komunitas:galeri': ['pustaka', 'galeri'], 'dukung:program': ['komunitas', 'program'], 'dukung:donasi': ['dukung', 'dukungan'] };
 const ORDER = ['beranda', 'jadwal', 'pustaka', 'komunitas', 'dukung', 'profil'];
-const NAV = [['beranda', 'Beranda', 'home'], ['jadwal', 'Jadwal', 'calendar'], ['pustaka', 'Pustaka', 'book'], ['komunitas', 'Komunitas', 'users'], ['dukung', 'Support', 'heart']];
+const NAV = [['beranda', 'Beranda', 'home'], ['jadwal', 'Agenda', 'calendar'], ['pustaka', 'Pustaka', 'book'], ['komunitas', 'Komunitas', 'users'], ['dukung', 'Support', 'heart']];
 const app = $('#app');
 
 /* ---------- Offline: simpan data terakhir di HP ---------- */
@@ -71,7 +71,7 @@ const lsRead = k => { try { return JSON.parse(localStorage.getItem(LSK + k)); } 
 const lsSave = (k, v) => { try { localStorage.setItem(LSK + k, JSON.stringify(v)); } catch { } };
 const lsMe = () => { try { return JSON.parse(localStorage.getItem(ME)); } catch { return null; } };
 // Hapus data khusus anggota dari HP (saat keluar); kabar & agenda bersifat umum
-function lsWipe() { try { Object.keys(localStorage).filter(k => k.startsWith(LSK) && !['pengumuman', 'agenda'].includes(k.slice(LSK.length))).forEach(k => localStorage.removeItem(k)); localStorage.removeItem(ME); } catch { } }
+function lsWipe() { try { Object.keys(localStorage).filter(k => k.startsWith(LSK) && k.slice(LSK.length) !== 'pengumuman').forEach(k => localStorage.removeItem(k)); localStorage.removeItem(ME); } catch { } }
 let OFF = !navigator.onLine;
 const OFFB = document.createElement('div'); OFFB.className = 'offb'; OFFB.innerHTML = '<span></span>Offline · menampilkan data terakhir';
 const isNet = e => !navigator.onLine || /Failed to fetch|NetworkError|Load failed|network/i.test((e && e.message) || String(e || ''));
@@ -524,8 +524,12 @@ function fill(el, tb, rows, err, render, empty) {
   stagger(el.parentElement || el);
   [...el.children].slice(0, 10).forEach((c, i) => c.style.setProperty('--i', i));
 }
-const admBtns = (tb, r) => S.admin ? `<div class="adm"><button data-a="ed:${tb}:${r.id}" aria-label="Ubah">${ic('edit', 18)}</button><button class="dl" data-a="del:${tb}:${r.id}" aria-label="Hapus">${ic('trash', 18)}</button></div>` : '';
-const fab = tb => S.admin ? `<button class="fab" data-a="add:${tb}" aria-label="Tambah">${ic('plus', 26)}</button>` : '';
+// Agenda: buatan admin = umum (tampil untuk semua); buatan user = pribadi (hanya tampil untuk pembuatnya)
+const agMine = r => !!(S.user && r.user_id && r.user_id === S.user.id);
+const agVisible = rows => rows ? rows.filter(r => r.umum || !r.user_id || agMine(r)) : rows;
+const agCan = r => S.admin ? (r.umum || !r.user_id || agMine(r)) : agMine(r) && !r.umum;
+const admBtns = (tb, r) => (tb === 'agenda' ? agCan(r) : S.admin) ? `<div class="adm"><button data-a="ed:${tb}:${r.id}" aria-label="Ubah">${ic('edit', 18)}</button><button class="dl" data-a="del:${tb}:${r.id}" aria-label="Hapus">${ic('trash', 18)}</button></div>` : '';
+const fab = tb => (S.admin || (tb === 'agenda' && S.user)) ? `<button class="fab" data-a="add:${tb}" aria-label="Tambah">${ic('plus', 26)}</button>` : '';
 const head = (t, s) => `<div class="head"><h2>${t}</h2><p>${s}</p></div>`;
 const seg = (opts, cur) => `<div class="seg">${opts.map(([k, l]) => `<button data-a="arg:${k}" class="${k === cur ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 
@@ -608,10 +612,11 @@ function editor(tb, row) {
         if (f.req && !v) throw new Error(`${f.l} wajib diisi`);
         o[f.k] = v;
       }
+      if (tb === 'agenda' && !row) { o.user_id = S.user.id; o.pembuat = myName() || 'Pengguna'; o.umum = !!S.admin; }
       if (tb === 'usulan' && !row) { o.pemohon = myName(); o.user_id = S.user.id; o.nama = S.profile?.nama || 'Admin'; o.foto_url = S.profile?.foto_url || null; o.status = S.admin ? 'disetujui' : 'menunggu'; }
       const { error } = row ? await sb.from(tb).update(o).eq('id', row.id) : await sb.from(tb).insert(o);
       if (error) throw error;
-      m.close(); toast(tb === 'usulan' && !row && !S.admin ? 'Pesanan terkirim. Menunggu persetujuan admin' : 'Tersimpan'); refresh();
+      m.close(); toast(tb === 'usulan' && !row && !S.admin ? 'Pesanan terkirim. Menunggu persetujuan admin' : tb === 'agenda' && !row && !S.admin ? 'Agenda tersimpan. Hanya kamu yang melihatnya' : 'Tersimpan'); refresh();
     } catch (err) { toast(msg(err)); b.disabled = false; b.textContent = c.btn || 'Simpan'; }
   };
 }
@@ -915,6 +920,7 @@ V.beranda = el => {
   });
   load('agenda', rows => {
     const bn = $('#bn', el); if (!bn) return;
+    rows = agVisible(rows);
     const today = new Date().toISOString().slice(0, 10);
     const next = rows.filter(r => r.tanggal && r.tanggal >= today).sort((a, b) => a.tanggal.localeCompare(b.tanggal))[0] || rows.find(r => r.jenis === 'rutin') || rows[0];
     bn.innerHTML = next
@@ -925,11 +931,11 @@ V.beranda = el => {
 };
 
 V.jadwal = el => {
-  el.innerHTML = head('Jadwal', 'Majelis rutin dan acara tahunan') + sbar('Cari jadwal…') + `<div class="pad stg" id="ls">${SK}</div>` + fab('agenda');
+  el.innerHTML = head('Agenda', 'Rutinitas tertata, acara tak terlewat') + sbar('Cari agenda…') + `<div class="pad stg" id="ls">${SK}</div>` + fab('agenda');
   let first = true, DATA = null, DERR = null;
   const draw = () => {
     const ls = $('#ls', el); if (!ls) return;
-    const rows = DATA, err = DERR, q = qv();
+    const rows = agVisible(DATA), err = DERR, q = qv();
     const today = new Date().toISOString().slice(0, 10);
     const ord = r => (r.jenis === 'rutin' ? 0 : 1) + '' + (r.tanggal || '9999');
     let sorted = rows ? [...rows].sort((a, b) => ord(a).localeCompare(ord(b))) : rows;
@@ -939,8 +945,8 @@ V.jadwal = el => {
       const d = r.tanggal ? new Date(r.tanggal + 'T00:00') : null;
       const badge = d ? `<div class="dt"><div>${d.getDate()}<span>${d.toLocaleDateString('id-ID', { month: 'short' })}</span></div></div>` : `<div class="dt">${ic('calendar', 24)}</div>`;
       const past = r.tanggal && r.tanggal < today ? ' style="opacity:.6"' : '';
-      return `<div class="card row"${past}>${badge}<div class="bd"><b>${esc(r.judul)}</b><small>${esc(r.tanggal ? fmtDate(r.tanggal) : r.hari || '')}${r.waktu ? ' · ' + esc(r.waktu) : ''} · ${esc(r.jenis)}</small>${r.lokasi ? `<small>${ic('pin', 13)} ${esc(r.lokasi)}</small>` : ''}${r.keterangan ? `<small>${esc(r.keterangan)}</small>` : ''}</div>${admBtns('agenda', r)}</div>`;
-    }, q ? 'Jadwal tidak ditemukan' : 'Belum ada agenda');
+      return `<div class="card row"${past}>${badge}<div class="bd"><div class="agt"><b>${esc(r.judul)}</b><span class="pmb">${esc(r.pembuat || 'Administrator')}</span></div><small>${esc(r.tanggal ? fmtDate(r.tanggal) : r.hari || '')}${r.waktu ? ' · ' + esc(r.waktu) : ''} · ${esc(r.jenis)}</small>${r.lokasi ? `<small>${ic('pin', 13)} ${esc(r.lokasi)}</small>` : ''}${r.keterangan ? `<small>${esc(r.keterangan)}</small>` : ''}</div>${admBtns('agenda', r)}</div>`;
+    }, q ? 'Agenda tidak ditemukan' : 'Belum ada agenda');
   };
   $('#q', el).oninput = draw;
   load('agenda', (rows, err) => { DATA = rows; DERR = err; draw(); });
