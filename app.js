@@ -83,9 +83,10 @@ const TONES = {
   milky: { n: 'Milky', d: 'Putih keabuan lembut dengan tampilan timbul (soft UI).', sw: ['#e3e4e8', '#d4d6db', '#25272b'], bar: ['#e3e4e8', '#2b2e33'] },
   pastel: { n: 'Pastel', d: 'Hijau pastel segar dengan kartu putih bersih.', sw: ['#f3f7f4', '#ffffff', '#0f7a4f'], bar: ['#f3f7f4', '#0e1511'] },
   noir: { n: 'Noir', d: 'Merah anggur pekat berpadu mawar lembut.', sw: ['#240a12', '#a8243f', '#d98a9b'], bar: ['#3a0f1b', '#3a0f1b'] },
+  retrobit: { n: 'Retrobit', d: 'Hitam, krem, biru baja, dan oranye dengan huruf titik ala papan LED.', sw: ['#161616', '#4b607f', '#f3701e'], bar: ['#1c1c1c', '#161616'] },
   circuit: { n: 'Circuit', d: 'Biru malam berefek kaca bening, tenang dan modern.', sw: ['#0a0f1e', '#24508a', '#9cc4e8'], bar: ['#9cc4e8', '#0a0f1e'] }
 };
-const getTone = () => { try { const t = localStorage.getItem('nawa_tone'); return t === 'pastel' || t === 'noir' || t === 'circuit' ? t : 'milky'; } catch { return 'milky'; } };
+const getTone = () => { try { const t = localStorage.getItem('nawa_tone'); return t === 'pastel' || t === 'noir' || t === 'circuit' || t === 'retrobit' ? t : 'milky'; } catch { return 'milky'; } };
 function applyTheme() {
   const t = localStorage.getItem('nawa_theme') || 'auto', tone = getTone();
   if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);

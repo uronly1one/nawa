@@ -418,3 +418,53 @@ img.bad{opacity:.2;min-height:60px;background:var(--sf2)}
 .sp-loc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-loc svg{flex:none}
 #lr{display:grid;gap:8px;margin:6px 0 10px}
+
+/* =====================================================================
+   Tema Retrobit (v6.9) — hitam, krem, biru baja, oranye; huruf titik ala papan LED
+   Palet referensi: #e8d8c9 #4b607f #f3701e di atas #161616. Tanpa putih solid.
+   Mode terang = krem hangat (improvisasi). Huruf titik hanya untuk judul/angka besar.
+   ===================================================================== */
+@font-face{font-family:"RetroBit";src:url("retrobit.woff") format("woff");font-display:swap}
+:root[data-tone=retrobit]{
+  --bg:#e8d8c9;--sf:#f0e4d8;--sf2:#d9c5b0;--tx:#1b1b1b;--mu:#5f544c;
+  --pr:#3a4c66;--pr2:#4b607f;--on:#f0e4d8;--bd:#cdb8a2;--ac:#dcc9b5;--dn:#b3261e;
+  --t0:#f0e4d8;--t1:#dcc9b5;--t2:#f0e4d8;--lk:#c4570f;
+  --bn1:#4b607f;--bn2:#36475f;--bnt:#f1e6da;
+  --hd:#1c1c1c;--hdt:#e8d8c9;--hd1:#1c1c1c;--hd2:#242424;
+  --cb1:#4b607f;--cb2:#36475f;--cc1:#2a2a2a;--cc2:#1f1f1f;--cd1:#f3701e;--cd2:#d95a0c;--cdt:#161616;--cd-btn:#161616;--cd-btt:#e8d8c9;
+  --sh:0 3px 0 rgba(27,27,27,.22);--hl:transparent;--sd:rgba(27,27,27,.2);--nr:var(--sh);--nrs:0 2px 0 rgba(27,27,27,.2);--ni:inset 0 2px 0 rgba(27,27,27,.14);--nis:var(--ni);
+  --bgi:radial-gradient(circle,rgba(27,27,27,.075) 1.3px,transparent 1.7px) 0 0/12px 12px
+}
+@media (prefers-color-scheme:dark){
+  :root[data-tone=retrobit]:not([data-theme=light]){
+    --bg:#161616;--sf:#222;--sf2:#2c2c2c;--tx:#e8d8c9;--mu:#a99d90;
+    --pr:#f3701e;--pr2:#ff8a40;--on:#161616;--bd:#343434;--ac:#2c2c2c;--dn:#ff8a80;
+    --t0:#222;--t1:#222;--t2:#222;--lk:#ff8a40;
+    --hd:#1c1c1c;--hd1:#1c1c1c;--hd2:#242424;--hdt:#e8d8c9;
+    --sh:0 4px 0 #000;--hl:transparent;--sd:#000;--nr:var(--sh);--nrs:0 2px 0 #000;--ni:inset 0 2px 0 #000;--nis:var(--ni);
+    --bgi:radial-gradient(circle,rgba(232,216,201,.07) 1.3px,transparent 1.7px) 0 0/12px 12px
+  }
+}
+:root[data-tone=retrobit][data-theme=dark]{
+  --bg:#161616;--sf:#222;--sf2:#2c2c2c;--tx:#e8d8c9;--mu:#a99d90;
+  --pr:#f3701e;--pr2:#ff8a40;--on:#161616;--bd:#343434;--ac:#2c2c2c;--dn:#ff8a80;
+  --t0:#222;--t1:#222;--t2:#222;--lk:#ff8a40;
+  --hd:#1c1c1c;--hd1:#1c1c1c;--hd2:#242424;--hdt:#e8d8c9;
+  --sh:0 4px 0 #000;--hl:transparent;--sd:#000;--nr:var(--sh);--nrs:0 2px 0 #000;--ni:inset 0 2px 0 #000;--nis:var(--ni);
+  --bgi:radial-gradient(circle,rgba(232,216,201,.07) 1.3px,transparent 1.7px) 0 0/12px 12px
+}
+:root[data-tone=retrobit] body{background:transparent}
+:root[data-tone=retrobit]{background:var(--bgi),var(--bg)}
+:root[data-tone=retrobit] :is(.tkw,#main){background:none}
+:root[data-tone=retrobit] :is(.greet h2,.head h2,.top h1,.sp-n h3,.sh-n,.auth h1){font-family:"RetroBit","DM Sans",monospace;font-weight:400;letter-spacing:1px;text-transform:uppercase}
+:root[data-tone=retrobit] .top h1{font-size:22px}
+:root[data-tone=retrobit] .greet h2{font-size:34px}
+:root[data-tone=retrobit] .head h2{font-size:28px;color:var(--pr)}
+:root[data-tone=retrobit] .sp-n h3{font-size:50px;color:#e8d8c9}
+:root[data-tone=retrobit] .sh-n{font-size:44px}
+:root[data-tone=retrobit] .top{box-shadow:0 4px 0 rgba(0,0,0,.45);border-bottom:2px solid #f3701e}
+:root[data-tone=retrobit] .bot{background:var(--sf);border:2px solid var(--bd)}
+:root[data-tone=retrobit] .bpill{background:#e8d8c9;color:#161616}
+:root[data-tone=retrobit] .tcard.on{outline-color:var(--pr)}
+:root[data-tone=retrobit] .card{border:2px solid var(--bd)}
+:root[data-tone=retrobit] .sp-r .on{background:#f3701e;color:#161616}

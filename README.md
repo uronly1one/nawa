@@ -213,3 +213,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v6.8 (23 Des 2026)
 - Jadwal sholat sesuai lokasi: GPS HP (otomatis, tersimpan untuk offline), atau cari kota manual (Open-Meteo geocoding), atau kembali ke Pulau Bawean. Zona waktu mengikuti lokasi. Metode: Kemenag RI untuk Indonesia, Muslim World League di luar Indonesia; lintang tinggi memakai 1/7 malam. Kalender Hijriyah ikut waktu Maghrib lokasi. Popup tawaran lokasi muncul sekali.
+
+## v6.9 (23 Des 2026)
+- Tema ke-5 "Retrobit": hitam #161616, krem #e8d8c9, biru baja #4b607f, oranye #f3701e. Mode gelap dari referensi, mode terang krem hangat (improvisasi). Judul/angka besar memakai huruf titik ala papan LED (retrobit.woff, font buatan sendiri, ~2,5 KB). Pilih lewat Profil > Tema.
