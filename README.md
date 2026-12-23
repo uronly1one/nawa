@@ -210,3 +210,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v6.7 (23 Des 2026)
 - Qalbu, Sukaku, Amtsilati di jendela mini tidak lagi diblok notifikasi "Perlu internet" saat offline (memakai cache offline masing-masing aplikasi). Ebook & Eson Studio tetap perlu internet.
+
+## v6.8 (23 Des 2026)
+- Jadwal sholat sesuai lokasi: GPS HP (otomatis, tersimpan untuk offline), atau cari kota manual (Open-Meteo geocoding), atau kembali ke Pulau Bawean. Zona waktu mengikuti lokasi. Metode: Kemenag RI untuk Indonesia, Muslim World League di luar Indonesia; lintang tinggi memakai 1/7 malam. Kalender Hijriyah ikut waktu Maghrib lokasi. Popup tawaran lokasi muncul sekali.

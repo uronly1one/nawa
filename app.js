@@ -1544,7 +1544,7 @@ function gate() {
    ===================================================================== */
 
 /* ---------- Jadwal sholat (dihitung di HP, tanpa internet) ---------- */
-const BAWEAN = { lat: -5.85, lng: 112.65, tz: 7 };
+const BAWEAN = { lat: -5.85, lng: 112.65, name: 'Pulau Bawean', tz: 'Asia/Jakarta' };
 const rad = x => x * Math.PI / 180, deg = x => x * 180 / Math.PI;
 function sunAt(jd) {
   const D = jd - 2451545, g = rad(((357.529 + .98560028 * D) % 360 + 360) % 360), q = ((280.459 + .98564736 * D) % 360 + 360) % 360;
@@ -1553,25 +1553,116 @@ function sunAt(jd) {
   let eqt = q / 15 - ra; if (eqt > 12) eqt -= 24; if (eqt < -12) eqt += 24;
   return { dec: Math.asin(Math.sin(e) * Math.sin(L)), eqt };
 }
-// Hasil: jam desimal WIB. Sudut Kemenag RI: Subuh 20°, Isya 18°, ihtiyat +2 menit.
+/* Lokasi jadwal sholat: 'auto' (GPS HP), 'manual' (cari kota), atau 'bawean' (bawaan) */
+const devTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jakarta'; } catch { return 'Asia/Jakarta'; } };
+let LOC = lsRead('loc') || { mode: 'bawean', ...BAWEAN };
+const locSave = l => { LOC = l; lsSave('loc', l); };
+// selisih jam zona waktu (IANA) pada saat tertentu
+function tzOff(tz, ms) {
+  try {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(new Date(ms)).map(x => [x.type, x.value]));
+    return (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000) / 36e5;
+  } catch { return 7; }
+}
+// Metode: Indonesia = Kemenag RI (Subuh 20°, Isya 18°, ihtiyat +2 mnt); lainnya = Muslim World League (18° / 17°)
+const inID = l => l.lat > -11.5 && l.lat < 6.5 && l.lng > 94.5 && l.lng < 141.5;
+const methodName = l => inID(l) ? 'Kemenag RI' : 'Muslim World League';
+// Hasil: jam desimal waktu setempat lokasi.
 function prayerTimes(y, m, d) {
-  const { lat, lng, tz } = BAWEAN, phi = rad(lat), jd = Date.UTC(y, m, d) / 864e5 + 2440587.5 - lng / 360;
+  const { lat, lng } = LOC, phi = rad(lat), tz = tzOff(LOC.tz || BAWEAN.tz, Date.UTC(y, m, d, 12) - lng / 15 * 36e5);
+  const fa = inID(LOC) ? 20 : 18, ia = inID(LOC) ? 18 : 17, ih = inID(LOC) ? 2 / 60 : 0;
+  const jd = Date.UTC(y, m, d) / 864e5 + 2440587.5 - lng / 360;
   const eqtAt = t => sunAt(jd + t / 24).eqt, decAt = t => sunAt(jd + t / 24).dec;
   const ang = (alt, t, after) => {
     const D = decAt(t), c = (Math.sin(rad(alt)) - Math.sin(D) * Math.sin(phi)) / (Math.cos(D) * Math.cos(phi));
-    const H = deg(Math.acos(Math.max(-1, Math.min(1, c)))) / 15;
+    if (Math.abs(c) > 1) return NaN;
+    const H = deg(Math.acos(c)) / 15;
     return 12 - eqtAt(t) + (after ? H : -H);
   };
-  const calc = (alt, after, g) => ang(alt, ang(alt, g, after), after);
-  const off = tz - lng / 15, ih = 2 / 60;
+  const calc = (alt, after, g) => { const a = ang(alt, g, after); return isNaN(a) ? NaN : ang(alt, a, after); };
+  const off = tz - lng / 15;
   const dz = 12 - eqtAt(12), Dn = decAt(13), A = deg(Math.atan(1 / (1 + Math.tan(Math.abs(phi - Dn)))));
+  let sr = calc(-.833, false, 6), ss = calc(-.833, true, 18), sb = calc(-fa, false, 5), is = calc(-ia, true, 19);
+  if (isNaN(sr)) sr = dz - 6; if (isNaN(ss)) ss = dz + 6;                 // matahari tak terbit/terbenam (kutub): perkiraan
+  const night = 24 - (ss - sr);                                            // lintang tinggi: sepertiga/ketujuh malam
+  if (isNaN(sb)) sb = sr - night / 7; if (isNaN(is)) is = ss + night / 7;
   return {
-    subuh: calc(-20, false, 5) + off + ih, terbit: calc(-.833, false, 6) + off - ih, dzuhur: dz + off + ih,
-    ashar: calc(A, true, 15) + off + ih, maghrib: calc(-.833, true, 18) + off + ih, isya: calc(-18, true, 19) + off + ih
+    subuh: sb + off + ih, terbit: sr + off - ih, dzuhur: dz + off + ih,
+    ashar: calc(A, true, 15) + off + ih, maghrib: ss + off + ih, isya: is + off + ih
   };
 }
-const wibNow = () => { const w = new Date(Date.now() + 7 * 36e5); return { y: w.getUTCFullYear(), m: w.getUTCMonth(), d: w.getUTCDate(), h: w.getUTCHours() + w.getUTCMinutes() / 60 + w.getUTCSeconds() / 3600 }; };
+// Waktu setempat di lokasi terpilih (Bawean/WIB bila belum diatur)
+const wibNow = () => { const o = tzOff(LOC.tz || BAWEAN.tz, Date.now()), w = new Date(Date.now() + o * 36e5); return { y: w.getUTCFullYear(), m: w.getUTCMonth(), d: w.getUTCDate(), h: w.getUTCHours() + w.getUTCMinutes() / 60 + w.getUTCSeconds() / 3600 }; };
 const hm = h => { const m = Math.round(h * 60); return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+
+
+/* ---------- Lokasi: GPS HP / cari kota ---------- */
+const locNotify = () => window.dispatchEvent(new Event('nawa-loc'));
+const rnd = v => Math.round(v * 100) / 100;
+const km = (a, b) => { const p = Math.PI / 180, x = Math.sin((b.lat - a.lat) * p / 2) ** 2 + Math.cos(a.lat * p) * Math.cos(b.lat * p) * Math.sin((b.lng - a.lng) * p / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+async function placeName(lat, lng) {
+  try {
+    const c = new AbortController(); setTimeout(() => c.abort(), 6000);
+    const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=id`, { signal: c.signal });
+    const j = await r.json(); return j.city || j.locality || j.principalSubdivision || '';
+  } catch { return ''; }
+}
+function gps(opt) {
+  return new Promise((ok, no) => {
+    if (!navigator.geolocation) return no({ code: 0 });
+    navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lng: p.coords.longitude }), no, Object.assign({ enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 }, opt));
+  });
+}
+async function locAuto(quiet) {
+  const p = await gps();
+  const prev = LOC.mode === 'auto' ? LOC : null;
+  if (prev && km(prev, p) < 3 && prev.name) { locSave({ ...prev, tz: devTz(), at: Date.now() }); return; }
+  const n = await placeName(rnd(p.lat), rnd(p.lng));
+  locSave({ mode: 'auto', lat: rnd(p.lat), lng: rnd(p.lng), tz: devTz(), name: n || `${rnd(p.lat)}, ${rnd(p.lng)}`, at: Date.now() });
+  locNotify();
+}
+let locT = 0;
+function locRefresh() {   // dipanggil saat app dibuka / kembali aktif: perbarui GPS bila mode otomatis
+  if (LOC.mode !== 'auto' || Date.now() - locT < 6e5) return; locT = Date.now();
+  locAuto(true).catch(() => { });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) locRefresh(); });
+function locDialog() {
+  const cur = LOC.mode === 'auto' ? 'GPS HP' : LOC.mode === 'manual' ? 'Pilihan sendiri' : 'Bawaan';
+  const m = modal(`<h3>Lokasi Jadwal Sholat</h3>
+    <p class="mu">Sekarang: <b>${esc(LOC.name)}</b> (${cur})<br><small>Metode hitung: ${methodName(LOC)}</small></p>
+    <button class="btn" id="lg">${ic('pin', 18)} Pakai lokasi HP (GPS)</button>
+    <form id="lf"><label class="fld"><span>Atau cari kota</span><input name="q" autocomplete="off" placeholder="Contoh: Surabaya, Makkah, Kuala Lumpur" enterkeyhint="search"></label></form>
+    <div id="lr"></div>
+    <button class="btn ghost" id="lb">Kembali ke Pulau Bawean</button>`);
+  const R = $('#lr', m.el), done = () => { locNotify(); m.close(); };
+  $('#lg', m.el).onclick = async e => {
+    const b = e.currentTarget; b.disabled = true; R.innerHTML = '<p class="mu">Mencari lokasi…</p>';
+    try { LOC.mode = 'auto'; locT = Date.now(); await locAuto(); toast('Lokasi diperbarui'); done(); }
+    catch (er) {
+      LOC = lsRead('loc') || { mode: 'bawean', ...BAWEAN }; b.disabled = false;
+      R.innerHTML = `<p class="mu">${er && er.code === 1 ? 'Izin lokasi belum diberikan. Aktifkan izin lokasi untuk Nawa di pengaturan HP, atau cari kota di bawah.' : 'Lokasi belum bisa dibaca. Coba lagi di tempat terbuka, atau cari kota di bawah.'}</p>`;
+    }
+  };
+  $('#lb', m.el).onclick = () => { locSave({ mode: 'bawean', ...BAWEAN }); toast('Kembali ke Pulau Bawean'); done(); };
+  $('#lf', m.el).onsubmit = async e => {
+    e.preventDefault(); const q = new FormData(e.target).get('q').trim(); if (q.length < 2) return;
+    if (needNet()) return; R.innerHTML = '<p class="mu">Mencari…</p>';
+    try {
+      const r = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=id`)).json();
+      const L = r.results || [];
+      R.innerHTML = L.length ? L.map((x, i) => `<button class="btn ghost" data-i="${i}" style="text-align:left">${esc(x.name)}<br><small>${esc([x.admin1, x.country].filter(Boolean).join(', '))}</small></button>`).join('') : '<p class="mu">Kota tidak ditemukan.</p>';
+      $$('[data-i]', R).forEach(b => b.onclick = () => { const x = L[+b.dataset.i]; locSave({ mode: 'manual', lat: rnd(x.latitude), lng: rnd(x.longitude), tz: x.timezone || devTz(), name: x.name }); toast('Lokasi diatur: ' + x.name); done(); });
+    } catch { R.innerHTML = '<p class="mu">Gagal mencari. Periksa internet.</p>'; }
+  };
+}
+// Sekali saja: tawarkan memakai lokasi HP
+function locAsk() {
+  if (lsRead('locask') || LOC.mode !== 'bawean') return; lsSave('locask', 1);
+  const m = modal(`<h3>Jadwal sholat sesuai lokasimu?</h3><p class="mu">Nawa bisa memakai lokasi HP agar waktu sholat tepat di tempatmu berada, di mana pun. Lokasi hanya dipakai untuk menghitung jadwal.</p><button class="btn" id="ly">Ya, pakai lokasi HP</button><button class="btn ghost" id="ln">Nanti saja</button>`);
+  $('#ln', m.el).onclick = m.close;
+  $('#ly', m.el).onclick = async () => { m.close(); try { LOC.mode = 'auto'; locT = Date.now(); await locAuto(); toast('Jadwal mengikuti lokasimu'); } catch { LOC = lsRead('loc') || { mode: 'bawean', ...BAWEAN }; toast('Lokasi belum bisa dibaca. Atur lewat ikon lokasi di kartu Jadwal Sholat.'); } };
+}
 
 function sholatCard(card) {
   const N = [['subuh', 'Subuh'], ['terbit', 'Terbit'], ['dzuhur', 'Dzuhur'], ['ashar', 'Ashar'], ['maghrib', 'Maghrib'], ['isya', 'Isya']];
@@ -1582,11 +1673,13 @@ function sholatCard(card) {
     const mins = Math.max(0, Math.ceil((when - n.h) * 60)), hh = Math.floor(mins / 60), mm = mins % 60;
     const left = mins < 1 ? 'sebentar lagi' : (hh ? hh + ' jam ' : '') + mm + ' menit lagi';
     const nm = N.find(x => x[0] === nx)[1];
-    card.innerHTML = `<div class="sp-h"><span class="chip">Jadwal Sholat</span><small>Pulau Bawean</small></div>
+    card.innerHTML = `<div class="sp-h"><span class="chip">Jadwal Sholat</span><button class="sp-loc" aria-label="Atur lokasi jadwal sholat">${ic('pin', 14)}<span>${esc(LOC.name || 'Lokasi')}</span></button></div>
       <div class="sp-n"><small>Menuju ${nm}</small><h3>${hm(when)}</h3><span>${left}</span></div>
       <div class="sp-r">${N.map(([k, l]) => `<div class="${k === nx ? 'on' : ''}"><small>${l}</small><b>${hm(t[k])}</b></div>`).join('')}</div>`;
   }
   draw();
+  card.addEventListener('click', e => { if (e.target.closest('.sp-loc')) locDialog(); });
+  window.addEventListener('nawa-loc', () => { if (card.isConnected) draw(); });
   return { show: draw, tick: draw };
 }
 
@@ -1631,6 +1724,7 @@ function hijriCard(card) {
       <div class="hj-tx"><span class="chip">Kalender Hijriyah</span><h3>${h.d} ${HB[h.m - 1]} ${h.y} H</h3><small>${after ? 'Malam ' + HARI[eff.getUTCDay()] : HARI[today.getUTCDay()]} · ${today.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</small></div>`;
     const mo = $('.hj-moon', card); if (mo) mo.style.transform = pos(t);
   }
+  window.addEventListener('nawa-loc', () => { if (card.isConnected) draw(); });
   function glide() {
     const mo = $('.hj-moon', card); if (!mo) return;
     mo.style.transform = pos(t);
@@ -1711,6 +1805,7 @@ function stackInit(el) {
   const box = $('#stk', el); if (!box) return;
   const cards = $$('.sc', box), dots = $$('#sdots button', el), n = cards.length;
   const mods = [null, sholatCard(cards[1]), hijriCard(cards[2]), shCard(cards[3])];
+  locRefresh(); setTimeout(locAsk, 2500);
   let cur = Math.min(STKCUR, n - 1), tOut = null, pause = 0;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function paint(old, fresh) {

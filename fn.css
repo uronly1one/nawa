@@ -412,3 +412,9 @@ img.bad{opacity:.2;min-height:60px;background:var(--sf2)}
 .view[data-ct] .ch-h{display:none}
 .hbtn{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--pr);background:var(--sf2);border:1.5px solid var(--pr);padding:0;transition:transform .15s}
 .hbtn:active{transform:scale(.9)}
+
+/* v6.7 — lokasi jadwal sholat */
+.sp-loc{display:inline-flex;align-items:center;gap:4px;max-width:58%;background:rgba(255,255,255,.16);color:inherit;border:0;border-radius:999px;padding:5px 11px 5px 8px;font:inherit;font-size:12.5px;cursor:pointer}
+.sp-loc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-loc svg{flex:none}
+#lr{display:grid;gap:8px;margin:6px 0 10px}
