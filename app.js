@@ -112,7 +112,7 @@ function toast(m) {
   $$('.toast').forEach(t => t.remove());
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t);
   requestAnimationFrame(() => t.classList.add('on'));
-  setTimeout(() => { t.classList.remove('on'); setTimeout(() => t.remove(), 300); }, 2600);
+  setTimeout(() => { t.classList.remove('on'); setTimeout(() => t.remove(), 300); }, Math.max(2600, Math.min(7000, m.length * 70)));
 }
 function modal(html, { close = true } = {}) {
   const o = document.createElement('div'); o.className = 'ov';
@@ -1852,13 +1852,26 @@ async function pushState() {
   return (Notification.permission === 'granted' && await pushSub()) ? 'on' : 'off';
 }
 const pushSave = sub => { const j = sub.toJSON(); return sb.rpc('save_push', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }); };
+const nwErr = (m, e) => { const x = new Error(m); x.nw = m; x.cause0 = e; return x; };
 async function pushOn() {
-  if ((await Notification.requestPermission()) !== 'granted') return false;
-  const reg = await navigator.serviceWorker.ready;
-  let sub = await reg.pushManager.getSubscription();
-  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
+  let perm = Notification.permission;
+  if (perm !== 'granted') {
+    perm = await Promise.race([
+      Notification.requestPermission().catch(() => 'default'),
+      new Promise(r => setTimeout(() => r('timeout'), 10000))
+    ]);
+  }
+  if (perm === 'timeout') throw nwErr('Izin belum muncul. Buka Setelan HP > Aplikasi > Nawa (atau Chrome) > Notifikasi, lalu izinkan.');
+  if (perm === 'denied') throw nwErr('Notifikasi diblokir. Izinkan lewat Setelan HP > Aplikasi > Nawa (atau Chrome) > Notifikasi.');
+  if (perm !== 'granted') return false;
+  let reg, sub;
+  try { reg = await navigator.serviceWorker.ready; sub = await reg.pushManager.getSubscription(); } catch (e) { throw nwErr('Layanan Nawa di HP belum siap. Tutup lalu buka Nawa lagi.', e); }
+  if (!sub) {
+    try { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) }); }
+    catch (e) { throw nwErr('HP tidak bisa terhubung ke layanan notifikasi (Google). Cek internet/VPN dan Google Play Services, lalu coba lagi.', e); }
+  }
   const { error } = await pushSave(sub);
-  if (error) { try { await sub.unsubscribe(); } catch { } throw error; }
+  if (error) { try { await sub.unsubscribe(); } catch { } throw nwErr('Server belum bisa menyimpan notifikasi. Coba lagi sebentar lagi.', error); }
   return true;
 }
 async function pushOff() {
@@ -1895,12 +1908,17 @@ function openNotif() {
       if (a === 'on') {
         if (!navigator.onLine) toast('Perlu internet untuk mengaktifkan');
         else if (await pushOn()) { toast('Notifikasi aktif'); PUSHSYNC = true; }
+        else toast('Izin notifikasi belum diberikan');
       } else if (a === 'off') { await pushOff(); toast('Notifikasi dimatikan'); }
       else if (a === 'test') {
-        const r = await navigator.serviceWorker.ready;
-        await r.showNotification('Nawa', { body: 'Notifikasi berhasil. Alhamdulillah.', icon: 'logo.png', badge: 'icon-192.png', tag: 'nawa-test', vibrate: [120, 60, 120] });
+        if (Notification.permission !== 'granted') toast('Izin notifikasi belum aktif. Tekan Aktifkan dulu.');
+        else {
+          const r = await navigator.serviceWorker.ready;
+          await r.showNotification('Nawa', { body: 'Notifikasi berhasil. Alhamdulillah.', icon: 'logo.png', badge: 'icon-192.png', tag: 'nawa-test', renotify: true, vibrate: [120, 60, 120] });
+          toast('Notifikasi dikirim ke HP. Jika tidak muncul, cek Setelan HP > Aplikasi > Nawa > Notifikasi (jangan disenyapkan).');
+        }
       }
-    } catch { toast('Belum berhasil. Coba lagi saat online.'); }
+    } catch (e) { toast((e && e.nw) || 'Belum berhasil. Coba lagi saat online.'); }
     await draw(); updNotif();
   });
   draw();
@@ -1984,7 +2002,7 @@ function adzDialog() {
     if (k === 'bg' && on) {
       if (!navigator.onLine) { toast('Perlu internet untuk mengaktifkan'); return draw(); }
       try { if (await pushState() !== 'on' && !(await pushOn())) { toast('Izin notifikasi belum diberikan'); return draw(); } PUSHSYNC = true; }
-      catch { toast('Belum berhasil. Coba lagi saat online.'); return draw(); }
+      catch (er) { toast((er && er.nw) || 'Belum berhasil. Coba lagi saat online.'); return draw(); }
     }
     v[k] = on; adzSet(v);
     if (k === 'on' && on) { adzLoad(); adzPlay(); toast('Adzan aktif'); }

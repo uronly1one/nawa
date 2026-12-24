@@ -225,3 +225,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v7.2 (24 Des 2026)
 - Adzan: Profil > Adzan. Saat Nawa terbuka: suara adzan (adzan.mp3 buatan sendiri; bila belum ada = nada lonceng lembut) + popup tepat waktu sesuai lokasi. Saat Nawa tertutup: notifikasi push "Waktu Dzuhur tiba" dari edge function adzan-tick (pg_cron tiap menit). Butuh: adzan-tick.ts (Edge Function) + update-v7.2-RAHASIA.sql (JANGAN diunggah ke GitHub). Letakkan adzan.mp3 di folder yang sama dengan index.html.
+
+## v7.3 (24 Des 2026)
+- Notifikasi (lonceng): pesan gagal kini spesifik (izin belum muncul/diblokir, layanan notifikasi HP tidak terjangkau, server gagal simpan); izin yang tidak dijawab tidak membuat tombol macet; "Coba Bunyi" memberi tahu bila izin belum aktif / arahkan cek setelan HP. Tidak ada SQL.
