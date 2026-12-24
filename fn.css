@@ -473,3 +473,12 @@ img.bad{opacity:.2;min-height:60px;background:var(--sf2)}
 .agt{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .agt b{flex:1;min-width:0}
 .pmb{flex:none;max-width:42%;font-size:11.5px;line-height:1.5;color:var(--mu);opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-top:2px}
+
+/* v7.2 — pengaturan adzan */
+.adr{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--bd);cursor:pointer}
+.adr span{flex:1;font-weight:600}
+.adr small{display:block;font-weight:400;font-size:12.5px;color:var(--mu);margin-top:2px}
+.adr input{width:22px;height:22px;accent-color:var(--pr);flex:none}
+.adp{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.adc{border:1.5px solid var(--bd);background:transparent;color:var(--mu);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.adc.on{background:var(--pr);border-color:var(--pr);color:var(--on)}

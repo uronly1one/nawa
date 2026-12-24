@@ -1,4 +1,4 @@
-const CACHE = 'nawa-v7.1';
+const CACHE = 'nawa-v7.2';
 const IMG = 'nawa-img';     // gambar yang pernah dibuka (foto, avatar, thumbnail video)
 const FILES = 'nawa-files'; // audio/ebook yang disimpan manual oleh pengguna
 const SHELL = ['./', 'index.html', 'style.css', 'milky.css', 'fn.css', 'app.js', 'config.js', 'changelog.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.png', 'tile.png', 'retrobit.woff'];
@@ -88,13 +88,20 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Nawa', {
-    body: d.body || 'Ada kabar baru',
-    icon: 'logo.png', badge: 'icon-192.png',
-    tag: d.tag || 'nawa', renotify: true,
-    vibrate: [160, 80, 160],
-    data: { go: d.go || 'beranda' }
-  }));
+  e.waitUntil((async () => {
+    // Pengingat sholat: bila Nawa sedang terbuka, adzan dibunyikan di dalam aplikasi (tidak dobel)
+    if (String(d.tag || '').startsWith('adzan')) {
+      const cs = await clients.matchAll({ type: 'window' });
+      if (cs.some(c => c.visibilityState === 'visible')) return;
+    }
+    return self.registration.showNotification(d.title || 'Nawa', {
+      body: d.body || 'Ada kabar baru',
+      icon: 'logo.png', badge: 'icon-192.png',
+      tag: d.tag || 'nawa', renotify: true,
+      vibrate: String(d.tag || '').startsWith('adzan') ? [300, 120, 300, 120, 300] : [160, 80, 160],
+      data: { go: d.go || 'beranda' }
+    });
+  })());
 });
 
 self.addEventListener('notificationclick', e => {

@@ -222,3 +222,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v7.1 (23 Des 2026)
 - Nama toko/web: "Nawa - Teman Ibadahmu" (judul tab, meta description, og, JSON-LD, noscript, manifest, privasi.html + penjelasan lokasi & agenda pribadi). Nama app tetap "Nawa". Tidak ada SQL.
+
+## v7.2 (24 Des 2026)
+- Adzan: Profil > Adzan. Saat Nawa terbuka: suara adzan (adzan.mp3 buatan sendiri; bila belum ada = nada lonceng lembut) + popup tepat waktu sesuai lokasi. Saat Nawa tertutup: notifikasi push "Waktu Dzuhur tiba" dari edge function adzan-tick (pg_cron tiap menit). Butuh: adzan-tick.ts (Edge Function) + update-v7.2-RAHASIA.sql (JANGAN diunggah ke GitHub). Letakkan adzan.mp3 di folder yang sama dengan index.html.

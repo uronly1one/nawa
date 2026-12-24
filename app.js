@@ -387,7 +387,7 @@ function openApp(key, src, opt) {
 // Ringkasan Kebijakan Privasi (popup mini) + tautan ke halaman lengkap
 function privacyPop() {
   const m = modal(`<h3>Kebijakan Privasi</h3><div class="pvl">
-    <p><b>Data yang disimpan.</b> Nama, nomor WhatsApp, foto profil, serta aktivitasmu di aplikasi (suka, komentar, pesan acara), dan agenda pribadi yang kamu buat (hanya terlihat olehmu). Perangkat untuk notifikasi hanya bila kamu mengaktifkannya. Lokasi HP hanya dipakai bila kamu memilihnya untuk jadwal sholat dan tersimpan di HP-mu saja.</p>
+    <p><b>Data yang disimpan.</b> Nama, nomor WhatsApp, foto profil, serta aktivitasmu di aplikasi (suka, komentar, pesan acara), dan agenda pribadi yang kamu buat (hanya terlihat olehmu). Perangkat untuk notifikasi hanya bila kamu mengaktifkannya. Lokasi HP hanya dipakai bila kamu memilihnya untuk jadwal sholat dan tersimpan di HP-mu; bila kamu mengaktifkan notifikasi waktu sholat, lokasi dibulatkan (sekitar 11 km) dan disimpan di server untuk mengirim pengingat.</p>
     <p><b>Untuk apa.</b> Mengenali anggota, mengirim kode OTP login lewat WhatsApp, dan menjalankan fitur komunitas.</p>
     <p><b>Siapa yang melihat.</b> Nama dan foto tampil pada komentar dan pesan acara. Admin dapat melihat nama, nomor WhatsApp, foto, dan tanggal daftar. Data tidak dijual dan tidak dipakai untuk iklan.</p>
     <p><b>Layanan pihak ketiga.</b> Penyimpanan data di Supabase dan pengiriman pesan WhatsApp untuk OTP. Konten dari YouTube, TikTok, atau Google Drive dimuat dari situs masing-masing saat kamu membukanya.</p>
@@ -668,6 +668,7 @@ function onAction(e) {
   else if (a === 'photo') changePhoto();
   else if (a === 'delacc') deleteAccount();
   else if (a === 'tone') tonePicker();
+  else if (a === 'adzan') adzDialog();
   else if (a === 'app') openApp(x, t);
   else if (a === 'theme') { localStorage.setItem('nawa_theme', x); applyTheme(); refresh(); }
   else if (a === 'logout') confirmBox('Keluar dari aplikasi?', async () => { S.user = null; stopPresence(); await sb.auth.signOut(); Object.keys(cache).forEach(k => delete cache[k]); FEED = null; lsWipe(); S.offMember = false; S.recover = false; guestMode(); }, 'Keluar');
@@ -1269,6 +1270,7 @@ V.profil = el => {
     <h2 class="sec">Tampilan</h2>
     <div class="card" style="padding:4px 0 10px">${seg([['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']], th).replace(/data-a="arg:/g, 'data-a="theme:')}</div>
     <div class="card" style="padding:0 14px"><button class="lrow tonerow" data-a="tone" style="border-top:0">${ic('palette')}<span style="flex:1">Tema</span><small class="mu">${TONES[getTone()].n} ›</small></button></div>
+    <div class="card" style="padding:0 14px"><button class="lrow" data-a="adzan" style="border-top:0">${ic('bell')}<span style="flex:1">Adzan</span><small class="mu">${adzGet().on || adzGet().bg ? 'Aktif' : 'Mati'} ›</small></button></div>
     <div class="card" style="padding:4px 14px">
       ${standalone() ? '' : `<button class="lrow" data-a="install">${ic('download')}Cara Install Aplikasi</button>`}
       <button class="lrow" data-a="update">${ic('refresh')}Periksa Pembaruan</button>
@@ -1870,7 +1872,7 @@ async function updNotif() {
   const on = (await pushState()) === 'on';
   b.hidden = !on;
   // Simpan ulang langganan sekali per sesi agar tetap terdaftar di server
-  if (on && !PUSHSYNC && navigator.onLine) { PUSHSYNC = true; const s = await pushSub(); if (s) pushSave(s).catch(() => { }); }
+  if (on && !PUSHSYNC && navigator.onLine) { PUSHSYNC = true; const s = await pushSub(); if (s) pushSave(s).then(() => { if (ADZV.bg) adzSync(); }).catch(() => { }); }
 }
 function openNotif() {
   const m = modal('<h3>Notifikasi</h3><div id="pn"></div>');
@@ -1901,6 +1903,95 @@ function openNotif() {
     } catch { toast('Belum berhasil. Coba lagi saat online.'); }
     await draw(); updNotif();
   });
+  draw();
+}
+
+
+/* ---------- Adzan & notifikasi waktu sholat ---------- */
+const ADZ_N = [['subuh', 'Subuh'], ['dzuhur', 'Dzuhur'], ['ashar', 'Ashar'], ['maghrib', 'Maghrib'], ['isya', 'Isya']];
+const adzGet = () => { const v = lsRead('adz') || {}; return { on: !!v.on, bg: !!v.bg, per: Object.assign({ subuh: 1, dzuhur: 1, ashar: 1, maghrib: 1, isya: 1 }, v.per || {}) }; };
+let ADZV = adzGet(), adzUrl = null, adzEl = null, adzCtx = null;
+const adzSet = v => { ADZV = v; lsSave('adz', v); adzSync(); };
+// File adzan.mp3 (taruh di folder yang sama dengan index.html). Belum ada -> nada lonceng lembut.
+async function adzLoad() {
+  if (adzUrl !== null) return adzUrl;
+  try { const r = await fetch('adzan.mp3'); const t = r.headers.get('content-type') || ''; adzUrl = r.ok && !/html/.test(t) ? URL.createObjectURL(await r.blob()) : ''; } catch { adzUrl = ''; }
+  return adzUrl;
+}
+function adzChime() {
+  try {
+    const C = adzCtx || (adzCtx = new (window.AudioContext || window.webkitAudioContext)()); C.resume && C.resume();
+    const t0 = C.currentTime;
+    [[523.25, 0], [659.25, .4], [783.99, .8], [1046.5, 1.25], [783.99, 1.9], [1046.5, 2.4]].forEach(([f, d]) => {
+      const o = C.createOscillator(), g = C.createGain(); o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(.28, t0 + d + .04); g.gain.exponentialRampToValueAtTime(.001, t0 + d + 1.8);
+      o.connect(g); g.connect(C.destination); o.start(t0 + d); o.stop(t0 + d + 1.9);
+    });
+  } catch { }
+}
+function adzStop() { if (adzEl) { try { adzEl.pause(); } catch { } adzEl = null; } }
+async function adzPlay() {
+  adzStop();
+  const u = await adzLoad();
+  if (u) { adzEl = new Audio(u); adzEl.play().catch(adzChime); } else adzChime();
+}
+function adzRing(label) {
+  adzPlay();
+  const m = modal(`<h3>Waktu ${esc(label)} tiba</h3><p class="mu">Saatnya sholat ${esc(label)} untuk wilayah ${esc(LOC.name || '')}.</p><button class="btn" id="az">Hentikan suara</button>`);
+  $('#az', m.el).onclick = () => { adzStop(); m.close(); };
+  const mo = new MutationObserver(() => { if (!document.body.contains(m.el)) { adzStop(); mo.disconnect(); } }); mo.observe(document.body, { childList: true });
+}
+function adzTick() {
+  if (!ADZV.on || document.hidden) return;
+  const n = wibNow(), T = prayerTimes(n.y, n.m, n.d);
+  for (const [k, lbl] of ADZ_N) {
+    if (!ADZV.per[k]) continue;
+    const diff = (n.h - T[k]) * 3600, id = `${n.y}-${n.m}-${n.d}-${k}`;
+    if (diff >= 0 && diff < 120 && lsRead('adzlast') !== id) { lsSave('adzlast', id); adzRing(lbl); break; }
+  }
+}
+setInterval(adzTick, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) adzTick(); });
+// Kirim lokasi (dibulatkan ~11 km) + pilihan sholat ke server, agar notifikasi tepat waktu walau Nawa ditutup
+async function adzSync() {
+  try {
+    if (!navigator.onLine || !('serviceWorker' in navigator)) return;
+    const s = await pushSub(); if (!s) return;
+    const on = ADZV.bg && Notification.permission === 'granted';
+    await sb.rpc('save_adzan', { p_endpoint: s.endpoint, p_lat: on ? LOC.lat : null, p_lng: on ? LOC.lng : null, p_tz: on ? (LOC.tz || BAWEAN.tz) : null, p_name: on ? (LOC.name || '') : null, p_per: on ? ADZV.per : null });
+  } catch { }
+}
+window.addEventListener('nawa-loc', () => { if (ADZV.bg) adzSync(); });
+function adzDialog() {
+  const m = modal('<h3>Adzan</h3><div id="az"></div>');
+  const draw = () => {
+    const box = $('#az', m.el); if (!box) return;
+    box.innerHTML = `<p class="mu">Waktu sholat mengikuti lokasi: <b>${esc(LOC.name || '')}</b>. Ubah lewat tombol lokasi di kartu Jadwal Sholat.</p>
+      <label class="adr"><span>Bunyikan adzan saat Nawa terbuka<small>Suara dan popup tepat waktu</small></span><input type="checkbox" data-k="on" ${ADZV.on ? 'checked' : ''}></label>
+      <label class="adr"><span>Notifikasi saat Nawa tertutup<small>Muncul di HP: "Waktu Dzuhur tiba". Bunyi mengikuti nada notifikasi HP</small></span><input type="checkbox" data-k="bg" ${ADZV.bg ? 'checked' : ''}></label>
+      <p class="mu" style="margin:12px 0 4px">Waktu sholat yang diingatkan</p>
+      <div class="adp">${ADZ_N.map(([k, l]) => `<button class="adc${ADZV.per[k] ? ' on' : ''}" data-p="${k}">${l}</button>`).join('')}</div>
+      <button class="btn ghost" id="azt">${ic('music', 18)} Dengarkan contoh</button>`;
+  };
+  m.el.addEventListener('click', async e => {
+    const p = e.target.closest('[data-p]');
+    if (p) { const v = adzGet(); v.per[p.dataset.p] = v.per[p.dataset.p] ? 0 : 1; adzSet(v); return draw(); }
+    if (e.target.closest('#azt')) { adzPlay(); toast('Memutar contoh'); }
+  });
+  m.el.addEventListener('change', async e => {
+    const k = e.target.dataset.k; if (!k) return;
+    const v = adzGet(), on = e.target.checked;
+    if (k === 'bg' && on) {
+      if (!navigator.onLine) { toast('Perlu internet untuk mengaktifkan'); return draw(); }
+      try { if (await pushState() !== 'on' && !(await pushOn())) { toast('Izin notifikasi belum diberikan'); return draw(); } PUSHSYNC = true; }
+      catch { toast('Belum berhasil. Coba lagi saat online.'); return draw(); }
+    }
+    v[k] = on; adzSet(v);
+    if (k === 'on' && on) { adzLoad(); adzPlay(); toast('Adzan aktif'); }
+    if (S.route === 'profil') go('profil', undefined, true);
+    draw();
+  });
+  const mo = new MutationObserver(() => { if (!document.body.contains(m.el)) { adzStop(); mo.disconnect(); } }); mo.observe(document.body, { childList: true });
   draw();
 }
 
