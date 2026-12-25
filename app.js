@@ -19,6 +19,7 @@ const I = {
   heart: '<path d="M12 20s-8-4.9-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.1 12 20 12 20z"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8M12 16.8v.01"/>',
   shield: '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
@@ -225,10 +226,46 @@ function installHelp() {
 }
 function infoVersi() {
   const c = CHANGELOG[0]; if (!c) return;
-  modal(`<h3>Info Aplikasi</h3><div class="cl">
-    <div class="v"><b>Ver. ${esc(c.v)}</b></div>
+  const ver = (window.NAWA_CONFIG || {}).VERSION || c.v;
+  const m = modal(`<button class="qb" aria-label="Bantuan">${ic('help', 20)}</button><div class="inf">
+    <img class="iai" src="icon-192.png" alt="" width="72" height="72">
+    <h3>Nawa</h3><p class="iv">v.${esc(ver)}</p>
+    <div class="cl">
     ${c.add?.length ? `<h4>Ditambahkan</h4><ul>${c.add.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-    ${c.fix?.length ? `<h4>Diperbaiki</h4><ul>${c.fix.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`);
+    ${c.fix?.length ? `<h4>Diperbaiki</h4><ul>${c.fix.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>
+    <p class="idv">Developed by Eson Studio</p></div>`);
+  $('.qb', m.el).onclick = () => { m.close(); bantuan(); };   // popup info otomatis tertutup saat bantuan dibuka
+}
+const HELP = [
+  ['Nawa', [
+    'Beranda: kartu yang bergeser (Agenda Terdekat, Jadwal Sholat, Kalender Hijriyah, Penghitung Sholawat), banner, kabar berjalan, dan Movie.',
+    'Jadwal sholat mengikuti lokasi HP (GPS) atau kota pilihanmu. Ketuk ikon lokasi di kartu Jadwal Sholat.',
+    'Adzan dan notifikasi waktu sholat: Profil > Adzan.',
+    'Agenda: lihat agenda dari admin, dan catat agenda pribadimu sendiri (hanya kamu yang melihatnya).',
+    'Pustaka: Ebook, Audio, dan Galeri.',
+    'Komunitas: Chat (pesan hilang otomatis setelah 24 jam), Pesan Acara, dan Buletin.',
+    'Support: Dukungan, Visible, dan Laporan kegiatan.',
+    'Profil: pilih mode Otomatis/Terang/Gelap dan 5 tema (Pastel, Milky, Noir, Circuit, Retrobit).',
+    'Ikon lonceng di Beranda mengaktifkan notifikasi. Nawa bisa dibuka tanpa internet, dan tampil rapi di tablet atau laptop.'
+  ]],
+  ['Qalbu', [
+    'Pendamping ibadah: mutaba\'ah harian dan Ramadhan, Al-Qur\'an per halaman (bisa diunduh untuk offline), Tahlil, Istighosah, dan doa.',
+    'Tanggal Hijriah dan progres bacaan tersimpan otomatis.'
+  ]],
+  ['Sukaku', [
+    'Pencatat tugas harian dan bulanan dengan pengingat.',
+    'Kalender bisa diganti Masehi atau Hijriyah. Bisa dipakai tanpa internet.'
+  ]],
+  ['Amtsilati', [
+    'Belajar kitab kuning dengan metode Amtsilati: Rumus Qoidah, Jilid 1 dan 2, Tatimmah, dan Shorfiyah.',
+    'Ada tombol untuk bertanya kepada Ustadz lewat WhatsApp.'
+  ]],
+  ['Cara membuka Qalbu, Sukaku, dan Amtsilati', [
+    'Di Beranda, ketuk tombol bulat di kanan bawah (di atas menu), lalu pilih app-nya. App terbuka di jendela kecil dan bisa diperbesar.'
+  ]]
+];
+function bantuan() {
+  modal(`<h3>Bantuan</h3><div class="hlp">${HELP.map(([t, l]) => `<h4>${esc(t)}</h4><ul>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>`);
 }
 
 /* =====================================================================
@@ -1969,6 +2006,29 @@ function adzTick() {
   }
 }
 setInterval(adzTick, 15000);
+
+/* Pemanasan app pendamping: saat online, Qalbu/Sukaku/Amtsilati dimuat diam-diam sekali (maks. seminggu sekali)
+   agar mode offline masing-masing tersimpan juga ketika dibuka dari dalam Nawa */
+function warmApps() {
+  try {
+    const c = navigator.connection || {};
+    if (!navigator.onLine || c.saveData || document.visibilityState !== 'visible' || $('.aw-ov')) return;
+    const last = +localStorage.getItem('nawa_warm') || 0;
+    if (Date.now() - last < 6048e5) return;
+    localStorage.setItem('nawa_warm', String(Date.now()));
+    const keys = ['qalbu', 'sukaku', 'amtsilati'];
+    const next = () => {
+      const k = keys.shift(); if (!k) return;
+      const f = document.createElement('iframe');
+      f.src = APPS[k].u; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.title = '';
+      f.style.cssText = 'position:fixed;left:-9999px;top:0;width:360px;height:640px;opacity:0;pointer-events:none;border:0';
+      document.body.appendChild(f);
+      setTimeout(() => { f.remove(); next(); }, 12000);
+    };
+    next();
+  } catch { }
+}
+setTimeout(warmApps, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) adzTick(); });
 // Kirim lokasi (dibulatkan ~11 km) + pilihan sholat ke server, agar notifikasi tepat waktu walau Nawa ditutup
 async function adzSync() {

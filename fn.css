@@ -482,3 +482,16 @@ img.bad{opacity:.2;min-height:60px;background:var(--sf2)}
 .adp{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
 .adc{border:1.5px solid var(--bd);background:transparent;color:var(--mu);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
 .adc.on{background:var(--pr);border-color:var(--pr);color:var(--on)}
+
+/* v7.4 Info aplikasi & Bantuan */
+.md .qb{position:absolute;top:10px;left:10px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--mu)}
+.md .qb:active{background:var(--sf2)}
+.inf{text-align:center;padding-top:14px}
+.inf .iai{width:72px;height:72px;border-radius:20px;display:block;margin:0 auto 10px;object-fit:cover}
+.inf h3{padding:0;margin:0 0 2px;font-size:22px}
+.inf .iv{color:var(--mu);font-size:14px;margin-bottom:12px}
+.inf .cl{text-align:left}
+.inf .idv{margin-top:16px;font-size:13px;color:var(--mu)}
+.hlp h4{font-size:14px;color:var(--pr);margin:14px 0 4px}
+.hlp h4:first-child{margin-top:0}
+.hlp ul{padding-left:18px;display:grid;gap:5px;font-size:14px;line-height:1.45}

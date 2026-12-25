@@ -228,3 +228,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v7.3 (24 Des 2026)
 - Notifikasi (lonceng): pesan gagal kini spesifik (izin belum muncul/diblokir, layanan notifikasi HP tidak terjangkau, server gagal simpan); izin yang tidak dijawab tidak membuat tombol macet; "Coba Bunyi" memberi tahu bila izin belum aktif / arahkan cek setelan HP. Tidak ada SQL.
+
+## v7.4 (25 Des 2026)
+- Info Aplikasi (!) bergaya baru: ikon, nama, versi, info update, Developed by Eson Studio; tombol (?) di kiri atas membuka Bantuan (daftar fitur Nawa + Qalbu/Sukaku/Amtsilati) dan menutup popup info. Pemanasan diam-diam 3 app pendamping saat online (seminggu sekali) agar mode offlinenya tersimpan. Tidak ada SQL.
