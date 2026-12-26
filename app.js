@@ -19,6 +19,8 @@ const I = {
   heart: '<path d="M12 20s-8-4.9-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.1 12 20 12 20z"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/>',
+  spark: '<path d="M11 3l1.9 5.6L18.5 10.5 12.9 12.4 11 18l-1.9-5.6L3.5 10.5l5.6-1.9z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8M12 16.8v.01"/>',
   shield: '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -241,11 +243,11 @@ const HELP = [
     'Beranda: kartu yang bergeser (Agenda Terdekat, Jadwal Sholat, Kalender Hijriyah, Penghitung Sholawat), banner, kabar berjalan, dan Movie.',
     'Jadwal sholat mengikuti lokasi HP (GPS) atau kota pilihanmu. Ketuk ikon lokasi di kartu Jadwal Sholat.',
     'Adzan dan notifikasi waktu sholat: Profil > Adzan.',
-    'Agenda: lihat agenda dari admin, dan catat agenda pribadimu sendiri (hanya kamu yang melihatnya).',
+    'Agenda: lihat agenda dari admin, dan catat agenda pribadimu sendiri (hanya kamu yang melihatnya). Tombol "Isi otomatis" menambahkan hari besar Islam dan saran acara di sekitarmu.',
     'Pustaka: Ebook, Audio, dan Galeri.',
     'Komunitas: Chat (pesan hilang otomatis setelah 24 jam), Pesan Acara, dan Buletin.',
     'Support: Dukungan, Visible, dan Laporan kegiatan.',
-    'Profil: pilih mode Otomatis/Terang/Gelap dan 5 tema (Pastel, Milky, Noir, Circuit, Retrobit).',
+    'Profil: pilih mode Otomatis/Terang/Gelap, 5 tema (Pastel, Milky, Noir, Circuit, Retrobit), dan bahasa.',
     'Ikon lonceng di Beranda mengaktifkan notifikasi. Nawa bisa dibuka tanpa internet, dan tampil rapi di tablet atau laptop.'
   ]],
   ['Qalbu', [
@@ -705,6 +707,8 @@ function onAction(e) {
   else if (a === 'photo') changePhoto();
   else if (a === 'delacc') deleteAccount();
   else if (a === 'tone') tonePicker();
+  else if (a === 'autofill') autoFill();
+  else if (a === 'lang') langDialog();
   else if (a === 'adzan') adzDialog();
   else if (a === 'app') openApp(x, t);
   else if (a === 'theme') { localStorage.setItem('nawa_theme', x); applyTheme(); refresh(); }
@@ -969,12 +973,13 @@ V.beranda = el => {
 };
 
 V.jadwal = el => {
-  el.innerHTML = head('Agenda', 'Rutinitas tertata, acara tak terlewat') + sbar('Cari agenda…') + `<div class="pad stg" id="ls">${SK}</div>` + fab('agenda');
+  el.innerHTML = `<div class="head hag"><div class="hagr"><h2>Agenda</h2><button class="aut" data-a="autofill">${ic('spark', 16)}<span>Isi otomatis</span></button></div><p>Rutinitas tertata, acara tak terlewat</p></div>` + sbar('Cari agenda…') + `<div class="pad stg" id="ls">${SK}</div>` + fab('agenda');
   let first = true, DATA = null, DERR = null;
   const draw = () => {
     const ls = $('#ls', el); if (!ls) return;
     const rows = agVisible(DATA), err = DERR, q = qv();
     const today = new Date().toISOString().slice(0, 10);
+    const aut = autoRows(today); if (rows && aut.length) rows.push(...aut);
     const ord = r => (r.jenis === 'rutin' ? 0 : 1) + '' + (r.tanggal || '9999');
     let sorted = rows ? [...rows].sort((a, b) => ord(a).localeCompare(ord(b))) : rows;
     if (sorted && q) sorted = sorted.filter(r => hit([r.judul, r.lokasi, r.hari, r.jenis, r.keterangan, r.waktu, r.tanggal, fmtDate(r.tanggal)], q));
@@ -983,10 +988,13 @@ V.jadwal = el => {
       const d = r.tanggal ? new Date(r.tanggal + 'T00:00') : null;
       const badge = d ? `<div class="dt"><div>${d.getDate()}<span>${d.toLocaleDateString('id-ID', { month: 'short' })}</span></div></div>` : `<div class="dt">${ic('calendar', 24)}</div>`;
       const past = r.tanggal && r.tanggal < today ? ' style="opacity:.6"' : '';
-      return `<div class="card row"${past}>${badge}<div class="bd"><div class="agt"><b>${esc(r.judul)}</b><span class="pmb">${esc(r.pembuat || 'Administrator')}</span></div><small>${esc(r.tanggal ? fmtDate(r.tanggal) : r.hari || '')}${r.waktu ? ' · ' + esc(r.waktu) : ''} · ${esc(r.jenis)}</small>${r.lokasi ? `<small>${ic('pin', 13)} ${esc(r.lokasi)}</small>` : ''}${r.keterangan ? `<small>${esc(r.keterangan)}</small>` : ''}</div>${admBtns('agenda', r)}</div>`;
+      const src = r.auto === 'ai' && /^https?:\/\//.test(r.sumber || '') ? `<small class="aus"><a href="${esc(r.sumber)}" target="_blank" rel="noopener">Sumber</a> · belum terverifikasi</small>` : '';
+      return `<div class="card row${r.auto ? ' auto' : ''}"${past}>${badge}<div class="bd"><div class="agt"><b>${esc(r.judul)}</b><span class="pmb">${r.auto === 'ai' ? 'Saran AI' : r.auto ? 'Otomatis' : esc(r.pembuat || 'Administrator')}</span></div><small>${esc(r.tanggal ? fmtDate(r.tanggal) : r.hari || '')}${r.waktu ? ' · ' + esc(r.waktu) : ''} · ${esc(r.jenis)}</small>${r.lokasi ? `<small>${ic('pin', 13)} ${esc(r.lokasi)}</small>` : ''}${r.keterangan ? `<small>${esc(r.keterangan)}</small>` : ''}${src}</div>${r.auto ? '' : admBtns('agenda', r)}</div>`;
     }, q ? 'Agenda tidak ditemukan' : 'Belum ada agenda');
   };
   $('#q', el).oninput = draw;
+  const onAuto = () => { if (el.isConnected) draw(); else window.removeEventListener('nawa-auto', onAuto); };
+  window.addEventListener('nawa-auto', onAuto);
   load('agenda', (rows, err) => { DATA = rows; DERR = err; draw(); });
 };
 
@@ -1307,6 +1315,7 @@ V.profil = el => {
     <h2 class="sec">Tampilan</h2>
     <div class="card" style="padding:4px 0 10px">${seg([['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']], th).replace(/data-a="arg:/g, 'data-a="theme:')}</div>
     <div class="card" style="padding:0 14px"><button class="lrow tonerow" data-a="tone" style="border-top:0">${ic('palette')}<span style="flex:1">Tema</span><small class="mu">${TONES[getTone()].n} ›</small></button></div>
+    <div class="card" style="padding:0 14px"><button class="lrow" data-a="lang" style="border-top:0">${ic('globe')}<span style="flex:1">Bahasa</span><small class="mu">${NLANG === 'en' ? 'English' : GTON ? 'Google Terjemahan' : 'Indonesia'} ›</small></button></div>
     <div class="card" style="padding:0 14px"><button class="lrow" data-a="adzan" style="border-top:0">${ic('bell')}<span style="flex:1">Adzan</span><small class="mu">${adzGet().on || adzGet().bg ? 'Aktif' : 'Mati'} ›</small></button></div>
     <div class="card" style="padding:4px 14px">
       ${standalone() ? '' : `<button class="lrow" data-a="install">${ic('download')}Cara Install Aplikasi</button>`}
@@ -1961,6 +1970,98 @@ function openNotif() {
   draw();
 }
 
+
+
+/* ---------- Bahasa: Indonesia (bawaan), English (bawaan app), bahasa lain lewat Google Terjemahan ---------- */
+const NLANG = (() => { try { return localStorage.getItem('nawa_lang') === 'en' ? 'en' : 'id'; } catch { return 'id'; } })();
+const GTON = /(?:^|;\s*)googtrans=\/id\/(?!id)/.test(document.cookie);
+function gtInit(box) {
+  window.nawaGT = () => { try { new google.translate.TranslateElement({ pageLanguage: 'id', autoDisplay: false, layout: google.translate.TranslateElement.InlineLayout.SIMPLE }, box.id); } catch { } };
+  if (window.google && window.google.translate) return window.nawaGT();
+  const sc = document.createElement('script'); sc.src = 'https://translate.google.com/translate_a/element.js?cb=nawaGT'; sc.async = true; sc.onerror = () => toast('Google Terjemahan belum bisa dimuat. Periksa internet'); document.head.appendChild(sc);
+}
+const gtReset = () => { const x = 'googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'; document.cookie = x; try { document.cookie = x + ';domain=' + location.hostname; } catch { } };
+function langDialog() {
+  const on = NLANG === 'en' ? 'en' : GTON ? 'gt' : 'id';
+  const m = modal(`<h3>Bahasa</h3><div class="lgl">
+    <button class="lgo${on === 'id' ? ' on' : ''}" data-l="id" data-notr>Bahasa Indonesia</button>
+    <button class="lgo${on === 'en' ? ' on' : ''}" data-l="en" data-notr>English</button>
+    <button class="lgo${on === 'gt' ? ' on' : ''}" data-l="gt">${ic('globe', 18)} Bahasa lain (Google Terjemahan)<small>Terjemahan otomatis, butuh internet</small></button></div>`);
+  m.el.addEventListener('click', e => {
+    const b = e.target.closest('[data-l]'); if (!b) return;
+    const l = b.dataset.l;
+    if (l === 'gt') { m.close(); gtDialog(); return; }
+    try { localStorage.setItem('nawa_lang', l); } catch { }
+    gtReset(); m.close(); location.reload();
+  });
+}
+function gtDialog() {
+  const m = modal(`<h3>Bahasa lain</h3><p class="mu" style="margin-bottom:10px">Diterjemahkan otomatis oleh Google. Butuh internet, dan hasilnya bisa kurang tepat, terutama istilah ibadah.</p><div id="gt_el" data-notr></div><button class="btn ghost" id="gtr" style="margin-top:12px">Kembalikan ke bahasa asli</button>`);
+  $('#gtr', m.el).onclick = () => { gtReset(); try { localStorage.setItem('nawa_lang', 'id'); } catch { } location.reload(); };
+  if (!navigator.onLine) { toast('Perlu internet untuk ini'); return; }
+  gtInit($('#gt_el', m.el));
+}
+if (GTON && navigator.onLine) setTimeout(() => { const h = document.createElement('div'); h.id = 'gt_hid'; h.setAttribute('data-notr', ''); h.style.display = 'none'; document.body.appendChild(h); gtInit(h); }, 1500);
+
+/* ---------- Agenda: Isi otomatis (hari besar Islam + saran acara sekitar) ---------- */
+const AUTO_LS = 'nawa_auto';
+const autoGet = () => { try { return JSON.parse(localStorage.getItem(AUTO_LS)) || {}; } catch { return {}; } };
+const autoSet = a => { try { localStorage.setItem(AUTO_LS, JSON.stringify(a)); } catch { } };
+const autoRows = today => {
+  const A = autoGet(), out = [];
+  (A.islam || []).forEach(r => { if (!r.tanggal || r.tanggal >= today) out.push(r); });
+  if (A.ai && A.ai.items) A.ai.items.forEach(r => { if (!r.tanggal || r.tanggal >= today) out.push({ ...r, jenis: 'Saran AI', auto: 'ai' }); });
+  return out;
+};
+function islamEvents() {
+  const EV = {
+    '1-1': ['Tahun Baru Islam', '1 Muharram'], '1-10': ['Hari Asyura', '10 Muharram · puasa sunnah Asyura'], '3-12': ['Maulid Nabi Muhammad SAW', '12 Rabiul Awal'],
+    '7-27': ["Isra Mi'raj", '27 Rajab'], '8-15': ["Nisfu Sya'ban", "15 Sya'ban"], '9-1': ['Awal Ramadhan', '1 Ramadhan'], '9-17': ["Nuzulul Qur'an", '17 Ramadhan'],
+    '10-1': ['Idul Fitri', '1 Syawal'], '12-9': ['Hari Arafah', '9 Dzulhijjah · puasa sunnah Arafah'], '12-10': ['Idul Adha', '10 Dzulhijjah']
+  };
+  const n = new Date(), base = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate(), 12), out = [], tip = 'perkiraan, bisa berbeda 1 hari mengikuti pengumuman setempat';
+  for (let i = 0; i < 400; i++) {
+    const dt = new Date(base + i * 864e5), h = hijri(dt), k = h.m + '-' + h.d, iso = dt.toISOString().slice(0, 10);
+    if (EV[k]) out.push({ judul: EV[k][0], tanggal: iso, jenis: 'Hari Besar Islam', keterangan: EV[k][1] + ' · ' + tip, auto: 'islam' });
+    else if (h.d === 13 && h.m !== 12) out.push({ judul: 'Puasa Ayyamul Bidh', tanggal: iso, jenis: 'Puasa Sunnah', keterangan: '13, 14, 15 ' + HB[h.m - 1] + ' · ' + tip, auto: 'islam' });
+  }
+  out.push({ judul: 'Puasa Senin dan Kamis', jenis: 'rutin', hari: 'Setiap Senin dan Kamis', keterangan: 'Puasa sunnah mingguan', auto: 'islam' });
+  out.push({ judul: 'Jumat berkah', jenis: 'rutin', hari: 'Setiap hari Jumat', keterangan: "Sunnah: mandi, membaca Surat Al-Kahfi, dan memperbanyak sholawat", auto: 'islam' });
+  return out;
+}
+async function placeInfo() {   // negara & provinsi untuk wilayah saat ini (disimpan sekali)
+  if (LOC.country) return;
+  try {
+    const c = new AbortController(); setTimeout(() => c.abort(), 6000);
+    const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${LOC.lat}&longitude=${LOC.lng}&localityLanguage=id`, { signal: c.signal });
+    const j = await r.json(); locSave({ ...LOC, country: j.countryName || '', admin: j.principalSubdivision || '' });
+  } catch { }
+}
+let autoBusy = false;
+async function autoFill() {
+  if (autoBusy) return; autoBusy = true;
+  const btn = $('.aut'); if (btn) btn.disabled = true;
+  const ping = () => window.dispatchEvent(new Event('nawa-auto'));
+  try {
+    const A = autoGet();
+    if (!A.islam || Date.now() - (A.islamAt || 0) > 6048e5) { A.islam = islamEvents(); A.islamAt = Date.now(); autoSet(A); }
+    ping();
+    if (!navigator.onLine) return toast('Agenda Islami sudah diisi. Saran acara sekitar butuh internet');
+    if (!S.user) return toast('Agenda Islami sudah diisi');
+    const wil = String(LOC.name || '').trim();
+    if (!wil) return toast('Agenda Islami sudah diisi');
+    if (A.ai && A.ai.wil === wil && Date.now() - A.ai.at < 30 * 864e5) return toast('Data sudah diperbarui!');
+    toast('Mencari acara di sekitarmu…');
+    await placeInfo();
+    const { data, error } = await sb.functions.invoke('agenda-ai', { body: { wilayah: wil, negara: LOC.country || '', provinsi: LOC.admin || '', lat: LOC.lat, lng: LOC.lng } });
+    if (error || !data || data.error) return toast('Agenda Islami sudah diisi. Saran acara sekitar belum tersedia saat ini');
+    const items = Array.isArray(data.items) ? data.items : [];
+    if (data.limited && !items.length) return toast('Saran acara sekitar belum tersedia untuk wilayah ini. Coba lagi bulan depan');
+    const B = autoGet(); B.ai = { wil, at: data.at ? Date.parse(data.at) || Date.now() : Date.now(), items }; autoSet(B); ping();
+    toast(data.cached ? 'Data sudah diperbarui!' : items.length ? 'Agenda sekitar sudah diisi' : 'Belum ada acara yang ditemukan di sekitarmu');
+  } catch { toast('Belum berhasil. Coba lagi saat online.'); }
+  finally { autoBusy = false; const b = $('.aut'); if (b) b.disabled = false; }
+}
 
 /* ---------- Adzan & notifikasi waktu sholat ---------- */
 const ADZ_N = [['subuh', 'Subuh'], ['dzuhur', 'Dzuhur'], ['ashar', 'Ashar'], ['maghrib', 'Maghrib'], ['isya', 'Isya']];

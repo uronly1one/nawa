@@ -231,3 +231,8 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v7.4 (25 Des 2026)
 - Info Aplikasi (!) bergaya baru: ikon, nama, versi, info update, Developed by Eson Studio; tombol (?) di kiri atas membuka Bantuan (daftar fitur Nawa + Qalbu/Sukaku/Amtsilati) dan menutup popup info. Pemanasan diam-diam 3 app pendamping saat online (seminggu sekali) agar mode offlinenya tersimpan. Tidak ada SQL.
+
+## v7.5 (25 Des 2026)
+- Agenda: tombol "Isi otomatis" (kanan judul). Mengisi hari besar Islam (dihitung di HP, gratis) + saran acara sekitar lewat edge function agenda-ai (Tavily + Gemini, simpanan 30 hari per wilayah, batas kuota). Hasil otomatis hanya tampil di HP pemakai, tidak masuk database agenda.
+- Bahasa: Profil > Bahasa. Indonesia (bawaan), English (lang-en.js, dimuat hanya bila dipilih), dan bahasa lain lewat widget Google Terjemahan.
+- Butuh: update-v7.5.sql dan fungsi agenda-ai (agenda-ai.ts) dengan secret TAVILY_API_KEY dan GEMINI_API_KEY. Tanpa itu, tombol tetap jalan untuk hari besar Islam.
