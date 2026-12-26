@@ -1046,20 +1046,25 @@ function openItem(r, src) {
   else if (r.isi) body = `<p class="txt">${esc(r.isi)}</p>`;
   if (!bacaan && u) {
     if (k.k === 'yt') body += ytHtml(k.id);
-    else if (r.kategori === 'audio' && k.k === 'drive') body += `<div class="drva"><audio controls preload="metadata" src="https://drive.google.com/uc?export=download&id=${esc(k.id)}"></audio></div>`;
+    else if (r.kategori === 'audio' && k.k === 'drive') body += `<div class="drva"><audio controls preload="metadata"></audio></div>`;
     else if (r.kategori === 'audio') body += `<audio controls preload="none" src="${esc(k.u)}"></audio>`;
     else body += `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Buka ${esc(r.kategori)}</a>`;
   }
   const m = modal(`<h3>${esc(r.judul)}</h3>${body || '<p class="mu">Belum ada isi.</p>'}`);
   const yv = $('.vid[data-a^="yt:"]', m.el); if (yv) yv.onclick = () => playYt(yv, k.id);
-  // Audio Google Drive: diputar langsung di Nawa; bila Drive menolak, pakai pemutar Drive di dalam popup (tanpa pindah halaman)
+  // Audio Google Drive: coba beberapa alamat unduhan langsung (pemutar bawaan yang simpel); bila semua ditolak Drive, pakai pemutar Drive di popup
   const da = $('.drva audio', m.el);
   if (da) {
-    let done = false;
-    const fb = () => { if (done) return; done = true; const w = da.parentNode; w.innerHTML = `<iframe src="https://drive.google.com/file/d/${k.id}/preview" title="Audio" allow="autoplay" style="width:100%;height:210px;border:0;border-radius:14px"></iframe>`; };
-    da.addEventListener('loadedmetadata', () => { done = true; });
-    da.addEventListener('error', fb);
-    setTimeout(() => { if (!done && da.readyState < 1) fb(); }, 7000);
+    const id = k.id, SRC = [`https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`, `https://drive.google.com/uc?export=download&id=${id}`, `https://docs.google.com/uc?export=download&id=${id}`];
+    let i = 0, ok = false, tm = 0;
+    const next = () => {
+      if (ok) return; clearTimeout(tm);
+      if (i >= SRC.length) { if (da.parentNode) da.parentNode.innerHTML = `<iframe src="https://drive.google.com/file/d/${id}/preview" title="Audio" allow="autoplay" style="width:100%;height:210px;border:0;border-radius:14px"></iframe>`; return; }
+      da.src = SRC[i++]; da.load(); tm = setTimeout(() => { if (!ok && da.readyState < 1) next(); }, 5000);
+    };
+    da.addEventListener('loadedmetadata', () => { ok = true; clearTimeout(tm); });
+    da.addEventListener('error', next);
+    next();
   }
 }
 

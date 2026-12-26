@@ -245,3 +245,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v7.7 (26 Des 2026)
 - Audio dari Google Drive diputar langsung di popup Nawa (pemutar bawaan); jika Drive menolak, otomatis memakai pemutar Drive di dalam popup. Tanpa SQL.
+
+## v7.8 (26 Des 2026)
+- Audio Google Drive: mencoba 3 alamat unduhan langsung agar tampil dengan pemutar bawaan yang simpel; pemutar Drive hanya cadangan terakhir. Tanpa SQL.
