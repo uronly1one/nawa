@@ -236,3 +236,9 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 - Agenda: tombol "Isi otomatis" (kanan judul). Mengisi hari besar Islam (dihitung di HP, gratis) + saran acara sekitar lewat edge function agenda-ai (Tavily + Gemini, simpanan 30 hari per wilayah, batas kuota). Hasil otomatis hanya tampil di HP pemakai, tidak masuk database agenda.
 - Bahasa: Profil > Bahasa. Indonesia (bawaan), English (lang-en.js, dimuat hanya bila dipilih), dan bahasa lain lewat widget Google Terjemahan.
 - Butuh: update-v7.5.sql dan fungsi agenda-ai (agenda-ai.ts) dengan secret TAVILY_API_KEY dan GEMINI_API_KEY. Tanpa itu, tombol tetap jalan untuk hari besar Islam.
+
+## v7.6 (26 Des 2026)
+- Dihapus: fitur Pesan Acara dan Program (tab Komunitas kini Chat, User (admin), Buletin). Tabel database lama dibiarkan, tidak perlu SQL.
+- YouTube Short (tautan /shorts/) di Buletin tampil vertikal 9:16 dan bisa diputar langsung. Postingan Short yang lama: hapus lalu posting ulang dengan tautan Short.
+- Galeri: kolom foto menerima tautan foto (alamat gambar langsung / Google Drive) ATAU kode embed Instagram (atau tautan postingan Instagram). Instagram tampil lewat embed resmi.
+- Tanpa SQL.

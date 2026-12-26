@@ -69,7 +69,7 @@ const app = $('#app');
 
 /* ---------- Offline: simpan data terakhir di HP ---------- */
 const LSK = 'nawa_c_', ME = 'nawa_me';
-const PERSIST = ['pengumuman', 'agenda', 'pustaka', 'kelompok', 'galeri', 'program', 'donasi', 'laporan', 'usulan'];
+const PERSIST = ['pengumuman', 'agenda', 'pustaka', 'kelompok', 'galeri', 'donasi', 'laporan'];
 const lsRead = k => { try { return JSON.parse(localStorage.getItem(LSK + k)); } catch { return null; } };
 const lsSave = (k, v) => { try { localStorage.setItem(LSK + k, JSON.stringify(v)); } catch { } };
 const lsMe = () => { try { return JSON.parse(localStorage.getItem(ME)); } catch { return null; } };
@@ -245,7 +245,7 @@ const HELP = [
     'Adzan dan notifikasi waktu sholat: Profil > Adzan.',
     'Agenda: lihat agenda dari admin, dan catat agenda pribadimu sendiri (hanya kamu yang melihatnya). Tombol "Isi otomatis" menambahkan hari besar Islam dan saran acara di sekitarmu.',
     'Pustaka: Ebook, Audio, dan Galeri.',
-    'Komunitas: Chat (pesan hilang otomatis setelah 24 jam), Pesan Acara, dan Buletin.',
+    'Komunitas: Chat (pesan hilang otomatis setelah 24 jam) dan Buletin (kabar, foto, dan video dari admin).',
     'Support: Dukungan, Visible, dan Laporan kegiatan.',
     'Profil: pilih mode Otomatis/Terang/Gelap, 5 tema (Pastel, Milky, Noir, Circuit, Retrobit), dan bahasa.',
     'Ikon lonceng di Beranda mengaktifkan notifikasi. Nawa bisa dibuka tanpa internet, dan tampil rapi di tablet atau laptop.'
@@ -426,11 +426,11 @@ function openApp(key, src, opt) {
 // Ringkasan Kebijakan Privasi (popup mini) + tautan ke halaman lengkap
 function privacyPop() {
   const m = modal(`<h3>Kebijakan Privasi</h3><div class="pvl">
-    <p><b>Data yang disimpan.</b> Nama, nomor WhatsApp, foto profil, serta aktivitasmu di aplikasi (suka, komentar, pesan acara), dan agenda pribadi yang kamu buat (hanya terlihat olehmu). Perangkat untuk notifikasi hanya bila kamu mengaktifkannya. Lokasi HP hanya dipakai bila kamu memilihnya untuk jadwal sholat dan tersimpan di HP-mu; bila kamu mengaktifkan notifikasi waktu sholat, lokasi dibulatkan (sekitar 11 km) dan disimpan di server untuk mengirim pengingat.</p>
+    <p><b>Data yang disimpan.</b> Nama, nomor WhatsApp, foto profil, serta aktivitasmu di aplikasi (suka dan komentar), dan agenda pribadi yang kamu buat (hanya terlihat olehmu). Perangkat untuk notifikasi hanya bila kamu mengaktifkannya. Lokasi HP hanya dipakai bila kamu memilihnya untuk jadwal sholat dan tersimpan di HP-mu; bila kamu mengaktifkan notifikasi waktu sholat, lokasi dibulatkan (sekitar 11 km) dan disimpan di server untuk mengirim pengingat.</p>
     <p><b>Untuk apa.</b> Mengenali anggota, mengirim kode OTP login lewat WhatsApp, dan menjalankan fitur komunitas.</p>
-    <p><b>Siapa yang melihat.</b> Nama dan foto tampil pada komentar dan pesan acara. Admin dapat melihat nama, nomor WhatsApp, foto, dan tanggal daftar. Data tidak dijual dan tidak dipakai untuk iklan.</p>
-    <p><b>Layanan pihak ketiga.</b> Penyimpanan data di Supabase dan pengiriman pesan WhatsApp untuk OTP. Konten dari YouTube, TikTok, atau Google Drive dimuat dari situs masing-masing saat kamu membukanya.</p>
-    <p><b>Hapus kapan saja.</b> Menu Profil → Hapus Akun menghapus akun beserta komentar, suka, dan pesan acaramu secara permanen.</p></div>
+    <p><b>Siapa yang melihat.</b> Nama dan foto tampil pada komentar. Admin dapat melihat nama, nomor WhatsApp, foto, dan tanggal daftar. Data tidak dijual dan tidak dipakai untuk iklan.</p>
+    <p><b>Layanan pihak ketiga.</b> Penyimpanan data di Supabase dan pengiriman pesan WhatsApp untuk OTP. Konten dari YouTube, TikTok, Instagram, atau Google Drive dimuat dari situs masing-masing saat kamu membukanya.</p>
+    <p><b>Hapus kapan saja.</b> Menu Profil → Hapus Akun menghapus akun beserta komentar dan sukamu secara permanen.</p></div>
     <a class="btn" href="privasi.html" target="_blank" rel="noopener">Baca selengkapnya</a>`);
   return m;
 }
@@ -532,7 +532,7 @@ function go(r, arg, still, fromPop) {
   if (!S.user && LOCKED.includes(r)) { needLogin({ r, arg }); return; }
   const prev = ORDER.indexOf(S.route), st = main.scrollTop;
   const was = S.route;
-  S.route = r; S.arg = arg ?? (r === 'komunitas' ? (isWide() ? 'usulan' : 'chat') : DEF[r]) ?? null;
+  S.route = r; S.arg = arg ?? (r === 'komunitas' ? (isWide() ? 'program' : 'chat') : DEF[r]) ?? null;
   $$('.bot button').forEach(b => b.classList.toggle('on', b.dataset.r === r));
   const ix = NAV.findIndex(n => n[0] === r), ind = $('.ind');
   if (ind) { ind.style.opacity = ix < 0 ? 0 : 1; ind.style.transform = `translateX(${Math.max(ix, 0) * 100}%)`; const L = ix === 0, R = ix === NAV.length - 1; ind.style.setProperty('--sx', L ? '12px' : R ? '-12px' : '0px'); ind.style.setProperty('--cl', L ? '8px' : '0px'); ind.style.setProperty('--cr', R ? '8px' : '0px'); }
@@ -583,12 +583,7 @@ const T = {
     { k: 'judul', l: 'Judul', req: 1 }, { k: 'kategori', l: 'Kategori', t: 'select', o: ['ebook', 'audio'] },
     { k: 'isi', l: 'Teks bacaan (mis. teks sholawat, boleh kosong bila ada tautan)', t: 'textarea' }, { k: 'url', l: 'Tautan ebook (PDF) atau audio, dari situs mana saja', t: 'link' }] },
   kelompok: { label: 'Kelompok', fields: [{ k: 'nama', l: 'Nama kelompok', req: 1 }, { k: 'info', l: 'Info', t: 'textarea' }, { k: 'kontak', l: 'Kontak' }] },
-  galeri: { label: 'Foto', fields: [{ k: 'judul', l: 'Keterangan' }, { k: 'foto_url', l: 'Tautan foto, dari situs mana saja', t: 'link', img: 1, req: 1 }] },
-  usulan: { label: 'Pesan Acara', title: 'Pesan Acara', btn: 'Pesan', fields: [
-    { k: 'pemohon', l: 'Nama Pemohon', req: 1 }, { k: 'judul', l: 'Nama Acara', req: 1 }, { k: 'tempat', l: 'Nama Tempat', req: 1 },
-    { k: 'jenis', l: 'Jenis Acara', t: 'select', o: ['Sholawatan Bersama', 'Khataman', 'Undangan Khusus'] },
-    { k: 'isi', l: 'Catatan (boleh kosong)', t: 'textarea' }] },
-  program: { label: 'Program', fields: [{ k: 'judul', l: 'Nama program', req: 1 }, { k: 'keterangan', l: 'Keterangan', t: 'textarea' }, { k: 'status', l: 'Status (mis. Berjalan / Selesai)' }] },
+  galeri: { label: 'Foto', fields: [{ k: 'judul', l: 'Keterangan' }, { k: 'foto_url', l: 'Tautan foto, atau kode embed Instagram', t: 'linkig', img: 1, req: 1 }] },
   donasi: { label: 'Kanal Infaq', fields: [{ k: 'nama_kanal', l: 'Nama kanal (mis. BRI, DANA)', req: 1 }, { k: 'nomor', l: 'Nomor rekening / HP' }, { k: 'atas_nama', l: 'Atas nama' }, { k: 'keterangan', l: 'Keterangan', t: 'textarea' }] },
   laporan: { label: 'Laporan', fields: [{ k: 'judul', l: 'Judul', req: 1 }, { k: 'tanggal', l: 'Tanggal', t: 'date' }, { k: 'isi', l: 'Isi laporan', t: 'textarea' }] }
 };
@@ -597,6 +592,7 @@ function fld(f, v = '') {
   const r = f.req ? 'required' : '';
   if (f.t === 'textarea') return `<label class="fld"><span>${f.l}</span><textarea name="${f.k}" rows="4" ${r}>${esc(v)}</textarea></label>`;
   if (f.t === 'select') return `<label class="fld"><span>${f.l}</span><select name="${f.k}">${f.o.map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`;
+  if (f.t === 'linkig') return `<label class="fld"><span>${f.l}</span><textarea name="${f.k}" rows="4" autocomplete="off" placeholder="https://… (alamat foto) atau tempel kode embed dari Instagram" ${r}>${esc(v)}</textarea><small class="mu">Instagram: ketuk titik tiga di postingan, pilih Sematkan (Embed), lalu Salin kode.</small></label>`;
   if (f.t === 'link') return `<label class="fld"><span>${f.l}</span><input name="${f.k}" value="${esc(v)}" inputmode="url" autocomplete="off" placeholder="https://…" ${r}></label>`;
   return `<label class="fld"><span>${f.l}</span><input name="${f.k}" type="${f.t || 'text'}" value="${esc(v)}" ${r}${f.k === 'pemohon' ? ' readonly tabindex="-1"' : ''}></label>`;
 }
@@ -611,7 +607,7 @@ const EXT = { img: /\.(jpe?g|png|gif|webp|avif|bmp|svg)$/i, vid: /\.(mp4|webm|m4
 function mediaKind(url) {
   let x; try { x = new URL(url); } catch { return { k: 'link', u: url }; }
   const h = x.hostname.replace(/^(www\.|m\.)/, '');
-  const yt = ytId(url); if (yt) return { k: 'yt', id: yt, u: url };
+  const yt = ytId(url); if (yt) return { k: 'yt', id: yt, u: url, s: /^\/shorts\//.test(x.pathname) };
   if (h === 'tiktok.com') { const m = x.pathname.match(/\/video\/(\d{8,25})/); if (m) return { k: 'tt', id: m[1], u: url }; }
   if (h === 'drive.google.com') {
     const m = x.pathname.match(/\/file\/d\/([\w-]+)/), id = m ? m[1] : (/^\/(open|uc)$/.test(x.pathname) ? x.searchParams.get('id') : null);
@@ -625,6 +621,19 @@ function mediaKind(url) {
 }
 // Tautan gambar: tautan berbagi Google Drive diubah jadi tautan gambar langsung
 const imgUrl = u => { const k = mediaKind(u); return k.k === 'drive' ? `https://lh3.googleusercontent.com/d/${k.id}` : k.u; };
+// Instagram: terima tautan postingan ATAU kode embed (blockquote), simpan sebagai tautan tetap
+const igOf = t => {
+  const m = /instagram\.com\/(?:[\w.]+\/)?(p|reels?|tv)\/([\w-]{5,})/i.exec(t || ''); if (!m) return null;
+  const ty = /^reel/i.test(m[1]) ? 'reel' : m[1].toLowerCase();
+  return { code: m[2], link: `https://www.instagram.com/${ty}/${m[2]}/` };
+};
+const igHtml = r => { const g = igOf(r.foto_url); return `<figure class="ig"><iframe loading="lazy" src="${esc(g.link)}embed/" title="Instagram" scrolling="no" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>${r.judul ? `<figcaption>${esc(r.judul)}</figcaption>` : ''}${admBtns('galeri', r)}</figure>`; };
+addEventListener('message', e => {
+  if (e.origin !== 'https://www.instagram.com') return;
+  let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch { return; }
+  const h = d && d.type === 'MEASURE' && d.details && +d.details.height; if (!h) return;
+  for (const f of document.querySelectorAll('.gal figure.ig iframe')) if (f.contentWindow === e.source) f.style.height = Math.min(1400, Math.max(200, Math.ceil(h))) + 'px';
+});
 const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
 // Popup kecil: tempel satu tautan gambar (banner, QRIS)
 function askUrl(title, hint, cur, ok) {
@@ -639,7 +648,7 @@ function askUrl(title, hint, cur, ok) {
 function editor(tb, row) {
   if (needNet()) return;
   const c = T[tb];
-  const pre = f => tb === 'pustaka' && f.k === 'kategori' && S.arg === 'audio' ? 'audio' : tb === 'usulan' && f.k === 'pemohon' ? myName() : '';
+  const pre = f => tb === 'pustaka' && f.k === 'kategori' && S.arg === 'audio' ? 'audio' : '';
   const m = modal(`<h3>${c.title || (row ? 'Ubah' : 'Tambah') + ' ' + c.label}</h3><form>${c.fields.map(f => fld(f, row?.[f.k] ?? pre(f))).join('')}<button class="btn">${c.btn || 'Simpan'}</button></form>`);
   $('form', m.el).onsubmit = async e => {
     e.preventDefault(); const b = $('.btn', m.el); b.disabled = true;
@@ -647,26 +656,19 @@ function editor(tb, row) {
       const fd = new FormData(e.target), o = {};
       for (const f of c.fields) {
         let v = (fd.get(f.k) || '').toString().trim() || null;
+        if (f.t === 'linkig' && v) { const g = igOf(v); if (g) v = g.link; else { const x = normUrl(v); if (!x) throw new Error('Tautan atau kode embed tidak valid'); v = imgUrl(x); } }
         if (f.t === 'link' && v) { const x = normUrl(v); if (!x) throw new Error('Tautan tidak valid'); v = f.img ? imgUrl(x) : x; }
         if (f.req && !v) throw new Error(`${f.l} wajib diisi`);
         o[f.k] = v;
       }
       if (tb === 'agenda' && !row) { o.user_id = S.user.id; o.pembuat = myName() || 'Pengguna'; o.umum = !!S.admin; }
-      if (tb === 'usulan' && !row) { o.pemohon = myName(); o.user_id = S.user.id; o.nama = S.profile?.nama || 'Admin'; o.foto_url = S.profile?.foto_url || null; o.status = S.admin ? 'disetujui' : 'menunggu'; }
       const { error } = row ? await sb.from(tb).update(o).eq('id', row.id) : await sb.from(tb).insert(o);
       if (error) throw error;
-      m.close(); toast(tb === 'usulan' && !row && !S.admin ? 'Pesanan terkirim. Menunggu persetujuan admin' : tb === 'agenda' && !row && !S.admin ? 'Agenda tersimpan. Hanya kamu yang melihatnya' : 'Tersimpan'); refresh();
+      m.close(); toast(tb === 'agenda' && !row && !S.admin ? 'Agenda tersimpan. Hanya kamu yang melihatnya' : 'Tersimpan'); refresh();
     } catch (err) { toast(msg(err)); b.disabled = false; b.textContent = c.btn || 'Simpan'; }
   };
 }
 
-async function setUsulan(id, status) {
-  if (needNet()) return;
-  const { error } = await sb.from('usulan').update({ status }).eq('id', id);
-  if (error) return toast(msg(error));
-  const r = (cache.usulan || []).find(x => x.id === id); if (r) r.status = status;
-  toast(status === 'disetujui' ? 'Pesanan disetujui' : 'Pesanan ditolak'); refresh();
-}
 
 /* ---------- Aksi (event delegation) ---------- */
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const t = modals[modals.length - 1]; if (t && t.dismissable) t.close(); });
@@ -680,8 +682,6 @@ function onAction(e) {
   const [a, x, y] = t.dataset.a.split(':');
   if (a === 'go') go(x, y || undefined);
   else if (a === 'arg') go(S.route, x);
-  else if (a === 'appr') setUsulan(y, 'disetujui');
-  else if (a === 'rej') confirmBox('Tolak pesanan ini?', () => setUsulan(y, 'ditolak'), 'Tolak');
   else if (a === 'add') editor(x);
   else if (a === 'ed') editor(x, ROWS[x + ':' + y]);
   else if (a === 'del') confirmBox('Hapus item ini?', async () => {
@@ -1012,7 +1012,7 @@ V.pustaka = el => {
     const list = q ? rows.filter(r => hit([r.judul], q)) : rows;
     const d0 = first ? 45 : 0; first = false;
     ls.className = 'pad';
-    ls.innerHTML = list.length ? `<div class="gal">${list.map((r, i) => `<figure style="animation-delay:${Math.min(i, 8) * d0}ms"><img loading="lazy" src="${esc(r.foto_url)}" alt="" data-fb="g" data-a="img:${r.id}">${r.judul ? `<figcaption>${esc(r.judul)}</figcaption>` : ''}${admBtns('galeri', r)}</figure>`).join('')}</div>` : `<div class="empty">${q ? 'Foto tidak ditemukan' : 'Belum ada foto'}</div>`;
+    ls.innerHTML = list.length ? `<div class="gal">${list.map((r, i) => igOf(r.foto_url) ? igHtml(r) : `<figure style="animation-delay:${Math.min(i, 8) * d0}ms"><img loading="lazy" src="${esc(r.foto_url)}" alt="" data-fb="g" data-a="img:${r.id}">${r.judul ? `<figcaption>${esc(r.judul)}</figcaption>` : ''}${admBtns('galeri', r)}</figure>`).join('')}</div>` : `<div class="empty">${q ? 'Foto tidak ditemukan' : 'Belum ada foto'}</div>`;
   };
   const drawP = () => {
     const ls = $('#ls', el); if (!ls) return;
@@ -1055,42 +1055,25 @@ function openItem(r, src) {
 
 V.komunitas = el => {
   const wide = isWide(); let cur = S.arg;
-  if (wide && cur === 'chat') cur = 'usulan';
-  if (cur === 'user' && !S.admin) cur = wide ? 'usulan' : 'chat';
-  const tabs = [...(wide ? [] : [['chat', 'Chat']]), ...(S.admin ? [['user', 'User']] : []), ['usulan', 'Pesan Acara'], ['program', 'Buletin']];
+  if (wide && cur === 'chat') cur = 'program';
+  if (cur === 'user' && !S.admin) cur = wide ? 'program' : 'chat';
+  if (cur === 'usulan') cur = wide ? 'program' : 'chat';
+  const tabs = [...(wide ? [] : [['chat', 'Chat']]), ...(S.admin ? [['user', 'User']] : []), ['program', 'Buletin']];
   if (!wide && cur === 'chat') el.dataset.ct = 1;
-  el.innerHTML = `<div class="kl">` + head('Komunitas', wide ? 'Pesan acara dan buletin' : 'Chat, pesan acara, dan buletin') + seg(tabs, cur) + (cur === 'user' && S.admin ? sbar('Cari user…') : '') +
+  el.innerHTML = `<div class="kl">` + head('Komunitas', wide ? 'Buletin jama\'ah' : 'Chat dan buletin') + seg(tabs, cur) + (cur === 'user' && S.admin ? sbar('Cari user…') : '') +
     (cur === 'program'
-      ? `<div class="pad"><div class="sec-row"><h2 class="sec">Kabar Jama'ah</h2>${S.admin ? `<button class="mini" data-a="post">${ic('plus', 14)} Postingan</button>` : ''}</div><div class="feed" id="feed">${FSK}</div>
-         <div class="sec-row" style="margin-top:22px"><h2 class="sec">Program</h2>${S.admin ? `<button class="mini" data-a="add:program">${ic('plus', 14)} Program</button>` : ''}</div></div>`
+      ? `<div class="pad"><div class="sec-row"><h2 class="sec">Kabar Jama'ah</h2>${S.admin ? `<button class="mini" data-a="post">${ic('plus', 14)} Postingan</button>` : ''}</div><div class="feed" id="feed">${FSK}</div></div>`
       : '') +
-    (cur === 'chat' ? '' : `<div class="pad stg" id="ls">${SK}</div>`) + (cur === 'usulan' ? `<button class="fab" data-a="add:usulan" aria-label="Pesan acara">${ic('plus', 26)}</button>` : '') + `</div>` + chatHtml();
+    (cur === 'chat' || cur === 'program' ? '' : `<div class="pad stg" id="ls">${SK}</div>`) + `</div>` + chatHtml();
   chatInit(el);
   if (cur === 'chat') return;
-  if (cur === 'program') loadFeed();
+  if (cur === 'program') { loadFeed(); return; }
   if (cur === 'user') {
     if (S.admin) $('#q', el).oninput = renderUsers;
     if (S.admin) load('profiles', (rows, err) => { const ls = $('#ls', el); if (err && ls) ls.innerHTML = `<div class="empty">Gagal memuat.<br>${esc(msg(err))}</div>`; else renderUsers(); });
     else renderUsers();
     return;
   }
-  load(cur, (rows, err) => {
-    const ls = $('#ls', el); if (!ls) return;
-    if (cur === 'usulan') {
-      const list = rows && S.admin ? [...rows].sort((x, y) => (y.status === 'menunggu') - (x.status === 'menunggu')) : rows;
-      fill(ls, cur, list, err, r => {
-        const mine = r.user_id === S.user.id, st = r.status || 'disetujui', nm = r.pemohon || r.nama || 'Anggota';
-        const av = r.foto_url ? `<img src="${esc(r.foto_url)}" alt="">` : esc(nm[0].toUpperCase());
-        const chip = st === 'menunggu' ? '<span class="stc w">Menunggu persetujuan</span>' : st === 'ditolak' ? '<span class="stc x">Ditolak</span>' : '';
-        const del = S.admin ? `<div class="adm"><button class="dl" data-a="del:usulan:${r.id}" aria-label="Hapus">${ic('trash', 18)}</button></div>` : '';
-        const act = S.admin && st === 'menunggu' ? `<div class="aprow"><button class="btn sm" data-a="appr:usulan:${r.id}">Setujui</button><button class="btn ghost sm" data-a="rej:usulan:${r.id}">Tolak</button></div>` : '';
-        return `<div class="card uc"><div class="uh"><div class="uav">${av}</div><div class="bd"><b>${esc(nm)}</b>${chip || ''}</div>${del}</div>
-          <b class="ut">${esc(r.judul)}</b>
-          <small>${esc(r.jenis || 'Acara')}${r.tempat ? ' · ' + esc(r.tempat) : ''}</small>${r.isi ? `<small class="ucn">${esc(r.isi)}</small>` : ''}${act}</div>`;
-      }, 'Belum ada pesanan acara. Ketuk + untuk memesan');
-    }
-    else fill(ls, cur, rows, err, r => `<div class="card row"><div class="dt">${ic('heart', 24)}</div><div class="bd"><b>${esc(r.judul)}</b>${r.status ? `<small>Status: ${esc(r.status)}</small>` : ''}${r.keterangan ? `<small>${esc(r.keterangan)}</small>` : ''}</div>${admBtns(cur, r)}</div>`, 'Belum ada program');
-  });
 };
 
 /* ---------- Chat jama'ah (v6.4): hanya foto bulat; ketuk foto = info singkat ---------- */
@@ -1367,7 +1350,7 @@ function ytId(u) {
   } catch { return null; }
 }
 const ytThumb = id => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-const ytHtml = id => `<div class="vid" data-a="yt:${esc(id)}" role="button" aria-label="Putar video"><img loading="lazy" src="${ytThumb(esc(id))}" alt=""><span class="play"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></div>`;
+const ytHtml = (id, sh) => `<div class="vid${sh ? ' short' : ''}" data-a="yt:${esc(id)}" role="button" aria-label="Putar video"><img loading="lazy" src="${ytThumb(esc(id))}" alt=""><span class="play"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></div>`;
 function playYt(t, id) {
   if (!/^[\w-]{11}$/.test(id)) return;
   t.removeAttribute('data-a');
@@ -1380,7 +1363,7 @@ function mediaHtml(p) {
   const u = p.media_url;
   if (u && /^https?:/i.test(u)) {
     const k = mediaKind(u);
-    if (k.k === 'yt') return ytHtml(k.id);
+    if (k.k === 'yt') return ytHtml(k.id, k.s);
     if (k.k === 'img') return `<img class="pimg" loading="lazy" src="${esc(k.u)}" alt="" data-fb="post">`;
     if (k.k === 'vid') return `<video class="pvid" controls preload="metadata" playsinline src="${esc(k.u)}"></video>`;
     if (k.k === 'aud') return `<audio class="paud" controls preload="none" src="${esc(k.u)}"></audio>`;
@@ -1458,13 +1441,13 @@ function composePost() {
     <label class="fld"><span>Tautan konten (opsional)</span><input name="u" inputmode="url" autocomplete="off" placeholder="https://… foto, video, YouTube, TikTok, Drive, dll."></label>
     <div class="pv" id="pv"></div><small class="mu" id="pvn" style="display:block;margin-bottom:10px"></small>
     <button class="btn">Posting</button></form>`);
-  const NM = { yt: 'Video YouTube', tt: 'Video TikTok', drive: 'Google Drive', img: 'Foto', vid: 'Video', aud: 'Audio', pdf: 'Dokumen PDF', link: 'Tautan biasa (tampil sebagai kartu)' };
+  const NM = { yt: 'Video YouTube', ys: 'YouTube Short (tampil vertikal)', tt: 'Video TikTok', drive: 'Google Drive', img: 'Foto', vid: 'Video', aud: 'Audio', pdf: 'Dokumen PDF', link: 'Tautan biasa (tampil sebagai kartu)' };
   let tm = 0;
   const showPv = () => {
     const x = normUrl($('[name=u]', m.el).value), pv = $('#pv', m.el), nn = $('#pvn', m.el);
     if (!x) { pv.innerHTML = ''; nn.textContent = ''; return; }
-    const k = mediaKind(x); nn.textContent = 'Terdeteksi: ' + NM[k.k];
-    pv.innerHTML = k.k === 'yt' ? `<img src="${ytThumb(k.id)}" alt="">` : k.k === 'img' ? `<img src="${esc(k.u)}" alt="" data-fb="g">` : '';
+    const k = mediaKind(x); nn.textContent = 'Terdeteksi: ' + NM[k.k === 'yt' && k.s ? 'ys' : k.k];
+    pv.innerHTML = k.k === 'yt' ? `<img style="${k.s ? 'max-height:240px;width:auto;margin:0 auto;display:block' : ''}" src="${ytThumb(k.id)}" alt="">` : k.k === 'img' ? `<img src="${esc(k.u)}" alt="" data-fb="g">` : '';
   };
   $('[name=u]', m.el).addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(showPv, 350); });
   $('form', m.el).onsubmit = async e => {
@@ -1475,7 +1458,7 @@ function composePost() {
     const btn = $('form>.btn', m.el); btn.disabled = true; btn.textContent = 'Memposting…';
     try {
       const row = { isi: isi || null };
-      if (x) { const k = mediaKind(x); if (k.k === 'yt') row.youtube_id = k.id; else row.media_url = k.u; }
+      if (x) { const k = mediaKind(x); if (k.k === 'yt' && !k.s) row.youtube_id = k.id; else row.media_url = k.u; }
       const { error } = await sb.from('posts').insert(row);
       if (error) throw error;
       m.close(); toast('Terposting');
@@ -1549,7 +1532,7 @@ async function changePhoto() {
 function deleteAccount() {
   if (needNet() || !S.profile) return;
   const nama = (S.profile.nama || '').trim();
-  const m1 = modal(`<h3>Hapus akun?</h3><p>Akunmu akan dihapus <b>permanen</b>: profil, foto, komentar, suka, dan pesan acaramu ikut terhapus. Tindakan ini tidak bisa dibatalkan.</p>
+  const m1 = modal(`<h3>Hapus akun?</h3><p>Akunmu akan dihapus <b>permanen</b>: profil, foto, komentar dan sukamu ikut terhapus. Tindakan ini tidak bisa dibatalkan.</p>
     <button class="btn dng" id="d1">Lanjutkan</button><button class="btn ghost" id="d0">Batal</button>`);
   $('#d0', m1.el).onclick = m1.close;
   $('#d1', m1.el).onclick = () => {

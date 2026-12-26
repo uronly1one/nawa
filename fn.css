@@ -514,3 +514,9 @@ body{top:0!important}
 .goog-te-gadget{font-size:13px;color:var(--mu)}
 .goog-te-gadget select{width:100%;padding:11px 12px;border-radius:14px;border:1px solid var(--bd);background:var(--sf2);color:var(--tx);font-size:15px;margin-top:6px}
 .goog-te-gadget .goog-te-gadget-simple{background:transparent!important;border:0!important;padding:0!important}
+
+/* v7.6 */
+.vid.short{aspect-ratio:9/16;max-height:72vh;width:min(100% - 24px,340px);margin-left:auto;margin-right:auto}
+.gal figure.ig{grid-column:1/-1;aspect-ratio:auto;background:#fff;display:flex;flex-direction:column;align-items:center}
+.gal figure.ig iframe{width:100%;max-width:440px;height:560px;border:0;display:block;background:#fff}
+.gal figure.ig figcaption{position:static;background:none;color:var(--tx);padding:8px 14px 12px;font-size:13px;align-self:stretch}
