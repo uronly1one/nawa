@@ -248,3 +248,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 
 ## v7.8 (26 Des 2026)
 - Audio Google Drive: mencoba 3 alamat unduhan langsung agar tampil dengan pemutar bawaan yang simpel; pemutar Drive hanya cadangan terakhir. Tanpa SQL.
+
+## v7.9 (26 Des 2026)
+- Audio kembali diunggah dari HP langsung ke Supabase (bucket media, maks. 50 MB), tanpa tautan; pemutar bawaan. Pemutar khusus Google Drive dicabut. Audio lama berbasis tautan Drive tetap tampil sebagai tombol buka; unggah ulang agar diputar di Nawa. Tanpa SQL.

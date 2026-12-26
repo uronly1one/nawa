@@ -581,7 +581,8 @@ const T = {
     { k: 'waktu', l: 'Jam' }, { k: 'lokasi', l: 'Lokasi' }, { k: 'keterangan', l: 'Keterangan', t: 'textarea' }] },
   pustaka: { label: 'Pustaka', fields: [
     { k: 'judul', l: 'Judul', req: 1 }, { k: 'kategori', l: 'Kategori', t: 'select', o: ['ebook', 'audio'] },
-    { k: 'isi', l: 'Teks bacaan (mis. teks sholawat, boleh kosong bila ada tautan)', t: 'textarea' }, { k: 'url', l: 'Tautan ebook (PDF) atau audio, dari situs mana saja', t: 'link' }] },
+    { k: 'isi', l: 'Teks bacaan (mis. teks sholawat, boleh kosong bila ada tautan)', t: 'textarea' }, { k: 'url', l: 'Tautan ebook (PDF), dari situs mana saja', t: 'link' }] },
+  audio: { label: 'Audio', fields: [{ k: 'judul', l: 'Judul', req: 1 }, { k: 'url', l: 'File audio dari HP (mp3, m4a, dll. maks. 50 MB)', t: 'audiofile' }] },
   kelompok: { label: 'Kelompok', fields: [{ k: 'nama', l: 'Nama kelompok', req: 1 }, { k: 'info', l: 'Info', t: 'textarea' }, { k: 'kontak', l: 'Kontak' }] },
   galeri: { label: 'Foto', fields: [{ k: 'judul', l: 'Keterangan' }, { k: 'foto_url', l: 'Tautan foto, atau kode embed Instagram', t: 'linkig', img: 1, req: 1 }] },
   donasi: { label: 'Kanal Infaq', fields: [{ k: 'nama_kanal', l: 'Nama kanal (mis. BRI, DANA)', req: 1 }, { k: 'nomor', l: 'Nomor rekening / HP' }, { k: 'atas_nama', l: 'Atas nama' }, { k: 'keterangan', l: 'Keterangan', t: 'textarea' }] },
@@ -590,6 +591,7 @@ const T = {
 const myName = () => S.admin ? 'Administrator' : (S.profile?.nama || '');
 function fld(f, v = '') {
   const r = f.req ? 'required' : '';
+  if (f.t === 'audiofile') return `<label class="fld"><span>${f.l}</span><input type="file" name="${f.k}__file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.opus" ${v ? '' : 'required'}>${v ? '<small class="mu">Kosongkan bila tidak ingin mengganti file.</small>' : ''}</label>`;
   if (f.t === 'textarea') return `<label class="fld"><span>${f.l}</span><textarea name="${f.k}" rows="4" ${r}>${esc(v)}</textarea></label>`;
   if (f.t === 'select') return `<label class="fld"><span>${f.l}</span><select name="${f.k}">${f.o.map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`;
   if (f.t === 'linkig') return `<label class="fld"><span>${f.l}</span><textarea name="${f.k}" rows="4" autocomplete="off" placeholder="https://… (alamat foto) atau tempel kode embed dari Instagram" ${r}>${esc(v)}</textarea><small class="mu">Instagram: ketuk titik tiga di postingan, pilih Sematkan (Embed), lalu Salin kode.</small></label>`;
@@ -647,7 +649,8 @@ function askUrl(title, hint, cur, ok) {
 }
 function editor(tb, row) {
   if (needNet()) return;
-  const c = T[tb];
+  const au = tb === 'pustaka' && (row ? row.kategori === 'audio' : S.arg === 'audio');
+  const c = au ? T.audio : T[tb];
   const pre = f => tb === 'pustaka' && f.k === 'kategori' && S.arg === 'audio' ? 'audio' : '';
   const m = modal(`<h3>${c.title || (row ? 'Ubah' : 'Tambah') + ' ' + c.label}</h3><form>${c.fields.map(f => fld(f, row?.[f.k] ?? pre(f))).join('')}<button class="btn">${c.btn || 'Simpan'}</button></form>`);
   $('form', m.el).onsubmit = async e => {
@@ -656,6 +659,21 @@ function editor(tb, row) {
       const fd = new FormData(e.target), o = {};
       for (const f of c.fields) {
         let v = (fd.get(f.k) || '').toString().trim() || null;
+        if (f.t === 'audiofile') {
+          const file = fd.get(f.k + '__file');
+          if (file && file.size) {
+            if (file.size > 50 * 1024 * 1024) throw new Error('File audio maksimal 50 MB');
+            if (file.type && !/^audio\//.test(file.type)) throw new Error('Pilih file audio');
+            b.textContent = 'Mengunggah…';
+            const path = Date.now() + '_' + (file.name || 'audio').replace(/[^\w.]+/g, '_');
+            const up = await sb.storage.from('media').upload(path, file, { contentType: file.type || 'audio/mpeg' });
+            if (up.error) throw up.error;
+            const nu = sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+            const old = row?.url && row.url.split('/media/')[1]; if (old) sb.storage.from('media').remove([decodeURIComponent(old.split('?')[0])]).catch(() => { });
+            v = nu;
+          } else v = row?.url || null;
+          o.kategori = 'audio';
+        }
         if (f.t === 'linkig' && v) { const g = igOf(v); if (g) v = g.link; else { const x = normUrl(v); if (!x) throw new Error('Tautan atau kode embed tidak valid'); v = imgUrl(x); } }
         if (f.t === 'link' && v) { const x = normUrl(v); if (!x) throw new Error('Tautan tidak valid'); v = f.img ? imgUrl(x) : x; }
         if (f.req && !v) throw new Error(`${f.l} wajib diisi`);
@@ -688,6 +706,7 @@ function onAction(e) {
     if (needNet()) return;
     const { error } = await sb.from(x).delete().eq('id', y);
     if (error) return toast(msg(error));
+    const dr = ROWS[x + ':' + y], dp = x === 'pustaka' && dr?.kategori === 'audio' && dr.url && dr.url.split('/media/')[1]; if (dp) sb.storage.from('media').remove([decodeURIComponent(dp.split('?')[0])]).catch(() => { });
     cache[x] = (cache[x] || []).filter(r => r.id !== y); toast('Dihapus'); refresh();
   });
   else if (a === 'usr') userInfo(ROWS['profiles:' + x]);
@@ -1046,26 +1065,11 @@ function openItem(r, src) {
   else if (r.isi) body = `<p class="txt">${esc(r.isi)}</p>`;
   if (!bacaan && u) {
     if (k.k === 'yt') body += ytHtml(k.id);
-    else if (r.kategori === 'audio' && k.k === 'drive') body += `<div class="drva"><audio controls preload="metadata"></audio></div>`;
     else if (r.kategori === 'audio') body += `<audio controls preload="none" src="${esc(k.u)}"></audio>`;
     else body += `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Buka ${esc(r.kategori)}</a>`;
   }
   const m = modal(`<h3>${esc(r.judul)}</h3>${body || '<p class="mu">Belum ada isi.</p>'}`);
   const yv = $('.vid[data-a^="yt:"]', m.el); if (yv) yv.onclick = () => playYt(yv, k.id);
-  // Audio Google Drive: coba beberapa alamat unduhan langsung (pemutar bawaan yang simpel); bila semua ditolak Drive, pakai pemutar Drive di popup
-  const da = $('.drva audio', m.el);
-  if (da) {
-    const id = k.id, SRC = [`https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`, `https://drive.google.com/uc?export=download&id=${id}`, `https://docs.google.com/uc?export=download&id=${id}`];
-    let i = 0, ok = false, tm = 0;
-    const next = () => {
-      if (ok) return; clearTimeout(tm);
-      if (i >= SRC.length) { if (da.parentNode) da.parentNode.innerHTML = `<iframe src="https://drive.google.com/file/d/${id}/preview" title="Audio" allow="autoplay" style="width:100%;height:210px;border:0;border-radius:14px"></iframe>`; return; }
-      da.src = SRC[i++]; da.load(); tm = setTimeout(() => { if (!ok && da.readyState < 1) next(); }, 5000);
-    };
-    da.addEventListener('loadedmetadata', () => { ok = true; clearTimeout(tm); });
-    da.addEventListener('error', next);
-    next();
-  }
 }
 
 V.komunitas = el => {

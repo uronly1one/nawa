@@ -6,6 +6,15 @@
 // =====================================================================
 window.NAWA_CHANGELOG = [
   {
+    v: '7.9', t: '26 Desember 2026',
+    add: [
+      'Peningkatan fitur'
+    ],
+    fix: [
+      'Perbaikan bug dan peningkatan performa'
+    ]
+  },
+  {
     v: '7.8', t: '26 Desember 2026',
     add: [
       'Peningkatan fitur'
