@@ -1046,11 +1046,21 @@ function openItem(r, src) {
   else if (r.isi) body = `<p class="txt">${esc(r.isi)}</p>`;
   if (!bacaan && u) {
     if (k.k === 'yt') body += ytHtml(k.id);
-    else if (r.kategori === 'audio' && k.k !== 'drive') body += `<audio controls preload="none" src="${esc(k.u)}"></audio>`;
+    else if (r.kategori === 'audio' && k.k === 'drive') body += `<div class="drva"><audio controls preload="metadata" src="https://drive.google.com/uc?export=download&id=${esc(k.id)}"></audio></div>`;
+    else if (r.kategori === 'audio') body += `<audio controls preload="none" src="${esc(k.u)}"></audio>`;
     else body += `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Buka ${esc(r.kategori)}</a>`;
   }
   const m = modal(`<h3>${esc(r.judul)}</h3>${body || '<p class="mu">Belum ada isi.</p>'}`);
   const yv = $('.vid[data-a^="yt:"]', m.el); if (yv) yv.onclick = () => playYt(yv, k.id);
+  // Audio Google Drive: diputar langsung di Nawa; bila Drive menolak, pakai pemutar Drive di dalam popup (tanpa pindah halaman)
+  const da = $('.drva audio', m.el);
+  if (da) {
+    let done = false;
+    const fb = () => { if (done) return; done = true; const w = da.parentNode; w.innerHTML = `<iframe src="https://drive.google.com/file/d/${k.id}/preview" title="Audio" allow="autoplay" style="width:100%;height:210px;border:0;border-radius:14px"></iframe>`; };
+    da.addEventListener('loadedmetadata', () => { done = true; });
+    da.addEventListener('error', fb);
+    setTimeout(() => { if (!done && da.readyState < 1) fb(); }, 7000);
+  }
 }
 
 V.komunitas = el => {

@@ -242,3 +242,6 @@ Daftar tetap tanpa OTP; hanya login yang meminta kode. Butuh layanan pengirim Wh
 - YouTube Short (tautan /shorts/) di Buletin tampil vertikal 9:16 dan bisa diputar langsung. Postingan Short yang lama: hapus lalu posting ulang dengan tautan Short.
 - Galeri: kolom foto menerima tautan foto (alamat gambar langsung / Google Drive) ATAU kode embed Instagram (atau tautan postingan Instagram). Instagram tampil lewat embed resmi.
 - Tanpa SQL.
+
+## v7.7 (26 Des 2026)
+- Audio dari Google Drive diputar langsung di popup Nawa (pemutar bawaan); jika Drive menolak, otomatis memakai pemutar Drive di dalam popup. Tanpa SQL.
