@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://uronly1one.github.io/nawa/sitemap.xml

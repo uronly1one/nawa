@@ -1,0 +1,28 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zakat</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);font-size:15px}
+.w{display:grid;gap:14px;padding:16px;max-width:860px;margin:auto}.tabs{display:flex;flex-wrap:wrap;gap:8px}
+button,input,select,.k{border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:16px;font:inherit;padding:12px 14px}button{cursor:pointer}.tabs .on{background:var(--pr);color:var(--on)}
+label{display:grid;gap:6px;color:var(--mu);font-size:13px;margin-bottom:12px}input,select{width:100%}.k{line-height:1.6;border-radius:20px}.k b{display:block;font-size:22px;margin:4px 0}small{color:var(--mu);line-height:1.5}
+@media(min-width:700px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}}</style>
+<div class="w"><div class="tabs" id="t"></div><div class="cols"><div id="f"></div><div><div class="k" id="o"></div><p><small id="n"></small></p></div></div>
+<p><small>Alat bantu hitung, bukan fatwa. Acuan: PMA 52/2014 jo. PMA 31/2019 dan Keputusan Ketua BAZNAS No. 15 Tahun 2026 (zakat penghasilan). Pastikan ke amil zakat atau ustadz setempat.</small></p></div>
+<script>
+const $=i=>document.getElementById(i),rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID'),kg=n=>n.toLocaleString('id-ID',{maximumFractionDigits:1})+' kg';
+const due=(v,nis,note)=>v>0&&v>=nis?['Wajib zakat',rp(v*.025),note]:[nis>0?'Belum mencapai nisab':'Lengkapi isian',rp(0),note];
+const Z={
+fitrah:['Fitrah',[['j','Jumlah jiwa',1],['h','Harga beras per kg (Rp)',15000]],v=>['Zakat fitrah',kg(v.j*2.5)+' beras',('Setara '+rp(v.j*2.5*v.h))],'2,5 kg atau 3,5 liter beras per jiwa, ditunaikan sebelum salat Idulfitri. Jika dibayar uang, ikuti ketetapan BAZNAS daerahmu.'],
+mal:['Uang & Emas',[['u','Tabungan / deposito (Rp)',0],['e','Emas simpanan (gram)',0],['h','Harga emas per gram hari ini (Rp)',0],['d','Utang jatuh tempo (Rp)',0]],v=>due(v.h?v.u+v.e*v.h-v.d:0,85*v.h,'Nisab 85 g emas: '+rp(85*v.h)),'Kadar 2,5%. Wajib bila sudah mencapai nisab dan dimiliki satu tahun (haul).'],
+gaji:['Penghasilan',[['g','Penghasilan bruto per bulan (Rp)',0],['l','Penghasilan lain per bulan (Rp)',0],['s','Nisab per bulan (Rp)',7640144]],v=>due(v.g+v.l,v.s,'Nisab: '+rp(v.s)+' per bulan'),'Kadar 2,5%. Nisab BAZNAS tahun 2026; ubah bila sudah ada ketetapan baru.'],
+dagang:['Perdagangan',[['m','Uang & kas usaha (Rp)',0],['b','Nilai barang dagangan (Rp)',0],['p','Piutang lancar (Rp)',0],['d','Utang jatuh tempo (Rp)',0],['h','Harga emas per gram (Rp)',0]],v=>due(v.h?v.m+v.b+v.p-v.d:0,85*v.h,'Nisab 85 g emas: '+rp(85*v.h)),'Kadar 2,5% setelah usaha berjalan satu tahun.'],
+tani:['Pertanian',[['p','Hasil panen gabah (kg)',0],['a','Pengairan',[[10,'Air hujan / alami (10%)'],[5,'Berbiaya / irigasi (5%)']]]],v=>v.p>=653?['Wajib zakat',kg(v.p*v.a/100),'Dikeluarkan saat panen']:['Belum mencapai nisab',kg(0),'Nisab 653 kg gabah'],'Nisab setara 653 kg gabah (sekitar 524 kg beras).'],
+ternak:['Peternakan',[['j','Jenis',[[0,'Kambing / domba'],[1,'Sapi / kerbau']]],['n','Jumlah ekor (digembalakan, 1 tahun)',0]],v=>{const n=v.n;if(+v.j===0){const z=n<40?0:n<=120?1:n<=200?2:n<400?3:Math.floor(n/100);return[z?'Wajib zakat':'Belum mencapai nisab',z+' ekor kambing','Nisab 40 ekor']}
+if(n<30)return['Belum mencapai nisab','0 ekor','Nisab 30 ekor'];let best=[0,0,0];for(let b=0;b*40<=n;b++){const a=Math.floor((n-b*40)/30),c=a*30+b*40;if(c>best[0])best=[c,a,b]}
+return['Wajib zakat',[best[1]&&best[1]+' tabi’',best[2]&&best[2]+' musinnah'].filter(Boolean).join(' + '),'Tabi’: sapi umur 1 tahun. Musinnah: umur 2 tahun.']},'Berlaku untuk ternak gembalaan yang sudah satu tahun. Ternak untuk dijual dihitung sebagai perdagangan.'],
+rikaz:['Rikaz',[['v','Nilai harta temuan (Rp)',0]],v=>['Zakat rikaz',rp(v.v*.2),'Kadar 20%'],'Harta terpendam peninggalan lama; dikeluarkan saat ditemukan, tanpa haul.']};
+let cur='fitrah';
+function calc(){const v={};$('f').querySelectorAll('input,select').forEach(e=>v[e.name]=Math.max(0,+e.value||0));const[a,b,c]=Z[cur][2](v);$('o').innerHTML=`${a}<b>${b}</b><small>${c}</small>`}
+function show(k){cur=k;$('t').innerHTML=Object.keys(Z).map(i=>`<button data-k="${i}" class="${i===k?'on':''}">${Z[i][0]}</button>`).join('');
+$('f').innerHTML=Z[k][1].map(([n,l,d])=>`<label>${l}${Array.isArray(d)?`<select name="${n}">${d.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`:`<input name="${n}" type="number" inputmode="numeric" min="0" value="${d||''}" placeholder="0">`}</label>`).join('');$('n').textContent=Z[k][3];calc()}
+$('t').onclick=e=>e.target.dataset.k&&show(e.target.dataset.k);$('f').oninput=calc;show(cur);
+</script></html>
+

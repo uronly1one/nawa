@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Simulasi App Drawer 3D</title>
+<meta name="claude:search" content="Simulasi app drawer 3D untuk aplikasi Nawa: bola titik-titik di mana ikon aplikasi melayang di permukaannya. Pengguna menggeser dengan jari atau mouse untuk memutar bola secara manual, mencubit atau scroll untuk zoom, dan mengetuk aplikasi untuk menyorotnya dengan garis putus-putus. Tampilan gelap bergaya galaksi atau jaringan graf.">
+<style>
+:root{--bg:#030306;--tx:#f1eef6}
+*{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:'Albert Sans',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+#stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#stage{overflow:hidden;position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#pills{position:absolute;inset:0;pointer-events:none}
+.pill{position:absolute;left:0;top:0;display:flex;align-items:center;gap:0;padding:5px;transition:box-shadow .25s,border-color .25s,padding .3s,gap .3s;border-radius:99px;border:1px solid color-mix(in srgb,var(--c) 38%,transparent);background:color-mix(in srgb,var(--c) 17%,#1c1b21);color:color-mix(in srgb,var(--c) 55%,#fff);font:600 13px 'Albert Sans',system-ui,sans-serif;white-space:nowrap;cursor:pointer;will-change:transform,opacity;pointer-events:auto}
+.pill span{max-width:0;opacity:0;overflow:hidden;transition:max-width .35s,opacity .3s}.pill.nm{gap:7px;padding-right:12px}.pill.nm span{max-width:120px;opacity:1}
+.pill i{width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--c) 85%,#000);display:grid;place-items:center;flex:none}
+.pill svg{width:13px;height:13px;fill:none;stroke:#1c1b21;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pill.sel{box-shadow:0 0 0 2px var(--c),0 0 26px color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 30%,#1c1b21)}
+#home{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:opacity .5s,transform .8s cubic-bezier(.2,.8,.2,1)}
+#home h1{font:700 54px Georgia,serif;color:#fff3d2}
+#home p{color:#a9a4b8;font-size:15px}
+#drawer{position:absolute;left:50%;bottom:7vh;width:76px;height:76px;margin-left:-38px;border-radius:50%;border:0;background:#7a1a3d;display:grid;place-items:center;box-shadow:0 10px 26px rgba(122,26,61,.55);cursor:pointer;transition:transform .15s}
+#drawer:active{transform:scale(.88)}
+#hint{position:absolute;left:0;right:0;bottom:calc(7vh + 92px);text-align:center;color:#8d879c;font-size:13px}
+#back{position:absolute;left:14px;top:14px;border:1px solid #ffffff22;background:#ffffff0d;color:var(--tx);font:600 14px 'Albert Sans',system-ui,sans-serif;padding:9px 16px;border-radius:99px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s}
+#pop{z-index:1000;position:absolute;left:0;top:0;width:132px;padding:30px 12px 12px;border-radius:16px;background:#2a2832;border:1px solid #ffffff1c;box-shadow:0 12px 30px #0008;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;will-change:transform}#pop.on{opacity:1;pointer-events:auto}#pop:after{content:'';position:absolute;left:50%;bottom:-6px;width:12px;height:12px;margin-left:-6px;background:#2a2832;border-right:1px solid #ffffff1c;border-bottom:1px solid #ffffff1c;transform:rotate(45deg)}#pop .pi{position:absolute;left:50%;top:-24px;margin-left:-24px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:3px solid #2a2832;background:var(--c)}#pop .pi svg{width:22px;height:22px;fill:none;stroke:#1c1b21;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#pop b{display:block;font-size:14px;margin-bottom:10px}#pop button{width:100%;border:0;border-radius:8px;background:var(--c);color:#1c1b21;font:700 13px 'Albert Sans',system-ui,sans-serif;padding:8px;cursor:pointer}
+#pop.flip:after{bottom:auto;top:-6px;transform:rotate(225deg)}
+#tip{position:absolute;left:0;right:0;bottom:84px;text-align:center;color:#8d879c;font-size:13px;opacity:0;transition:opacity .5s;pointer-events:none}
+#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#fff3d2;color:#2a1018;padding:10px 18px;border-radius:99px;font-weight:700;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#drawer{background:radial-gradient(circle at 50% 62%,#9ff0d8 0,#9fe4ff 34%,#e4f3ff 66%,#a9c8ff 100%);box-shadow:-5px 3px 14px #6ea8ffaa,0 0 26px #8fc4ff66,inset 0 0 10px #fff,inset 3px -4px 12px #c79bff99,inset -3px 3px 10px #7fb4ff;animation:blob 6s ease-in-out infinite}
+#drawer::before{content:'';position:absolute;inset:0;border-radius:inherit;background:conic-gradient(#ff9fbc00,#ff9fbcdd,#ffe29a99,#b6ffc400,#8fd8ff00,#c9a4ffcc,#ff9fbc00);-webkit-mask:radial-gradient(circle,transparent 42%,#000 68%);mask:radial-gradient(circle,transparent 42%,#000 68%);animation:swirl 7s linear infinite}
+#drawer::after{content:'';position:absolute;left:14%;top:8%;width:58%;height:34%;border-radius:50%;background:linear-gradient(#ffffffe6,#ffffff00);filter:blur(2px)}
+@keyframes swirl{to{transform:rotate(360deg)}}
+@keyframes blob{0%,100%{border-radius:50% 50% 50% 50%}33%{border-radius:47% 53% 51% 49%/52% 48% 52% 48%}66%{border-radius:52% 48% 47% 53%/48% 53% 47% 52%}}
+#home,#hint,#drawer,#toast{display:none!important}
+</style></head><body>
+<div id="stage">
+  <canvas id="stars"></canvas><canvas id="cv"></canvas><div id="pills"></div>
+  <div id="home"><h1>Nawa</h1><p>Teman Ibadahmu</p></div>
+  <div id="hint">Ketuk tombol untuk membuka semua aplikasi</div>
+  <button id="drawer" aria-label="Semua aplikasi"></button>
+  <button id="back">‹ Kembali</button>
+  <div id="tip">Geser untuk memutar bola · cubit atau scroll untuk zoom · ketuk ikon aplikasi</div>
+  <div id="pop"><div class="pi"><svg viewBox="0 0 24 24"></svg></div><b id="pn"></b><button id="po">Open</button></div>
+  <div id="toast"></div>
+</div>
+<script>
+const ICONS={"wallet": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"14\" rx=\"3\"/><path d=\"M3 10h18M16 15h2\"/>", "book": "<path d=\"M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z\"/><path d=\"M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z\"/>", "moon": "<path d=\"M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z\"/>", "calendar": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "cap": "<path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5\"/><path d=\"M22 9v6\"/>", "music": "<path d=\"M9 18V6l11-2v12\"/><circle cx=\"6.5\" cy=\"18\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"16\" r=\"2.5\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7\"/>", "beads": "<circle cx=\"12\" cy=\"5\" r=\"1.6\"/><circle cx=\"17.6\" cy=\"7.3\" r=\"1.6\"/><circle cx=\"19.4\" cy=\"12.8\" r=\"1.6\"/><circle cx=\"16.3\" cy=\"17.4\" r=\"1.6\"/><circle cx=\"7.7\" cy=\"17.4\" r=\"1.6\"/><circle cx=\"4.6\" cy=\"12.8\" r=\"1.6\"/><circle cx=\"6.4\" cy=\"7.3\" r=\"1.6\"/><path d=\"M12 19v3\"/>", "coin": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/>", "bag": "<path d=\"M6 8h12l1 12H5z\"/><path d=\"M9 8a3 3 0 016 0\"/>", "heart": "<path d=\"M12 20s-8-4.9-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.1 12 20 12 20z\"/>", "sparkle": "<path d=\"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z\"/><path d=\"M19 16v4M17 18h4\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6\"/><path d=\"M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2 .6 3.5 2.4 3.5 5.7\"/>", "file": "<path d=\"M6 3h8l5 5v13H6z\"/><path d=\"M14 3v5h5\"/>", "image": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><circle cx=\"9\" cy=\"10\" r=\"1.8\"/><path d=\"M21 16l-5-5-8 9\"/>", "bell": "<path d=\"M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z\"/><path d=\"M10 21a2 2 0 0 0 4 0\"/>", "shield": "<path d=\"M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z\"/>", "home": "<path d=\"M3 11l9-8 9 8\"/><path d=\"M5 10v10h14V10\"/>"};
+const APPS=[["book","Qur'an","#7fe0c3"],["moon","Tahlil","#ffd27a"],["calendar","Kalender","#ff9db8"],["cap","Amtsilati","#9cc8ff"],["music","Lantun","#c9a4ff"],["check","Task","#8fe388"],["beads","Tasbih","#ffb27a"],["coin","Zakat","#ffe27a"],["bag","Bobo Store","#ff8f8f"],["users","Komunitas","#9cc8ff"],["file","Pustaka","#c9a4ff"],["image","Movie","#7fe0c3"],["bell","Agenda","#7fe0c3"],["shield","Support","#8fe388"],["wallet","HISABI","#a8e6ff"]];
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
+let W=0,H=0,DPR=1;
+function fit(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',fit);fit();
+// bintang latar: sedikit dan sangat pelan, seperti melintasi ruang angkasa
+{const s=document.getElementById('stars'),x=s.getContext('2d'),slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const born=z=>({x:(Math.random()-.5)*2,y:(Math.random()-.5)*2,z,r:.5+Math.random()*.9});const S=Array.from({length:90},()=>born(.15+Math.random()*.85));let last=0;
+const draw=t=>{requestAnimationFrame(draw);if(t-last<33)return;const dt=Math.min(.1,(t-last)/1000);last=t;
+if(s.width!==innerWidth||s.height!==innerHeight){s.width=innerWidth;s.height=innerHeight}x.clearRect(0,0,s.width,s.height);x.fillStyle='#fff';const m=Math.max(s.width,s.height)*.3;
+for(let i=0;i<S.length;i++){const p=S[i];if(!slow)p.z-=dt*.012;const px=s.width/2+p.x/p.z*m,py=s.height/2+p.y/p.z*m;
+if(p.z<.12||px<0||py<0||px>s.width||py>s.height){S[i]=born(1);continue}
+x.globalAlpha=Math.min(.85,(1-p.z)*1.4+.12);x.beginPath();x.arc(px,py,Math.min(2,p.r*(1.3-p.z)),0,7);x.fill()}};requestAnimationFrame(draw)}
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,eo3=x=>1-Math.pow(1-x,3),eob=x=>{const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+// ---- titik-titik bola (lebih padat di kutub, seperti gambar contoh)
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const N=2600,P=[];for(let i=0;i<N;i++){const lat=(rnd()-.5)*Math.PI,lon=rnd()*Math.PI*2,c=Math.cos(lat);P.push({v:[c*Math.cos(lon),Math.sin(lat),c*Math.sin(lon)],s:.5+rnd()*1.3,a:.35+rnd()*.65,hue:null})}
+// ---- aplikasi di permukaan bola (sebaran Fibonacci)
+const nA=APPS.length,A=APPS.map((a,i)=>{const y=1-2*(i+.5)/nA,r=Math.sqrt(1-y*y),ph=i*2.399963;return{ic:a[0],name:a[1],col:a[2],v:[Math.cos(ph)*r,y,Math.sin(ph)*r],el:null}});
+const pills=$('pills');A.forEach((a,i)=>{const b=document.createElement('button');b.className='pill';b.style.setProperty('--c',a.col);b.innerHTML=`<i><svg viewBox="0 0 24 24">${ICONS[a.ic]}</svg></i><span>${a.name}</span>`;b.onclick=()=>{if(!moved)pick(i)};pills.append(b);a.el=b});
+// ---- rotasi (trackball: geser jari memutar bola)
+let M=[1,0,0,0,1,0,0,0,1];
+const mul=(a,b)=>[a[0]*b[0]+a[1]*b[3]+a[2]*b[6],a[0]*b[1]+a[1]*b[4]+a[2]*b[7],a[0]*b[2]+a[1]*b[5]+a[2]*b[8],a[3]*b[0]+a[4]*b[3]+a[5]*b[6],a[3]*b[1]+a[4]*b[4]+a[5]*b[7],a[3]*b[2]+a[4]*b[5]+a[5]*b[8],a[6]*b[0]+a[7]*b[3]+a[8]*b[6],a[6]*b[1]+a[7]*b[4]+a[8]*b[7],a[6]*b[2]+a[7]*b[5]+a[8]*b[8]];
+const Ry=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,0,s,0,1,0,-s,0,c]},Rx=a=>{const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0,c,-s,0,s,c]};
+const app=(m,v)=>[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]];
+let vx=0,vy=0,state='home',t0=0,K=0,zoom=1,sel=-1,moved=false;
+const rot=(dx,dy)=>{M=mul(mul(Rx(dy),Ry(dx)),M)};
+// ---- sentuhan
+const ptr=new Map();let pinch=0,dist=0,activeUntil=0;
+const wake=()=>{activeUntil=performance.now()+450};
+stage.addEventListener('pointerdown',e=>{if(state!=='galaxy')return;if(sel>=0&&!e.target.closest('.pill,#pop'))pick(-1);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1){dist=0;moved=false}vx=vy=0;if(ptr.size===2){const [a,b]=[...ptr.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);moved=true}});
+stage.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const p=ptr.get(e.pointerId),dx=e.clientX-p[0],dy=e.clientY-p[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom=clamp(zoom*d/pinch,.6,1.7);pinch=d;moved=true;wake();if(sel>=0)pick(-1);return}
+  dist+=Math.abs(dx)+Math.abs(dy);if(dist<6&&!moved)return;moved=true;wake();if(sel>=0)pick(-1);
+  const k=.0075;rot(dx*k,dy*k);vx=vx*.5+dx*k*30;vy=vy*.5+dy*k*30});
+const up=e=>{const wasTap=ptr.size===1&&!moved,onUi=e.target.closest&&e.target.closest('.pill,#pop,#back');ptr.delete(e.pointerId);pinch=0;if(wasTap&&!onUi&&state==='galaxy')pick(-1);setTimeout(()=>{if(!ptr.size)moved=false},0)};
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);pinch=0});
+stage.addEventListener('wheel',e=>{if(state!=='galaxy')return;e.preventDefault();zoom=clamp(zoom*(e.deltaY<0?1.07:.93),.6,1.7);wake();if(sel>=0)pick(-1)},{passive:false});
+// ---- terpilih
+let hid=0;
+function pick(i){sel=sel===i?-1:i;clearTimeout(hid);if(sel<0){$('pop').style.opacity='';$('pop').style.pointerEvents=''}else hid=setTimeout(()=>pick(-1),5000);A.forEach((a,j)=>a.el.classList.toggle('sel',j===sel));if(sel>=0){const a=A[sel];$('pop').style.setProperty('--c',a.col);$('pn').textContent=a.name;$('pop').querySelector('svg').innerHTML=ICONS[a.ic];$('tip').style.opacity=0}$('pop').classList.toggle('on',sel>=0);
+  P.forEach(p=>p.hue=null);if(sel>=0){const s=A[sel];P.map(p=>[p,p.v[0]*s.v[0]+p.v[1]*s.v[1]+p.v[2]*s.v[2]]).sort((a,b)=>b[1]-a[1]).slice(0,45).forEach(x=>x[0].hue=s.col)}}
+$('po').onclick=()=>{if(sel<0)return;const t=$('toast');t.textContent='Simulasi: membuka '+A[sel].name;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,1600)};
+// ---- masuk / keluar galaksi
+$('drawer').onclick=()=>{if(state!=='home')return;state='galaxy';t0=performance.now();K=0;vx=.55*60/60;vy=0;spin=3.2;$('home').style.opacity=0;$('home').style.transform='scale(3)';$('hint').style.opacity=0;$('drawer').style.opacity=0;$('drawer').style.pointerEvents='none';$('back').style.opacity=1;$('back').style.pointerEvents='auto';setTimeout(()=>$('tip').style.opacity=1,1800);setTimeout(()=>$('tip').style.opacity=0,7500)};
+$('back').onclick=()=>{if(state!=='galaxy')return;state='leaving';t0=performance.now();pick(sel>=0?sel:0);if(sel>=0)pick(sel);$('back').style.opacity=0;$('back').style.pointerEvents='none';$('tip').style.opacity=0;$('pop').classList.remove('on')};
+let spin=0;
+// ---- gambar
+let prev=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-prev)/1000);prev=now;
+  if(state==='galaxy'){K=clamp((now-t0)/1700);if(K>=1&&false){}
+    if(spin>0){rot(spin*dt,0);spin*=Math.pow(.02,dt);if(spin<.01)spin=0}
+    if(!ptr.size&&(Math.abs(vx)+Math.abs(vy))>.02){rot(vx*dt,vy*dt);const f=Math.pow(.08,dt);vx*=f;vy*=f}else if(!ptr.size){vx=vy=0;
+      // galaksi berputar sendiri, sangat pelan (satu putaran sekitar 2 menit); berhenti saat ikon dipilih
+      if(sel<0&&!matchMedia('(prefers-reduced-motion: reduce)').matches)rot(.05*dt,.008*dt)}}
+  if(state==='leaving'){K=1-clamp((now-t0)/900);if(K<=0){state='home';$('home').style.opacity=1;$('home').style.transform='none';$('hint').style.opacity=1;$('drawer').style.opacity=1;$('drawer').style.pointerEvents='auto'}}
+  if(state==='home')K=0;
+  if(Math.abs(vx)+Math.abs(vy)+spin>.35)wake();
+  ctx.clearRect(0,0,W,H);
+  const e=eo3(K),R=Math.min(W,H*.62)*.43*zoom*lerp(.06,1,e),bx=W/2,by=H-7*H/100-38,cx=lerp(bx,W/2,e),cy=lerp(by,H*.47,e),D=3.2;
+  if(K>0){
+    for(const p of P){const v=app(M,p.v),pr=D/(D-v[2]),fr=(v[2]+1)/2,x=cx+v[0]*R*pr,y=cy-v[1]*R*pr;
+      if(p.hue){ctx.fillStyle=p.hue;ctx.globalAlpha=(.25+.75*fr)*K;ctx.fillRect(x-1.2,y-1.2,2.6*pr,2.6*pr)}
+      else{ctx.fillStyle='#e9e6f2';ctx.globalAlpha=(.1+.8*fr)*p.a*K;const s=p.s*pr*(.9+.7*fr);ctx.fillRect(x-s/2,y-s/2,s,s)}}
+    ctx.globalAlpha=1;
+  }
+  const sc=A.map(a=>{const v=app(M,a.v),pr=D/(D-v[2]);return{v,x:cx+v[0]*R*pr*1.0,y:cy-v[1]*R*pr,pr}});
+  if(sel>=0&&K>.6){const s=A[sel];const near=A.map((a,j)=>[j,a.v[0]*s.v[0]+a.v[1]*s.v[1]+a.v[2]*s.v[2]]).filter(x=>x[0]!==sel).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    ctx.setLineDash([5,6]);ctx.lineWidth=1.4;ctx.strokeStyle=s.col;
+    for(const [j] of near){ctx.globalAlpha=.55*(.3+.7*Math.max(0,(sc[sel].v[2]+sc[j].v[2]+2)/4));ctx.beginPath();ctx.moveTo(sc[sel].x,sc[sel].y);ctx.lineTo(sc[j].x,sc[j].y);ctx.stroke()}
+    ctx.setLineDash([]);ctx.globalAlpha=1}
+  A.forEach((a,i)=>{const q=sc[i],fr=(q.v[2]+1)/2,pop=eob(clamp((K-.25-i*.025)/.5));
+    const o=clamp(K*2-.4)*(.14+.86*fr);a.el.style.opacity=state==='home'?0:o;
+    a.el.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-50%) scale(${Math.max(.01,q.pr*pop*(.66+.2*zoom))})`;
+    a.el.classList.toggle('nm',now<activeUntil&&q.v[2]>.25&&i!==sel);a.el.style.zIndex=Math.round(q.v[2]*100)+100;a.el.style.pointerEvents=(state==='galaxy'&&q.v[2]>-.15)?'auto':'none'});
+  if(sel>=0&&(sc[sel].v[2]<.05||Math.abs(vx)+Math.abs(vy)>.5))pick(-1);
+  if(sel>=0){const q=sc[sel],pop=$('pop'),front=q.v[2]>-.1,sc2=Math.max(.01,q.pr*(.66+.2*zoom)),ph=pop.offsetHeight||110;
+    let y=q.y-(16*sc2+14);const below=y-ph<8;if(below)y=q.y+(16*sc2)+ph+14;
+    const x=clamp(q.x,72,W-72);pop.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`;pop.style.opacity=front&&K>.9?1:0;pop.style.pointerEvents=front?'auto':'none';
+    pop.classList.toggle('flip',below)}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script><script>
+// di dalam Nawa: Open membuka fitur asli, Kembali menutup drawer
+document.getElementById('po').onclick=()=>{if(sel>=0)parent.DRAWER.go(A[sel].name)};
+document.getElementById('drawer').click();
+document.getElementById('back').onclick=()=>parent.DRAWER.close();
+</script></body></html>

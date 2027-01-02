@@ -1,0 +1,2867 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Amtsilati Digital — Belajar Kitab Kuning Cepat</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#064e3b" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,700&family=Aref+Ruqaa:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,700&family=Aref+Ruqaa:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <script src="./config.js"></script>
+  <style>
+    :root {
+      --emerald-deep: #064e3b;
+      --emerald-mid: #047857;
+      --teal-lux: #0f766e;
+      --gold-lux: #d97706;
+      --gold-bright: #f59e0b;
+      --gold-soft: #fef3c7;
+      --bg: #f6f4ef;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --success: #059669;
+      --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent;
+      /* Teks tidak bisa diblok / disorot di mana saja, seperti aplikasi pada umumnya */
+      -webkit-user-select: none; user-select: none;
+      -webkit-touch-callout: none;
+    }
+    /* Kolom isian tetap harus bisa diketik */
+    input, textarea { -webkit-user-select: text; user-select: text; }
+    textarea.form-input { resize: none; }
+    img, svg { -webkit-user-drag: none; }
+    html, body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #f6f4ef;
+      color: var(--text);
+      min-height: 100vh;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      background: #f6f4ef;
+      min-height: 100vh;
+      position: relative;
+      box-shadow: 0 24px 70px rgba(6, 78, 59, 0.18);
+    }
+
+    #view-app {
+      min-height: 100vh;
+      padding-bottom: 118px;
+    }
+
+    .arabic {
+      font-family: 'Amiri', serif;
+      direction: rtl;
+      line-height: 2.1;
+    }
+
+    .arab-display {
+      font-family: 'Aref Ruqaa', 'Amiri', serif;
+      letter-spacing: 0.2px;
+    }
+
+    .screen {
+      animation: tabIn 0.2s ease-out both;
+    }
+    @keyframes tabIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .screen-exit {
+      animation: luxExit 0.3s var(--ease-lux) forwards;
+    }
+
+    @keyframes luxEnter {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes luxExit {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(-12px) scale(0.985); }
+    }
+
+    .stagger-1 { animation: slideUpLux 0.3s var(--ease-lux) 0.02s both; }
+    .stagger-2 { animation: slideUpLux 0.3s var(--ease-lux) 0.06s both; }
+    .stagger-3 { animation: slideUpLux 0.3s var(--ease-lux) 0.10s both; }
+    .stagger-4 { animation: slideUpLux 0.3s var(--ease-lux) 0.14s both; }
+
+    @keyframes slideUpLux {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn-press {
+      transition: transform 0.2s var(--ease-bounce), box-shadow 0.25s var(--ease-lux), filter 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-press:hover { filter: brightness(1.03); }
+    .btn-press:active { transform: scale(0.95); }
+
+    .hidden { display: none !important; }
+
+    /* Overlay Animasi Proses Masuk */
+    .entry-overlay {
+      position: fixed;
+      inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background: linear-gradient(145deg, #064e3b 0%, #0f766e 55%, #b45309 135%);
+      color: #fff;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 28px;
+      text-align: center;
+      animation: overlayFadeIn 0.35s var(--ease-lux) forwards;
+    }
+    .entry-overlay.fade-out {
+      animation: overlayFadeOut 0.45s var(--ease-lux) forwards;
+    }
+    @keyframes overlayFadeIn {
+      from { opacity: 0; transform: scale(1.03); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes overlayFadeOut {
+      from { opacity: 1; transform: scale(1); }
+      to { opacity: 0; transform: scale(0.96); }
+    }
+    .lux-spinner {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 3.5px solid rgba(254, 243, 199, 0.25);
+      border-top-color: var(--gold-bright);
+      border-right-color: #fff;
+      animation: spinLux 0.9s linear infinite;
+    }
+    @keyframes spinLux {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Auth Screen */
+    .auth-hero {
+      background: linear-gradient(140deg, var(--emerald-deep) 0%, var(--teal-lux) 62%, var(--gold-lux) 140%);
+      padding: 34px 24px 32px;
+      color: #fff;
+      border-bottom-left-radius: 34px;
+      border-bottom-right-radius: 34px;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-hero::before, .auth-hero::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.28), transparent 70%);
+      animation: floatOrb 7s ease-in-out infinite alternate;
+    }
+    .auth-hero::before { width: 180px; height: 180px; top: -45px; right: -35px; }
+    .auth-hero::after { width: 130px; height: 130px; bottom: 8px; left: -30px; animation-delay: 1.6s; }
+    @keyframes floatOrb {
+      from { transform: translateY(0) scale(1); }
+      to { transform: translateY(15px) scale(1.08); }
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #fef3c7;
+      margin-bottom: 14px;
+    }
+
+    .auth-card {
+      background: var(--card);
+      margin: 18px 20px 28px;
+      padding: 24px 20px;
+      border-radius: 26px;
+      box-shadow: 0 16px 38px rgba(6, 78, 59, 0.1);
+      border: 1px solid rgba(217, 119, 6, 0.14);
+      position: relative;
+      z-index: 2;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .form-input, .form-select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #f8fafc;
+      transition: all 0.22s var(--ease-lux);
+    }
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--emerald-mid);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(4, 120, 87, 0.14);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--emerald-deep) 0%, var(--teal-lux) 68%, var(--gold-lux) 150%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 10px 22px rgba(6, 78, 59, 0.25);
+    }
+
+    .auth-switch {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .auth-switch a {
+      color: var(--emerald-mid);
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    /* Sticky Header */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: linear-gradient(135deg, var(--emerald-deep) 0%, var(--teal-lux) 72%, var(--gold-lux) 155%);
+      padding: 16px 18px 20px;
+      color: #fff;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      box-shadow: 0 10px 28px rgba(6, 78, 59, 0.22);
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .role-pill {
+      display: inline-block;
+      background: rgba(254, 243, 199, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #fef3c7;
+      padding: 4px 11px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .main-body {
+      padding-top: 14px;
+      padding-bottom: 24px;
+    }
+
+    .hero-progress {
+      background: #fff;
+      margin: 0 18px 18px;
+      padding: 18px;
+      border-radius: 22px;
+      box-shadow: 0 10px 26px rgba(6, 78, 59, 0.06);
+      border: 1px solid rgba(217, 119, 6, 0.15);
+    }
+    .progress-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--emerald-mid), var(--gold-bright));
+      border-radius: 99px;
+      transition: width 0.75s var(--ease-lux);
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 18px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--emerald-deep);
+    }
+    .subject-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 0 18px 18px;
+    }
+    .subject-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 16px 14px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+      border: 1.5px solid transparent;
+      transition: all 0.28s var(--ease-lux);
+      cursor: pointer;
+    }
+    .subject-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(217, 119, 6, 0.45);
+      box-shadow: 0 14px 26px rgba(6, 78, 59, 0.11);
+    }
+    .subject-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+    .subject-card h4 { font-size: 16px; font-weight: 700; margin-bottom: 3px; color: var(--emerald-deep); }
+    .subject-card p { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+    .card-box {
+      background: #fff;
+      margin: 0 18px 14px;
+      padding: 18px;
+      border-radius: 22px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+      border: 1px solid #edf2f0;
+    }
+
+    .top-subnav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .btn-back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ecfdf5;
+      color: var(--emerald-deep);
+      border: 1.5px solid rgba(4, 120, 87, 0.28);
+      padding: 7px 13px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .arab-stage {
+      background: linear-gradient(135deg, #ecfdf5, #fffbeb);
+      border: 1.5px solid rgba(217, 119, 6, 0.35);
+      border-radius: 18px;
+      padding: 18px 14px;
+      text-align: center;
+      margin: 12px 0;
+    }
+    .word-chip {
+      display: inline-block;
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      padding: 6px 14px;
+      margin: 4px;
+      border-radius: 12px;
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 0.22s var(--ease-bounce);
+    }
+    .word-chip.active, .word-chip:hover {
+      background: var(--emerald-deep);
+      color: #fef3c7;
+      border-color: var(--gold-lux);
+      transform: translateY(-3px);
+    }
+    .bedah-panel {
+      background: #062e24;
+      color: #fff;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      margin-top: 10px;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      animation: luxEnter 0.28s var(--ease-lux);
+    }
+    .tatimmah-box {
+      background: #fffbeb;
+      border-left: 4px solid var(--gold-lux);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      color: #78350f;
+      margin-top: 12px;
+    }
+
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: #fff;
+      margin-bottom: 8px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .quiz-opt.correct { background: #ecfdf5; border-color: #059669; color: #065f46; }
+    .quiz-opt.wrong { background: #fef2f2; border-color: #dc2626; color: #991b1b; }
+
+    /* Bubble Melayang "Su'alun Ustadz" (Di Beranda Santri) */
+    .ask-bubble {
+      position: fixed;
+      bottom: 112px;
+      right: max(16px, calc(50% - 224px));
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--gold-lux), #b45309);
+      color: #fff;
+      border: 2px solid #fef3c7;
+      padding: 10px 15px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 13px;
+      box-shadow: 0 12px 28px rgba(180, 83, 9, 0.38);
+      animation: bubbleFloat 3s ease-in-out infinite;
+    }
+    @keyframes bubbleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* Popup Chat Kecil ala Messenger */
+    .chat-popup {
+      position: fixed;
+      bottom: 112px;
+      right: max(14px, calc(50% - 226px));
+      width: min(330px, calc(100vw - 28px));
+      max-height: 410px;
+      background: #fff;
+      border-radius: 22px;
+      box-shadow: 0 20px 48px rgba(6, 78, 59, 0.28);
+      border: 1.5px solid rgba(217, 119, 6, 0.35);
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: luxEnter 0.3s var(--ease-bounce);
+    }
+    .chat-popup-head {
+      background: linear-gradient(135deg, var(--emerald-deep), var(--teal-lux));
+      color: #fff;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-messages {
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      background: #f8fafc;
+      max-height: 255px;
+    }
+    .msg-item {
+      max-width: 85%;
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .msg-santri {
+      align-self: flex-end;
+      background: var(--emerald-deep);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-ustadz {
+      align-self: flex-start;
+      background: var(--gold-soft);
+      color: #451a03;
+      border: 1px solid rgba(217, 119, 6, 0.3);
+      border-bottom-left-radius: 4px;
+    }
+    .chat-popup-foot {
+      display: flex;
+      gap: 6px;
+      padding: 10px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+    }
+
+    /* =====================================================================
+       2. POPUP MENU FAB (REFERENSI GAMBAR 2: ICON SAJA, MUNCUL KE ATAS URUT)
+       ===================================================================== */
+    .fab-backdrop {
+      position: fixed;
+      inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(6, 46, 36, 0.14);
+      z-index: 84;
+    }
+    .fab-stack-wrap {
+      position: fixed;
+      bottom: 114px;
+      right: max(18px, calc(50% - 222px));
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .fab-items-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+      pointer-events: none;
+    }
+    .fab-stack-wrap.open .fab-items-col {
+      pointer-events: auto;
+    }
+    .fab-circle-item {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-bright);
+      background: var(--gold-soft);
+      color: var(--emerald-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(6, 78, 59, 0.22);
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(18px) scale(0.45);
+      transition:
+        opacity 0.18s ease,
+        transform 0.26s var(--ease-bounce),
+        background 0.2s ease,
+        color 0.2s ease;
+    }
+    .fab-circle-item svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .fab-circle-item:hover {
+      background: var(--emerald-deep);
+      color: #fef3c7;
+    }
+
+    /* Muncul ke atas secara urut dari bawah ke atas saat .open */
+    .fab-stack-wrap.open .fab-circle-item {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .fab-stack-wrap.open .fab-circle-item:nth-child(6) { transition-delay: 0.00s; }
+    .fab-stack-wrap.open .fab-circle-item:nth-child(5) { transition-delay: 0.04s; }
+    .fab-stack-wrap.open .fab-circle-item:nth-child(4) { transition-delay: 0.08s; }
+    .fab-stack-wrap.open .fab-circle-item:nth-child(3) { transition-delay: 0.12s; }
+    .fab-stack-wrap.open .fab-circle-item:nth-child(2) { transition-delay: 0.16s; }
+    .fab-stack-wrap.open .fab-circle-item:nth-child(1) { transition-delay: 0.20s; }
+
+    /* Tutup berurutan dari atas ke bawah */
+    .fab-stack-wrap:not(.open) .fab-circle-item:nth-child(1) { transition-delay: 0.00s; }
+    .fab-stack-wrap:not(.open) .fab-circle-item:nth-child(2) { transition-delay: 0.02s; }
+    .fab-stack-wrap:not(.open) .fab-circle-item:nth-child(3) { transition-delay: 0.04s; }
+    .fab-stack-wrap:not(.open) .fab-circle-item:nth-child(4) { transition-delay: 0.06s; }
+    .fab-stack-wrap:not(.open) .fab-circle-item:nth-child(5) { transition-delay: 0.08s; }
+    .fab-stack-wrap:not(.open) .fab-circle-item:nth-child(6) { transition-delay: 0.10s; }
+
+    .fab-trigger-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 2.5px solid #fef3c7;
+      background: linear-gradient(135deg, var(--emerald-deep), var(--teal-lux));
+      color: #fef3c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 26px rgba(6, 78, 59, 0.35);
+      cursor: pointer;
+      transition: transform 0.3s var(--ease-bounce), background 0.25s ease;
+    }
+    .fab-trigger-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.3s var(--ease-bounce);
+    }
+    .fab-stack-wrap.open .fab-trigger-btn {
+      background: linear-gradient(135deg, var(--gold-lux), #b45309);
+    }
+    .fab-stack-wrap.open .fab-trigger-btn svg {
+      transform: rotate(45deg);
+    }
+
+    /* =====================================================================
+       1. BOTTOM NAVIGATION BAR (REFERENSI GAMBAR 1: NOTCH / COAKAN + FLOATING CIRCLE)
+       ===================================================================== */
+    .bottom-nav-dock {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%) translateZ(0);
+      width: 100%;
+      max-width: 480px;
+      z-index: 70;
+      padding: 6px 12px calc(10px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, var(--bg) 72%, rgba(246, 244, 239, 0) 100%);
+      pointer-events: none;
+    }
+    .bottom-nav-shell {
+      position: relative;
+      height: 76px;
+      pointer-events: auto;
+    }
+    .nav-notch-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .nav-floating-bubble {
+      position: absolute;
+      top: -18px;
+      left: 0;
+      width: 54px;
+      height: 54px;
+      margin-left: -27px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid var(--emerald-deep);
+      color: var(--emerald-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(6, 78, 59, 0.22), inset 0 0 0 2px rgba(217, 119, 6, 0.28);
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .nav-floating-bubble svg {
+      width: 24px;
+      height: 24px;
+      stroke: var(--emerald-deep);
+      fill: rgba(4, 120, 87, 0.14);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .nav-items-row {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      align-items: stretch;
+      padding: 0 4px;
+    }
+    /* Hanya opacity + transform yang dianimasikan (tanpa mengubah ukuran/layout) supaya ringan */
+    .nav-tab-btn {
+      flex: 1;
+      position: relative;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      transition: color 0.18s ease;
+    }
+    .nav-tab-btn .nav-ico-wrap {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 24px;
+      height: 24px;
+      margin: -12px 0 0 -12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.18s ease, transform 0.22s ease;
+    }
+    .nav-tab-btn .nav-ico-wrap svg {
+      width: 21px;
+      height: 21px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .nav-tab-btn .nav-label {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 13px;
+      text-align: center;
+      line-height: 14px;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.18s ease, transform 0.22s ease;
+      pointer-events: none;
+    }
+    .nav-tab-btn.active {
+      color: var(--emerald-deep);
+      font-weight: 800;
+    }
+    .nav-tab-btn.active .nav-label {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .nav-tab-btn.active .nav-ico-wrap {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    .nav-home-indicator {
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 104px;
+      height: 3.5px;
+      border-radius: 99px;
+      background: rgba(6, 78, 59, 0.24);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .header-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+    }
+    .theme-toggle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(254, 243, 199, 0.55);
+      background: rgba(255, 255, 255, 0.16);
+      color: #fef3c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+    }
+    .info-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid var(--emerald-mid);
+      background: #ecfdf5;
+      color: var(--emerald-deep);
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mini-popup-backdrop {
+      position: fixed;
+      inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(15, 23, 42, 0.36);
+      z-index: 140;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .mini-info-popup {
+      width: 100%;
+      max-width: 340px;
+      background: var(--card);
+      color: var(--text);
+      border-radius: 20px;
+      padding: 18px;
+      border: 1.5px solid rgba(217, 119, 6, 0.35);
+      box-shadow: 0 20px 48px rgba(6, 78, 59, 0.28);
+      animation: luxEnter 0.25s var(--ease-bounce);
+    }
+    .mini-info-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .mini-info-list {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .mini-info-list strong {
+      color: var(--text);
+    }
+
+    /* NIGHT MODE (hanya mengubah permukaan terang/gelap sambil mempertahankan warna Amtsilati) */
+    body.night-mode {
+      background: #071310;
+    }
+    body.night-mode .app-shell {
+      background: #0c1f1a;
+      color: #f1f5f9;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+    body.night-mode .bottom-nav-dock {
+      background: linear-gradient(to top, #0c1f1a 68%, rgba(12, 31, 26, 0) 100%);
+    }
+    body.night-mode .hero-progress,
+    body.night-mode .subject-card,
+    body.night-mode .card-box,
+    body.night-mode .auth-card,
+    body.night-mode .mini-info-popup {
+      background: #132c25;
+      color: #f1f5f9;
+      border-color: rgba(245, 158, 11, 0.22);
+    }
+    body.night-mode .subject-card h4,
+    body.night-mode .section-title,
+    body.night-mode .card-box h3,
+    body.night-mode .card-box h4,
+    body.night-mode .auth-card h3 {
+      color: #fef3c7;
+    }
+    body.night-mode .subject-card p,
+    body.night-mode .hero-progress p,
+    body.night-mode .mini-info-list,
+    body.night-mode .auth-switch {
+      color: #cbd5e1;
+    }
+    body.night-mode .mini-info-list strong {
+      color: #fef3c7;
+    }
+    body.night-mode .progress-track {
+      background: #1e3f35;
+    }
+    body.night-mode .form-input,
+    body.night-mode .form-select,
+    body.night-mode .quiz-opt {
+      background: #0c1f1a;
+      color: #f1f5f9;
+      border-color: #24473c;
+    }
+    body.night-mode .info-icon-btn {
+      background: #064e3b;
+      color: #fef3c7;
+      border-color: var(--gold-bright);
+    }
+    body.night-mode .nav-tab-btn {
+      color: #94a3b8;
+    }
+    body.night-mode .nav-tab-btn.active {
+      color: #fef3c7;
+    }
+    body.night-mode .nav-floating-bubble {
+      background: #132c25;
+      border-color: var(--gold-bright);
+      color: #fef3c7;
+    }
+    body.night-mode .nav-floating-bubble svg {
+      stroke: #fef3c7;
+      fill: rgba(245, 158, 11, 0.22);
+    }
+    body.night-mode .nav-home-indicator {
+      background: rgba(254, 243, 199, 0.28);
+    }
+
+    .entry-bar {
+      width: 180px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(254, 243, 199, 0.22);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .entry-bar span {
+      display: block;
+      width: 40%;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--gold-bright), #fef3c7);
+      animation: barSlide 1.1s ease-in-out infinite;
+    }
+    @keyframes barSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(450%); }
+    }
+
+    .pin-input {
+      text-align: center;
+      letter-spacing: 14px;
+      font-size: 22px;
+      font-weight: 800;
+      padding-left: 24px;
+    }
+
+    /* FLASH SCREEN */
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+      background: linear-gradient(160deg, #064e3b 0%, #0f766e 52%, #6b6537 125%);
+      transition: opacity 0.45s ease, visibility 0.45s;
+    }
+    .splash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo {
+      width: 92px;
+      height: 92px;
+      border-radius: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 44px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 2.5px solid #b8a93f;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+      margin-bottom: 22px;
+      animation: splashPop 0.6s var(--ease-bounce) both;
+    }
+    @keyframes splashPop {
+      from { opacity: 0; transform: scale(0.6); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .splash-ar {
+      font-size: 34px;
+      line-height: 1.5;
+      color: #fef3c7;
+      animation: slideUpLux 0.5s var(--ease-lux) 0.15s both;
+    }
+    .splash-name {
+      font-size: 19px;
+      font-weight: 800;
+      margin-top: 6px;
+      animation: slideUpLux 0.5s var(--ease-lux) 0.25s both;
+    }
+    .splash-spin {
+      width: 46px;
+      height: 46px;
+      margin-top: 26px;
+    }
+    .splash-text {
+      font-size: 14px;
+      opacity: 0.92;
+      margin-top: 18px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #062e24;
+      color: #fef3c7;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      padding: 11px 18px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 300;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+      animation: luxEnter 0.28s var(--ease-lux);
+    }
+    .badge-status {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-pending { background: #fef3c7; color: #b45309; }
+    .badge-approved { background: #d1fae5; color: #065f46; }
+
+    /* ================= v1.7: terasa seperti app (tidak ada tarik/bounce ala browser) ================= */
+    html, body { overscroll-behavior-y: none; }
+
+    /* Halaman login/registrasi: header Arab diam di tempat, hanya form yang bisa digulir */
+    body:has(#view-auth:not(.hidden)) {
+      overflow: hidden;
+      height: 100vh;
+      height: 100dvh;
+    }
+    #view-auth {
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .auth-hero {
+      flex: none;
+      z-index: 5;
+      box-shadow: 0 10px 26px rgba(6, 78, 59, 0.28);
+    }
+    .auth-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 12px;
+    }
+
+    /* ================= v1.7: PERBAIKAN MODE GELAP ================= */
+    html.night-mode, body.night-mode { background: #071310; }
+    body.night-mode {
+      --muted: #cbd5e1;
+      --text: #f1f5f9;
+      --border: #2a4a3f;
+      --bg: #0c1f1a;
+    }
+
+    /* Teks yang warnanya ditulis langsung (inline) di HTML */
+    body.night-mode [style*="color:var(--emerald-deep)"],
+    body.night-mode [style*="color: var(--emerald-deep)"] { color: #fef3c7 !important; }
+    body.night-mode [style*="color:var(--emerald-mid)"] { color: #6ee7b7 !important; }
+    body.night-mode span[style*="color:#b45309"] { color: #f59e0b !important; }
+    body.night-mode [style*="color:#334155"] { color: #e2e8f0 !important; }
+    body.night-mode [style*="background:#f8fafc"] { background: #0c1f1a !important; }
+    body.night-mode [style*="background:var(--emerald-deep)"] { box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.5); }
+
+    body.night-mode .form-label { color: #f1f5f9; }
+    body.night-mode .form-input::placeholder { color: #7c9b90; }
+    body.night-mode .auth-switch a { color: #6ee7b7; }
+    body.night-mode .mini-info-head { border-bottom-color: #2a4a3f; }
+
+    body.night-mode .arab-stage {
+      background: linear-gradient(135deg, #0f2a23, #1b2b1f);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+    body.night-mode .word-chip {
+      background: #0c1f1a;
+      color: #f1f5f9;
+      border-color: #2a4a3f;
+    }
+    body.night-mode .word-chip.active,
+    body.night-mode .word-chip:hover {
+      background: #064e3b;
+      color: #fef3c7;
+      border-color: var(--gold-lux);
+    }
+    body.night-mode .tatimmah-box {
+      background: rgba(245, 158, 11, 0.12);
+      color: #fde68a;
+      border-left-color: var(--gold-bright);
+    }
+    body.night-mode .quiz-opt.correct { background: #064e3b; border-color: #34d399; color: #d1fae5; }
+    body.night-mode .quiz-opt.wrong { background: #4c1d1d; border-color: #f87171; color: #fecaca; }
+
+    body.night-mode .chat-popup { background: #132c25; border-color: rgba(245, 158, 11, 0.35); }
+    body.night-mode .chat-messages { background: #0c1f1a; }
+    body.night-mode .chat-popup-foot { background: #132c25; border-top-color: #2a4a3f; }
+    body.night-mode .msg-ustadz { background: #3a2f12; color: #fde68a; border-color: rgba(245, 158, 11, 0.35); }
+
+    body.night-mode .badge-pending { background: #4a3410; color: #fcd34d; }
+    body.night-mode .badge-approved { background: #064e3b; color: #a7f3d0; }
+    body.night-mode .fab-circle-item { background: #132c25; color: #fef3c7; }
+    body.night-mode .fab-circle-item:hover { background: #064e3b; }
+    body.night-mode .fab-backdrop { background: rgba(0, 0, 0, 0.35); }
+
+    /* ================= v1.8: KITAB SHORFIYAH ================= */
+    .subject-card.sh-card { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }
+    .subject-card.sh-card .subject-icon { margin-bottom: 0; flex-shrink: 0; }
+
+    #learn-custom { margin-top: 6px; }
+    .sh-ar { font-family: 'Amiri', serif; direction: rtl; line-height: 1.9; }
+    .sh-box {
+      background: #f8faf9; border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; margin-top: 12px;
+    }
+    .sh-h { font-size: 15px; font-weight: 800; color: var(--emerald-deep); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sh-badge { font-size: 10.5px; font-weight: 800; background: #fef3c7; color: #92400e; padding: 3px 9px; border-radius: 99px; }
+    .sh-p { font-size: 13px; line-height: 1.65; color: var(--text); margin: 6px 0; }
+    .sh-note { font-size: 11.5px; line-height: 1.55; color: var(--muted); margin-top: 8px; }
+    .sh-two { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 10px 0; }
+    .sh-mini { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; line-height: 1.5; color: var(--text); }
+    .sh-mini b { color: var(--emerald-deep); font-size: 13.5px; }
+    .sh-mini span { color: var(--muted); }
+    .sh-mini-ar { font-size: 24px; color: var(--emerald-mid); text-align: right; }
+
+    .sh-bina { display: flex; gap: 10px; padding: 10px 0; border-top: 1px dashed var(--border); }
+    .sh-bina-no { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--emerald-deep); color: #fef3c7; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+    .sh-bina-body { flex: 1; min-width: 0; }
+    .sh-bina-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .sh-bina-top b { font-size: 14px; color: var(--emerald-deep); }
+    .sh-bina-ar { font-size: 22px; color: var(--emerald-mid); }
+    .sh-bina-ket { font-size: 12.5px; color: var(--text); line-height: 1.5; margin: 2px 0; }
+    .sh-bina-contoh { font-size: 22px; color: #92400e; text-align: right; }
+
+    .sh-ilal { padding: 10px 0; border-top: 1px dashed var(--border); }
+    .sh-ilal-t { font-size: 11px; font-weight: 800; color: #92400e; text-transform: uppercase; letter-spacing: .4px; }
+    .sh-ilal-u { font-size: 12.5px; }
+
+    .sh-chain { display: flex; flex-wrap: wrap; direction: rtl; align-items: center; justify-content: flex-start; gap: 6px; margin: 8px 0; }
+    .sh-chip { background: #fff; border: 1.5px solid var(--border); border-radius: 12px; padding: 2px 12px; font-size: 24px; color: var(--text); }
+    .sh-chain .sh-chip:last-child { background: var(--emerald-deep); color: #fef3c7; border-color: var(--gold-lux); }
+    .sh-arrow { direction: ltr; font-size: 16px; font-weight: 800; color: #b45309; }
+
+    .sh-acc { background: #fff; border: 1px solid var(--border); border-radius: 14px; margin-top: 8px; overflow: hidden; }
+    .sh-acc > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 12px 14px; font-size: 13.5px; font-weight: 700; color: var(--emerald-deep); }
+    .sh-acc > summary::-webkit-details-marker { display: none; }
+    .sh-acc > summary::after { content: '▾'; margin-left: auto; font-size: 14px; color: var(--muted); transition: transform .2s ease; }
+    .sh-acc[open] > summary::after { transform: rotate(180deg); }
+    .sh-acc[open] > summary { border-bottom: 1px solid var(--border); }
+    .sh-acc-body { padding: 10px 14px 14px; }
+    .sh-no { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--emerald-deep); color: #fef3c7; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .sh-sum { font-size: 13.5px; }
+    .sh-hadlaroh { margin-top: 12px; }
+    .sh-hadlaroh-ar { font-size: 22px; line-height: 2.3; color: var(--text); text-align: right; }
+
+    .sh-step { font-size: 13px; line-height: 1.6; color: var(--text); margin: 8px 0; }
+    .sh-ol { margin: 6px 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .sh-mk { padding: 10px 0; border-top: 1px dashed var(--border); }
+    .sh-mk:first-child { border-top: none; }
+    .sh-mk-ar { font-size: 22px; color: var(--emerald-mid); text-align: right; }
+    .sh-mk-jw { font-size: 12px; color: var(--muted); font-style: italic; line-height: 1.5; }
+    .sh-mk-id { font-size: 13px; color: var(--text); line-height: 1.5; font-weight: 600; }
+    .sh-mk-ist { display: flex; gap: 12px; align-items: center; }
+    .sh-mk-ist-l { flex: 0 0 38%; display: flex; flex-direction: column; align-items: flex-end; }
+    .sh-mk-ist-l small { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+    .sh-mk-ist-r { flex: 1; min-width: 0; }
+    .sh-wazan { font-size: 18px; color: #92400e; text-align: right; }
+
+    .sh-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sh-seg-btn { border: 1.5px solid var(--border); background: #fff; border-radius: 14px; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 0; color: var(--text); cursor: pointer; font-family: inherit; }
+    .sh-seg-btn .sh-ar { font-size: 28px; line-height: 1.7; color: var(--emerald-mid); }
+    .sh-seg-btn small { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .sh-seg-btn.active { background: var(--emerald-deep); border-color: var(--gold-lux); }
+    .sh-seg-btn.active .sh-ar, .sh-seg-btn.active small { color: #fef3c7; }
+    .sh-seg-ket { font-size: 12.5px; }
+
+    .sh-grp { margin-top: 10px; }
+    .sh-grp-t { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 5px; }
+    .sh-grp-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .sh-dl-btn { border: 1.5px solid var(--border); background: #fff; border-radius: 12px; padding: 4px 4px 5px; display: flex; flex-direction: column; align-items: center; color: var(--text); cursor: pointer; font-family: inherit; min-height: 52px; justify-content: center; }
+    .sh-dl-btn .sh-ar { font-size: 21px; line-height: 1.6; color: var(--emerald-mid); }
+    .sh-dl-btn small { font-size: 10px; font-weight: 700; color: var(--muted); }
+    .sh-dl-btn.active { background: var(--emerald-deep); border-color: var(--gold-lux); }
+    .sh-dl-btn.active .sh-ar, .sh-dl-btn.active small { color: #fef3c7; }
+
+    .sh-detail { margin-top: 14px; border: 1.5px solid rgba(217, 119, 6, .45); border-radius: 16px; background: #fff; padding: 12px; }
+    .sh-dl-head { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+    .sh-dl-ar { font-size: 34px; color: var(--emerald-deep); min-width: 74px; text-align: center; background: #fef3c7; border-radius: 12px; padding: 0 8px; line-height: 1.7; }
+    .sh-dl-head b { display: block; font-size: 14.5px; color: var(--text); }
+    .sh-dl-head span { font-size: 11.5px; color: var(--muted); }
+    .sh-row { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px dashed var(--border); }
+    .sh-row:last-child { border-bottom: none; }
+    .sh-row-l { flex: 0 0 76px; display: flex; flex-direction: column; gap: 2px; }
+    .sh-row-l small { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .sh-tag { display: inline-block; align-self: flex-start; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 8px; }
+    .sh-row-r { flex: 1; min-width: 0; }
+    .sh-row-ar { font-size: 26px; text-align: right; color: var(--text); }
+    .sh-row-id { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .sh-row-empty .sh-row-id { font-style: italic; }
+    .t-madli .sh-tag { background: #d1fae5; color: #065f46; }
+    .t-mudlori .sh-tag { background: #ccfbf1; color: #115e59; }
+    .t-fail .sh-tag { background: #fef3c7; color: #92400e; }
+    .t-maful .sh-tag { background: #ede9fe; color: #5b21b6; }
+    .t-amar .sh-tag { background: #dbeafe; color: #1e40af; }
+    .t-nahi .sh-tag { background: #fee2e2; color: #991b1b; }
+    .sh-cat-item { padding: 8px 0; border-top: 1px dashed var(--border); }
+    .sh-cat-item:first-child { border-top: none; }
+
+    /* ---- Mode gelap Shorfiyah ---- */
+    body.night-mode .sh-box { background: #0f2620; border-color: #2a4a3f; }
+    body.night-mode .sh-h { color: #fef3c7; }
+    body.night-mode .sh-badge { background: #4a3410; color: #fcd34d; }
+    body.night-mode .sh-mini, body.night-mode .sh-acc, body.night-mode .sh-detail,
+    body.night-mode .sh-seg-btn, body.night-mode .sh-dl-btn, body.night-mode .sh-chip { background: #132c25; border-color: #2a4a3f; }
+    body.night-mode .sh-mini b, body.night-mode .sh-bina-top b, body.night-mode .sh-acc > summary { color: #fef3c7; }
+    body.night-mode .sh-mini-ar, body.night-mode .sh-bina-ar, body.night-mode .sh-mk-ar,
+    body.night-mode .sh-seg-btn .sh-ar, body.night-mode .sh-dl-btn .sh-ar { color: #6ee7b7; }
+    body.night-mode .sh-bina-contoh, body.night-mode .sh-wazan, body.night-mode .sh-ilal-t, body.night-mode .sh-arrow { color: #fbbf24; }
+    body.night-mode .sh-chain .sh-chip:last-child { background: #064e3b; color: #fef3c7; border-color: var(--gold-lux); }
+    body.night-mode .sh-seg-btn.active, body.night-mode .sh-dl-btn.active { background: #064e3b; border-color: var(--gold-lux); }
+    body.night-mode .sh-seg-btn.active .sh-ar, body.night-mode .sh-seg-btn.active small,
+    body.night-mode .sh-dl-btn.active .sh-ar, body.night-mode .sh-dl-btn.active small { color: #fef3c7; }
+    body.night-mode .sh-dl-ar { background: #3a2f12; color: #fde68a; }
+    body.night-mode .sh-no, body.night-mode .sh-bina-no { background: #064e3b; }
+    body.night-mode .t-madli .sh-tag { background: #064e3b; color: #a7f3d0; }
+    body.night-mode .t-mudlori .sh-tag { background: #134e4a; color: #99f6e4; }
+    body.night-mode .t-fail .sh-tag { background: #4a3410; color: #fcd34d; }
+    body.night-mode .t-maful .sh-tag { background: #3b2a6b; color: #ddd6fe; }
+    body.night-mode .t-amar .sh-tag { background: #1e3a8a; color: #bfdbfe; }
+    body.night-mode .t-nahi .sh-tag { background: #4c1d1d; color: #fecaca; }
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important}}
+@media (min-width:700px){.app-shell,.entry-overlay,.fab-backdrop,.mini-popup-backdrop{max-width:880px}.bottom-nav-dock{max-width:600px}.subject-grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+  <!-- FLASH SCREEN: tampil setiap app dibuka -->
+  <div id="splash" class="splash" aria-hidden="true">
+    <div class="splash-logo">📖</div>
+    <div class="splash-ar arab-display">طَرِيْقَةُ أَمْثِلَاتِي</div>
+    <div class="splash-name">Amtsilati Digital</div>
+    <div class="lux-spinner splash-spin"></div>
+    <div class="splash-text">Memuat aplikasi...</div>
+  </div>
+
+  <div class="app-shell" id="app-shell">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- OVERLAY ANIMASI LOADING (LOGIN / REGISTRASI -> APP) -->
+    <div id="entry-transition" class="entry-overlay hidden">
+      <div class="lux-spinner"></div>
+      <div id="entry-title" class="arab-display" style="font-size:24px; color:#fef3c7;">أَهْلًا وَسَهْلًا بِطَالِبِ الْعِلْمِ</div>
+      <p id="entry-status-text" style="font-size:13px; opacity:0.92;">Menyiapkan ruang belajar Amtsilati...</p>
+      <div class="entry-bar"><span></span></div>
+    </div>
+
+    <!-- ==================== 1. HALAMAN LOGIN & REGISTRASI ==================== -->
+    <div id="view-auth" class="screen">
+      <div class="auth-hero">
+        <div class="brand-badge arab-display">📖 طَرِيْقَةُ أَمْثِلَاتِي</div>
+        <h1 class="arab-display" style="font-size:24px; font-weight:700; line-height:1.3; color:#fef3c7;">Belajar Baca Kitab Kuning Jadi Mudah & Cepat</h1>
+        <p style="font-size:13px; opacity:0.92; margin-top:6px;">Penguasaan Rumus Qoidah, Kitab Jilid 1–2 & Resep Tatimmah</p>
+      </div>
+
+      <div class="auth-scroll" id="auth-scroll">
+      <!-- LAYAR PENJAGA: akses hanya lewat akun Nawa -->
+      <div id="box-gate" class="auth-card stagger-1" style="text-align:center;">
+        <div id="gate-icon" style="font-size:44px; line-height:1; margin:4px 0 10px;">⏳</div>
+        <h3 id="gate-title" class="arab-display" style="font-size:21px; font-weight:700; margin-bottom:6px; color:var(--emerald-deep);">Memeriksa akun Nawa...</h3>
+        <p id="gate-text" style="font-size:13px; line-height:1.65; color:var(--muted);">Mohon tunggu sebentar.</p>
+        <button id="gate-btn" class="btn-primary btn-press hidden" style="margin-top:16px;" onclick="gateAction()">Buka Nawa</button>
+      </div>
+      </div>
+    </div>
+
+    <!-- ==================== 2. APLIKASI UTAMA (SANTRI & USTADZ) ==================== -->
+    <div id="view-app" class="hidden">
+      <!-- STICKY HEADER -->
+      <header class="sticky-header">
+        <div class="top-row">
+          <div>
+            <span class="role-pill arab-display" id="ui-role-badge">طَالِبُ أَمْثِلَاتِي</span>
+            <h2 id="ui-user-name" class="arab-display" style="font-size:21px; font-weight:700; margin-top:4px; color:#fef3c7;">Assalamu'alaikum</h2>
+            <p id="ui-user-meta" style="font-size:11.5px; opacity:0.92;">NIS: - • Kelas: -</p>
+          </div>
+          <div class="header-actions-right">
+            <button id="btn-install-pwa" class="btn-press hidden" onclick="installPWA()" style="background:#fef3c7; color:#064e3b; border:none; padding:8px 11px; border-radius:12px; font-weight:800; font-size:11px;">📲 Install</button>
+            <button id="btn-theme-toggle" class="theme-toggle-btn btn-press" onclick="toggleNightDayMode()" aria-label="Mode Night / Day" title="Mode Night / Day">🌙</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="main-body" id="main-body">
+        <!-- TAB 1: BERANDA -->
+        <div id="tab-home" class="screen">
+          <div class="hero-progress stagger-1">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="arab-display" style="font-size:15px; font-weight:700; color:var(--emerald-deep);">🎯 TARGET KHATAM AMTSILATI</span>
+              <span id="ui-progress-pct" style="font-size:13px; font-weight:800; color:#b45309;">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="ui-progress-bar" class="progress-fill" style="width: 0%;"></div>
+            </div>
+            <p id="ui-progress-text" style="font-size:11.5px; color:var(--muted);">Selesaikan Rumus Qoidah terlebih dahulu sebelum masuk Jilid 1–2.</p>
+          </div>
+
+          <div class="section-title stagger-2">
+            <span class="arab-display">Kurikulum Metode Amtsilati</span>
+            <span style="font-size:11px; font-weight:700; color:#b45309;">Interaktif</span>
+          </div>
+
+          <div class="subject-grid stagger-2">
+            <div class="subject-card btn-press" onclick="openCategory('rumus_qoidah')">
+              <div class="subject-icon" style="background:#d1fae5; color:#065f46;">🧭</div>
+              <h4 class="arab-display">Rumus Qoidah</h4>
+              <p>Rumus wajib dikuasai sebelum merangkul Jilid 1–6</p>
+            </div>
+            <div class="subject-card btn-press" onclick="openCategory('jilid_1')">
+              <div class="subject-icon" style="background:#fef3c7; color:#b45309;">📘</div>
+              <h4 class="arab-display">Kitab Jilid 1</h4>
+              <p>Kelas dasar pengenalan Isim, Huruf Jar & tanda baca</p>
+            </div>
+            <div class="subject-card btn-press" onclick="openCategory('jilid_2')">
+              <div class="subject-icon" style="background:#ccfbf1; color:#0f766e;">📙</div>
+              <h4 class="arab-display">Kitab Jilid 2</h4>
+              <p>Kelas lanjutan Dhomir, Isim Isyarah & Maushul</p>
+            </div>
+            <div class="subject-card btn-press" onclick="openCategory('tatimmah')">
+              <div class="subject-icon" style="background:#fde68a; color:#92400e;">🧪</div>
+              <h4 class="arab-display">Tatimmah</h4>
+              <p>Resep praktis penerapan jilid ke teks kitab gundul</p>
+            </div>
+            <div class="subject-card sh-card btn-press" onclick="openCategory('shorfiyah')">
+              <div class="subject-icon" style="background:#dbeafe; color:#1e40af;">📚</div>
+              <div>
+                <h4 class="arab-display">Kitab Shorfiyah</h4>
+                <p>Tashrif, istilah bina' &amp; 16 kaidah i'lal untuk mendampingi Amtsilati</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title stagger-3">
+            <span id="active-cat-title" class="arab-display">Semua Materi Pilihan</span>
+          </div>
+          <div id="module-list" class="stagger-4"></div>
+        </div>
+
+        <!-- TAB 2: RUANG BELAJAR INTERAKTIF -->
+        <div id="tab-learn" class="screen hidden">
+          <div class="card-box">
+            <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+              <span id="learn-cat-badge" class="badge-status badge-approved">RUMUS QOIDAH</span>
+            </div>
+            <h3 id="learn-title" class="arab-display" style="font-size:21px; font-weight:700; margin-top:4px; color:var(--emerald-deep);">Judul Materi</h3>
+            <p id="learn-sub" style="font-size:12px; color:var(--muted); margin-bottom:12px;">Subjudul</p>
+            <p id="learn-summary" style="font-size:13.5px; line-height:1.65; color:#334155;"></p>
+
+            <div id="learn-custom" class="hidden"></div>
+
+            <div class="arab-stage" id="learn-stage">
+              <div style="font-size:11px; font-weight:700; color:var(--emerald-deep); margin-bottom:8px;">✨ KLIK SETIAP KATA ARAB UNTUK MEMBEDAH RUMUSNYA</div>
+              <div id="learn-arab-words" class="arabic"></div>
+              <div id="learn-bedah-detail" class="bedah-panel hidden"></div>
+            </div>
+
+            <div id="learn-tatimmah" class="tatimmah-box"></div>
+
+            <button id="btn-complete-module" class="btn-primary btn-press" style="margin-top:16px;" onclick="markModuleComplete()">✅ Tandai Paham & Lanjut Latihan</button>
+          </div>
+        </div>
+
+        <!-- TAB 3: LATIHAN INTERAKTIF -->
+        <div id="tab-quiz" class="screen hidden">
+          <div class="card-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span class="arab-display" style="font-size:15px; font-weight:700; color:var(--emerald-deep);">⚡ UJI PEMAHAMAN</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <span style="font-size:12px; font-weight:700; color:var(--muted);">Filter Kategori Soal</span>
+              <select id="quiz-filter" class="form-select" style="width:auto; padding:6px 10px; font-size:12px;" onchange="renderQuiz()">
+                <option value="all">Semua Materi</option>
+                <option value="rumus_qoidah">Rumus Qoidah</option>
+                <option value="jilid_1">Jilid 1</option>
+                <option value="jilid_2">Jilid 2</option>
+                <option value="tatimmah">Tatimmah</option>
+              </select>
+            </div>
+            <div id="quiz-container"></div>
+          </div>
+        </div>
+
+        <!-- TAB 5: PROFIL -->
+        <div id="tab-profile" class="screen hidden">
+          <div class="card-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span class="badge-status badge-pending">PROFIL AKUN</span>
+              <button id="btn-info-app" class="info-icon-btn btn-press" onclick="toggleAppInfoPopup(true)" aria-label="Info App" title="Info App">i</button>
+            </div>
+            <h3 class="arab-display" style="font-size:18px; font-weight:700; margin-bottom:12px; color:var(--emerald-deep);">🪪 Kartu Identitas Digital</h3>
+            <div id="profile-details" style="font-size:13px; line-height:2;"></div>
+            <p style="font-size:12px; color:var(--muted); line-height:1.6; margin-top:14px; text-align:center;">Amtsilati memakai akun Nawa. Untuk keluar akun, lakukan dari aplikasi Nawa.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- POPUP MENU FAB KANAN (HANYA IKON BULAT, MUNCUL KE ATAS SECARA URUT) -->
+      <div id="fab-backdrop" class="fab-backdrop hidden" onclick="closeHomeMenuPopup()"></div>
+      <div id="fab-stack-wrap" class="fab-stack-wrap hidden">
+        <div class="fab-items-col">
+          <!-- 0 (Paling Atas): Kitab Shorfiyah -->
+          <button class="fab-circle-item" onclick="selectHomeMenuAction('shorfiyah')" aria-label="Kitab Shorfiyah">
+            <svg viewBox="0 0 24 24"><path d="M4 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-3a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h4z"/></svg>
+          </button>
+          <!-- 1: Tatimmah -->
+          <button class="fab-circle-item" onclick="selectHomeMenuAction('tatimmah')" aria-label="Tatimmah">
+            <svg viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6l-4.5 7.5A2 2 0 0 0 7.2 20h9.6a2 2 0 0 0 1.7-3.5L14 9V3"/><path d="M8.5 14h7"/></svg>
+          </button>
+          <!-- 2: Kitab Jilid 2 -->
+          <button class="fab-circle-item" onclick="selectHomeMenuAction('jilid_2')" aria-label="Jilid 2">
+            <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h6"/><path d="M9 11h6"/></svg>
+          </button>
+          <!-- 3: Kitab Jilid 1 -->
+          <button class="fab-circle-item" onclick="selectHomeMenuAction('jilid_1')" aria-label="Jilid 1">
+            <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 7v6"/></svg>
+          </button>
+          <!-- 4: Rumus Qoidah -->
+          <button class="fab-circle-item" onclick="selectHomeMenuAction('rumus_qoidah')" aria-label="Rumus Qoidah">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          </button>
+          <!-- 5 (Paling Bawah / Muncul Pertama): Beranda Semua Materi -->
+          <button class="fab-circle-item" onclick="selectHomeMenuAction('all')" aria-label="Semua Materi">
+            <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-6h6v6"/></svg>
+          </button>
+        </div>
+
+        <button class="fab-trigger-btn btn-press" onclick="toggleHomeMenuPopup()" aria-label="Menu">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+
+      <!-- BUBBLE MELAYANG "SU'ALUN LIL-USTADZ" (KHUSUS SESI SANTRI DI BERANDA) -->
+      <button id="btn-ask-bubble" class="ask-bubble btn-press hidden" onclick="toggleAskPopup()">
+        <span>💬</span>
+        <span class="arab-display" style="font-size:15px;">Su'alun Ustadz</span>
+      </button>
+
+      <!-- POPUP CHAT KECIL ALA MESSENGER -->
+      <div id="ask-popup" class="chat-popup hidden">
+        <div class="chat-popup-head">
+          <div>
+            <div class="arab-display" style="font-size:16px; font-weight:700; color:#fef3c7;">Su'alun lil-Ustadz</div>
+            <div style="font-size:10.5px; opacity:0.88;">Pertanyaan dikirim lewat WhatsApp</div>
+          </div>
+          <button class="btn-press" onclick="toggleAskPopup()" style="background:rgba(255,255,255,0.2); color:#fff; border:none; width:26px; height:26px; border-radius:50%; font-weight:700;">✕</button>
+        </div>
+        <div id="santri-chat-messages" class="chat-messages">
+          <div style="text-align:center; font-size:12.5px; line-height:1.65; color:var(--muted); padding:18px 10px;">
+            💬 Tulis pertanyaan tentang rumus atau kitab, lalu tekan <b>Kirim WA</b>.<br/>
+            WhatsApp akan terbuka dengan pertanyaanmu sudah tertulis. Tinggal tekan kirim ke Ustadz.
+          </div>
+        </div>
+        <div class="chat-popup-foot">
+          <input type="text" id="santri-chat-input" class="form-input" style="padding:9px 12px; font-size:12.5px;" placeholder="Tulis pertanyaan qoidah..." onkeydown="if(event.key==='Enter')sendSantriQuestion()" />
+          <button class="btn-press" onclick="sendSantriQuestion()" style="background:var(--emerald-deep); color:#fef3c7; border:none; padding:0 13px; border-radius:12px; font-weight:700; font-size:12px;">Kirim WA</button>
+        </div>
+      </div>
+
+      <!-- MINI POPUP INFO APP (MENU PROFIL) -->
+      <div id="app-info-backdrop" class="mini-popup-backdrop hidden" onclick="toggleAppInfoPopup(false)">
+        <div class="mini-info-popup" onclick="event.stopPropagation()">
+          <div class="mini-info-head">
+            <div>
+              <div style="font-size:15px; font-weight:800;">Amtsilati App <span id="ui-app-version" style="color:var(--emerald-mid);">Ver. 2.1</span></div>
+            </div>
+            <button class="btn-press" onclick="toggleAppInfoPopup(false)" style="background:rgba(100,116,139,0.16); color:inherit; border:none; width:26px; height:26px; border-radius:50%; font-weight:700;">✕</button>
+          </div>
+          <div class="mini-info-list">
+            <div style="margin-bottom:8px;"><strong>Ditambahkan;</strong> Amtsilati kini berjalan penuh di GitHub tanpa Supabase. Materi tambahan dibaca dari file materi-tambahan.json, dan pertanyaan ke Ustadz dikirim lewat WhatsApp.</div>
+            <div><strong>Diperbaiki;</strong> progres belajar tersimpan di HP (per akun Nawa), login tetap lewat Nawa, dan aplikasi lebih ringan karena tidak memuat pustaka server.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM NAVIGATION BAR DENGAN NOTCH / COAKAN + FLOATING CIRCLE (REFERENSI GAMBAR 1) -->
+      <div class="bottom-nav-dock">
+        <div class="bottom-nav-shell" id="bottom-nav-shell">
+          <svg class="nav-notch-svg" id="nav-notch-svg" preserveAspectRatio="none"></svg>
+          <div class="nav-floating-bubble" id="nav-floating-bubble"></div>
+
+          <div class="nav-items-row" id="nav-items-row">
+            <button class="nav-tab-btn active" id="nav-home" onclick="switchTab('home')">
+              <span class="nav-ico-wrap">
+                <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-6h6v6"/></svg>
+              </span>
+              <span class="nav-label">Beranda</span>
+            </button>
+            <button class="nav-tab-btn" id="nav-learn" onclick="switchTab('learn')">
+              <span class="nav-ico-wrap">
+                <svg viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>
+              </span>
+              <span class="nav-label">Bedah Kitab</span>
+            </button>
+            <button class="nav-tab-btn" id="nav-quiz" onclick="switchTab('quiz')">
+              <span class="nav-ico-wrap">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+              </span>
+              <span class="nav-label">Latihan</span>
+            </button>
+            <button class="nav-tab-btn" id="nav-profile" onclick="switchTab('profile')">
+              <span class="nav-ico-wrap">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M6.8 18.2a6 6 0 0 1 10.4 0"/></svg>
+              </span>
+              <span class="nav-label">Profil</span>
+            </button>
+          </div>
+
+          <div class="nav-home-indicator"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI (nilai ada di config.js: nomor WhatsApp Ustadz, alamat Nawa, Play Store)
+    // =========================================================================
+    const APP_CFG = window.AMTSILATI_CONFIG || {};
+    // Amtsilati tidak memakai server sendiri. Semua file ada di GitHub Pages; login dibaca dari sesi Nawa.
+    const NAWA_STORAGE_KEY = APP_CFG.NAWA_STORAGE_KEY || 'sb-xtopjgxpcuzllzggnhny-auth-token';
+    const USTADZ_WA = String(APP_CFG.USTADZ_WA || '').replace(/\D/g, '');
+
+    // ---- Pembantu penulisan materi (supaya ringkas) ----
+    const W = (kata, arti, rumus) => ({ kata, arti, rumus });
+    const M = (id, kategori, urutan, judul, subjudul, ringkasan_materi, teks_arab, bedah_kata, catatan_tatimmah) =>
+      ({ id, kategori, urutan, judul, subjudul, ringkasan_materi, teks_arab, bedah_kata, catatan_tatimmah });
+    const Q = (id, kategori, pertanyaan, teks_arab, a, b, c, d, jawaban_benar, pembahasan) =>
+      ({ id, kategori, pertanyaan, teks_arab, opsi_a: a, opsi_b: b, opsi_c: c, opsi_d: d, jawaban_benar, pembahasan });
+
+    // Materi gratis: hanya Jilid 1. Materi kategori lain tersimpan di server (butuh voucher).
+    const FALLBACK_MODULES = [
+      {"id": "m2", "kategori": "jilid_1", "urutan": 1, "judul": "Jilid 1 - Bab 1: Huruf Jar & Isim yang Dijerkan", "subjudul": "Kelas Dasar Perubahan Harakat Akhir", "ringkasan_materi": "Huruf Jar membuat isim setelahnya dibaca Jer (tanda aslinya kasrah). Contoh huruf jar: مِنْ، إِلٰى، عَنْ، عَلٰى، فِيْ، بِ، كَ، لِ.", "teks_arab": "الْعِلْمُ فِي الصُّدُوْرِ لَا فِي السُّطُوْرِ", "bedah_kata": [{"kata": "الْعِلْمُ", "arti": "Ilmu itu", "rumus": "Isim (diawali ال), kedudukan Mubtada (dibaca Rafa' / dhammah)"}, {"kata": "فِي", "arti": "Di dalam", "rumus": "Huruf Jar"}, {"kata": "الصُّدُوْرِ", "arti": "Dada-dada (hati)", "rumus": "Isim Jamak Taksir (dibaca Jer dengan kasrah karena didahului فِي)"}], "catatan_tatimmah": "Resep Tatimmah Jilid 1: Setiap melihat huruf فِي atau عَلٰى di teks gundul, langsung kasrahkan akhir isim setelahnya."},
+      {"id": "j1b2", "kategori": "jilid_1", "urutan": 2, "judul": "Jilid 1 - Bab 2: Isim Mufrad, Mutsanna & Jamak", "subjudul": "Perubahan Isim menurut jumlahnya", "ringkasan_materi": "Isim menurut jumlahnya ada 3: MUFRAD (satu), MUTSANNA (dua; berakhiran ـَانِ saat Rafa' dan ـَيْنِ saat Nashab/Jar), dan JAMAK (banyak). Jamak Mudzakkar Salim berakhiran ـُوْنَ saat Rafa' dan ـِيْنَ saat Nashab/Jar.", "teks_arab": "جَاءَ الْمُسْلِمَانِ وَالْمُسْلِمُوْنَ", "bedah_kata": [{"kata": "جَاءَ", "arti": "Telah datang", "rumus": "Fi'il Madhi (mabni fathah)"}, {"kata": "الْمُسْلِمَانِ", "arti": "Dua orang muslim", "rumus": "Isim Mutsanna, Fa'il dibaca Rafa' dengan alif (ـَانِ)"}, {"kata": "الْمُسْلِمُوْنَ", "arti": "Para muslim", "rumus": "Jamak Mudzakkar Salim, Ma'thuf pada Fa'il (digandeng وَ), Rafa' dengan wawu (ـُوْنَ)"}], "catatan_tatimmah": "Resep Tatimmah Jilid 1: Lihat akhir isim. Ada ـَانِ / ـُوْنَ berarti sedang Rafa'; ada ـَيْنِ / ـِيْنَ berarti Nashab atau Jar."},
+      {"id": "j1b3", "kategori": "jilid_1", "urutan": 3, "judul": "Jilid 1 - Bab 3: Isim Mudzakkar & Mu'annats", "subjudul": "Laki-laki dan perempuan dalam kaidah Arab", "ringkasan_materi": "Isim Mu'annats (perempuan) punya tanda: TA' MARBUTHAH (ـة), ALIF MAQSHURAH (ـى), atau ALIF MAMDUDAH (ـاء). Selain itu umumnya Mudzakkar. Sifat harus mengikuti jenis yang disifati: كَبِيْرٌ untuk Mudzakkar, كَبِيْرَةٌ untuk Mu'annats.", "teks_arab": "الْمَدْرَسَةُ كَبِيْرَةٌ وَالْمَسْجِدُ كَبِيْرٌ", "bedah_kata": [{"kata": "الْمَدْرَسَةُ", "arti": "Sekolah itu", "rumus": "Isim Mu'annats (ta' marbuthah), Mubtada' Rafa' dhammah"}, {"kata": "كَبِيْرَةٌ", "arti": "Besar", "rumus": "Isim Sifat Mu'annats, Khabar Rafa' dhammah tanwin"}, {"kata": "الْمَسْجِدُ", "arti": "Masjid itu", "rumus": "Isim Mudzakkar, Mubtada' Rafa' dhammah"}, {"kata": "كَبِيْرٌ", "arti": "Besar", "rumus": "Isim Sifat Mudzakkar, Khabar Rafa' dhammah tanwin"}], "catatan_tatimmah": "Resep Tatimmah Jilid 1: Ada ـة di akhir kata? Umumnya Mu'annats. Sifatnya wajib ikut: tambahkan ـة juga."},
+      {"id": "j1b4", "kategori": "jilid_1", "urutan": 4, "judul": "Jilid 1 - Bab 4: Jamak Mu'annats Salim & Jamak Taksir", "subjudul": "Dua cara membentuk banyak (jamak)", "ringkasan_materi": "Jamak Mu'annats Salim dibentuk dengan menambah ـَات: Rafa' dengan dhammah (ـَاتُ), sedangkan Nashab dan Jar sama-sama kasrah (ـَاتِ). Jamak Taksir bentuk katanya berubah, misalnya كِتَابٌ → كُتُبٌ dan رَجُلٌ → رِجَالٌ.", "teks_arab": "رَأَيْتُ الْمُسْلِمَاتِ فِي الْمَسْجِدِ", "bedah_kata": [{"kata": "رَأَيْتُ", "arti": "Aku telah melihat", "rumus": "Fi'il Madhi + ta' fa'il (ـتُ)"}, {"kata": "الْمُسْلِمَاتِ", "arti": "Para muslimah", "rumus": "Jamak Mu'annats Salim, Maf'ul Bih Nashab dengan kasrah (pengganti fathah)"}, {"kata": "فِي", "arti": "Di dalam", "rumus": "Huruf Jar"}, {"kata": "الْمَسْجِدِ", "arti": "Masjid itu", "rumus": "Isim Mufrad, Majrur dengan kasrah"}], "catatan_tatimmah": "Resep Tatimmah Jilid 1: Jamak Mu'annats Salim itu unik. Nashab-nya memakai KASRAH, bukan fathah. Jangan tertukar!"},
+      {"id": "j1b5", "kategori": "jilid_1", "urutan": 5, "judul": "Jilid 1 - Bab 5: Mubtada' & Khabar", "subjudul": "Kalimat yang diawali isim", "ringkasan_materi": "Jumlah Ismiyyah (kalimat berawalan isim) tersusun dari MUBTADA' (yang diberitai) dan KHABAR (berita). Keduanya dibaca Rafa'. Contoh: الْعِلْمُ نُوْرٌ (ilmu adalah cahaya).", "teks_arab": "الْعِلْمُ نُوْرٌ وَالْجَهْلُ ظُلْمَةٌ", "bedah_kata": [{"kata": "الْعِلْمُ", "arti": "Ilmu itu", "rumus": "Mubtada' Rafa' dhammah"}, {"kata": "نُوْرٌ", "arti": "Cahaya", "rumus": "Khabar Rafa' dhammah tanwin"}, {"kata": "الْجَهْلُ", "arti": "Kebodohan itu", "rumus": "Mubtada' Rafa' dhammah"}, {"kata": "ظُلْمَةٌ", "arti": "Kegelapan", "rumus": "Khabar Rafa' dhammah tanwin"}], "catatan_tatimmah": "Resep Tatimmah Jilid 1: Kalimat diawali isim ber-ال tanpa huruf jar? Itu Mubtada', baca dhammah. Kata sesudahnya yang menjadi beritanya (Khabar) juga dhammah."},
+      {"id": "j1b6", "kategori": "jilid_1", "urutan": 6, "judul": "Jilid 1 - Bab 6: Idhafah (Mudhaf & Mudhaf Ilaih)", "subjudul": "Dua isim yang digandengkan", "ringkasan_materi": "Idhafah adalah gabungan dua isim: yang pertama MUDHAF (tanpa ال dan tanpa tanwin; i'rabnya mengikuti kedudukannya), yang kedua MUDHAF ILAIH (selalu dibaca Jer). Contoh: كِتَابُ الطَّالِبِ (kitab milik santri).", "teks_arab": "كِتَابُ الطَّالِبِ جَدِيْدٌ", "bedah_kata": [{"kata": "كِتَابُ", "arti": "Kitab", "rumus": "Mudhaf, Mubtada' Rafa' dhammah (tanpa ال dan tanwin)"}, {"kata": "الطَّالِبِ", "arti": "Santri itu", "rumus": "Mudhaf Ilaih, Majrur kasrah"}, {"kata": "جَدِيْدٌ", "arti": "Baru", "rumus": "Khabar Rafa' dhammah tanwin"}], "catatan_tatimmah": "Resep Tatimmah Jilid 1: Dua isim berurutan, yang depan tanpa ال dan tanpa tanwin? Itu Mudhaf, dan isim kedua pasti dikasrah (Jer)."}
+    ];
+
+    // ======================= KITAB SHORFIYAH =======================
+    // Sumber: Kitab Shorfiyah (pendamping Amtsilati) karya H. Taufiqul Hakim, Bangsri 2004.
+    // Isi 3 bab di bawah disusun dari 3 halaman scan yang dikirim Ustadz.
+    const SH_BINA = [
+      ["Shohih", "صحيح", "Semua hurufnya shohih.", "نَصَرَ ، ضَرَبَ"],
+      ["Mitsal", "مثال", "Fa' fi'ilnya huruf illat.", "وَجِلَ ، يَبِسَ"],
+      ["Ajwaf", "أجوف", "A'in fi'ilnya huruf illat.", "صَانَ ، سَارَ"],
+      ["Naqish", "ناقص", "Lam fi'ilnya huruf illat.", "غَزَا ، سَرَى"],
+      ["Mahmuz", "مهموز", "Fa' / a'in / lam fi'ilnya huruf hamzah.", "أَبَقَ ، بَأَرَ ، نَشَأَ"],
+      ["Mudlo'af", "مضاعف", "A'in dan lam fi'ilnya sama hurufnya.", "مَدَّ ، فَرَّ"],
+      ["Lafif Maqrun", "لفيف مقرون", "A'in dan lam fi'ilnya sama-sama huruf illat.", "شَوَى"],
+      ["Lafif Mafruq", "لفيف مفروق", "Fa' dan lam fi'ilnya sama-sama huruf illat.", "وَقَى"]
+    ];
+
+    const SH_CARA_ILAL = [
+      { judul: "Contoh 1", rantai: ["صَوَنَ", "صَانَ"],
+        uraian: "Asalnya صَوَنَ. Wawu hidup diganti alif, karena sebelumnya fathah. Menjadi صَانَ." },
+      { judul: "Contoh 2", rantai: ["يَصْوُنُ", "يَصُونُ"],
+        uraian: "Asalnya يَصْوُنُ. Harokat wawu dipindah, karena sebelumnya ada huruf shohih yang sukun. Menjadi يَصُونُ." },
+      { judul: "Contoh 3 (bertahap)", rantai: ["صَوَنْتُ", "صَانْتُ", "صَنْتُ", "صُنْتُ"],
+        uraian: "Asalnya صَوَنْتُ. Wawu hidup setelah fathah diganti alif, menjadi صَانْتُ. Karena ada dua huruf mati bertemu, yaitu alif dan nun, alif dibuang, menjadi صَنْتُ. Lalu shod didlomah sebagai petunjuk terbuangnya wawu, menjadi صُنْتُ." }
+    ];
+
+    const SH_HADLAROH = "إِلَى حَضْرَةِ النَّبِيِّ الْمُصْطَفَى مُحَمَّدٍ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ وَآلِهِ وَأَصْحَابِهِ وَأَزْوَاجِهِ وَذُرِّيَّتِهِ وَأَهْلِ بَيْتِهِ وَالْأَنْبِيَاءِ وَالْمُرْسَلِينَ وَالْأَوْلِيَاءِ وَالشُّهَدَاءِ وَالصَّالِحِينَ وَالْعُلَمَاءِ وَالْمُصَنِّفِينَ وَجَمِيعِ الْمَلَائِكَةِ الْمُقَرَّبِينَ وَخُصُوصًا إِلَى حَضْرَةِ مُؤَلِّفِ هَذَا الْكِتَابِ وَأَهْلِ بَيْتِهِ وَذُرِّيَّتِهِ وَمَنْ يُعَاوِنُ عَلَى نَشْرِ هَذَا الْكِتَابِ لَهُمُ الْفَاتِحَةُ";
+
+    const SH_MAKNA_LUGHOWI = [
+      ["نَصَرَ ، نَصَرَا ، نَصَرُوا", "Wus nulung sopo wong lanang: siji, loro, akeh.", "Dia laki-laki (satu, dua, mereka) telah menolong."],
+      ["نَصَرَتْ ، نَصَرَتَا ، نَصَرْنَ", "Wus nulung sopo wong wadon: siji, loro, akeh.", "Dia perempuan (satu, dua, mereka) telah menolong."],
+      ["نَصَرْتَ ، نَصَرْتُمَا ، نَصَرْتُمْ", "Wus nulung sopo siro lanang: siji, loro, akeh.", "Kamu (satu, dua, semua) telah menolong."],
+      ["نَصَرْتِ ، نَصَرْتُمَا ، نَصَرْتُنَّ", "Wus nulung sopo siro wadon: siji, loro, akeh.", "Kamu perempuan (satu, dua, semua) telah menolong."],
+      ["نَصَرْتُ", "Wus nulung sopo ingsun.", "Saya telah menolong."],
+      ["نَصَرْنَا", "Wus nulung sopo kito.", "Kita telah menolong."]
+    ];
+
+    const SH_MAKNA_ISTILAHI = [
+      ["نَصَرَ", "فَعَلَ", "Wus nulung sopo wong lanang siji", "Dia satu laki-laki telah menolong"],
+      ["يَنْصُرُ", "يَفْعُلُ", "Bakal utowo lagi nulung sopo wong lanang siji", "Dia satu laki-laki akan menolong"],
+      ["نَصْرٌ", "فَعْلٌ", "Maknane pitulungan", "Maknanya pertolongan"],
+      ["وَمَنْصَرٌ", "وَمَفْعَلٌ", "Tegese pitulungan", "Artinya pertolongan"],
+      ["فَهُوَ", "فَهُوَ", "Mongko utawi wong", "Maka dia"],
+      ["نَاصِرٌ", "فَاعِلٌ", "Iku wong kang nulung", "Adalah orang yang menolong"],
+      ["وَذَاكَ", "وَذَاكَ", "Utawi mengkono kang tinutur", "Dan yang disebut itu"],
+      ["مَنْصُورٌ", "مَفْعُولٌ", "Iku wong utowo barang kang ditulung", "Adalah yang ditolong"],
+      ["اُنْصُرْ", "اُفْعُلْ", "Nulungo siro", "Tolonglah"],
+      ["لَاتَنْصُرْ", "لَاتَفْعُلْ", "Ojo nulung siro", "Janganlah kamu menolong"],
+      ["مَنْصَرٌ", "مَفْعَلٌ", "Mangsane nulung utowo panggonan nulung", "Waktu atau tempat menolong"],
+      ["مِنْصَرٌ", "مِفْعَلٌ", "Alat kanggo nulung", "Alat untuk menolong"]
+    ];
+
+    // [judul pendek, aturan lengkap, [rantai perubahan, ...], catatan opsional]
+    const SH_KAIDAH = [
+      ["Wawu / Ya' jadi Alif", "Wawu atau ya' hidup, sebelumnya fathah: diganti alif.",
+        [["قَوَلَ", "قَالَ"], ["بَيَعَ", "بَاعَ"]]],
+      ["Pindah harokat", "Wawu atau ya' hidup, sebelumnya huruf shohih yang sukun: harokatnya dipindah.",
+        [["يَقْوُلُ", "يَقُولُ"], ["يَبْيِعُ", "يَبِيعُ"]]],
+      ["Wawu / Ya' sukun jadi Alif", "Wawu atau ya' sukun (karena harokatnya dipindah), terletak setelah fathah: diganti alif.",
+        [["يَخْوَفُ", "يَخَوْفُ", "يَخَافُ"]]],
+      ["Wawu / Ya' jadi Hamzah", "Wawu atau ya' setelah alif tambahan: diganti hamzah.",
+        [["بَنَايٌ", "بَنَاءٌ"], ["قَاوِلٌ", "قَائِلٌ"]]],
+      ["Wawu jadi Ya'", "Wawu dan ya' beriringan, yang pertama sukun: wawu diganti ya'.",
+        [["شَوْيٌ", "شَيٌّ"]]],
+      ["Wawu setelah kasroh jadi Ya'", "Wawu setelah kasroh: diganti ya'.",
+        [["مِوْعَادٌ", "مِيعَادٌ"]]],
+      ["Ya' setelah dlomah jadi Wawu", "Ya' sukun setelah dlomah: diganti wawu.",
+        [["يُيْسِرُ", "يُوسِرُ"]]],
+      ["Disukun di akhir kata", "Wawu atau ya' berharokat dlomah atau kasroh (pada akhir kata): disukun.",
+        [["يَرْمِيُ", "يَرْمِي"], ["يَغْزُوُ", "يَغْزُو"]]],
+      ["Kasroh jadi Dlomah", "Untuk menyelamatkan wawu, maka kasroh sebelumnya diganti dlomah.",
+        [["يَرْمِيُونَ", "يَرْمُيُونَ", "يَرْمُونَ"]]],
+      ["Dlomah jadi Kasroh", "Untuk menyelamatkan ya' (supaya ya' tidak diganti wawu), maka dlomah sebelumnya diganti kasroh.",
+        [["تَغْزُوِينَ", "تَغْزِوِينَ", "تَغْزِيِينَ", "تَغْزِينَ"]]],
+      ["Wawu dibuang", "Wawu sukun yang terletak antara fathah dan kasroh: wawu dibuang.",
+        [["يَوْعِدُ", "يَعِدُ"]]],
+      ["Hamzah washol dibuang", "Hamzah washol pada fi'il amar dibuang, jika huruf setelahnya hidup.",
+        [["اُصْوُنْ", "اُصُونْ", "اُصُنْ", "صُنْ"]]],
+      ["Idghom", "Dua huruf yang sama diidghomkan.",
+        [["مَدَدَ", "مَدَّ"]]],
+      ["Dua sukun bertemu", "Bertemunya dua sukun dihindari dengan membuang salah satunya atau memberinya harokat.",
+        [["اُمْدُدْ", "اُمُدْدْ", "اُمُدَّ", "مُدَّ"]]],
+      ["Alif jadi Wawu", "Alif setelah dlomah diganti wawu. Contoh ini adalah bentuk majhul dari تَفَاعَلَ.",
+        [["تُفَاعِلَ", "تُفُوعِلَ"]]],
+      ["Dua hamzah bertemu", "Dua hamzah bertemu, yang kedua mati: diganti dengan huruf illat yang sesuai dengan harokat sebelumnya.",
+        [["أَأْمَنَ", "آمَنَ"], ["إِئْمَانٌ", "إِيمَانٌ"]]]
+    ];
+
+    // ---- Tashrif: 14 dlomir berurutan seperti di kitab ----
+    const SH_DLOMIR = [
+      { ar: "هُوَ", g: 0, n: "1 orang" }, { ar: "هُمَا", g: 0, n: "2 orang" }, { ar: "هُمْ", g: 0, n: "banyak" },
+      { ar: "هِيَ", g: 1, n: "1 orang" }, { ar: "هُمَا", g: 1, n: "2 orang" }, { ar: "هُنَّ", g: 1, n: "banyak" },
+      { ar: "أَنْتَ", g: 2, n: "1 orang" }, { ar: "أَنْتُمَا", g: 2, n: "2 orang" }, { ar: "أَنْتُمْ", g: 2, n: "banyak" },
+      { ar: "أَنْتِ", g: 3, n: "1 orang" }, { ar: "أَنْتُمَا", g: 3, n: "2 orang" }, { ar: "أَنْتُنَّ", g: 3, n: "banyak" },
+      { ar: "أَنَا", g: 4, n: "saya" }, { ar: "نَحْنُ", g: 4, n: "kita / kami" }
+    ];
+    const SH_GRUP = ["Dia laki-laki", "Dia perempuan", "Kamu laki-laki", "Kamu perempuan", "Saya & Kita"];
+    const SH_SUBJ = ["Dia (lk)", "Mereka berdua (lk)", "Mereka (lk)", "Dia (pr)", "Mereka berdua (pr)", "Mereka (pr)",
+      "Kamu (lk)", "Kalian berdua (lk)", "Kalian (lk)", "Kamu (pr)", "Kalian berdua (pr)", "Kalian (pr)", "Saya", "Kita"];
+    const SH_JML = ["satu laki-laki", "dua laki-laki", "banyak laki-laki", "satu perempuan", "dua perempuan", "banyak perempuan"];
+
+    const shSix = (a) => [...a, ...a, a[0], a[2]]; // pola yang sama berulang untuk Dia dan Kamu
+    const SH_VERBS = [
+      {
+        ar: "نَصَرَ", arti: "menolong", bina: "Shohih",
+        v: { akt: "menolong", imp: "tolonglah", pelaku: "yang menolong", objek: "yang ditolong" },
+        madli: ["نَصَرَ", "نَصَرَا", "نَصَرُوا", "نَصَرَتْ", "نَصَرَتَا", "نَصَرْنَ", "نَصَرْتَ", "نَصَرْتُمَا", "نَصَرْتُمْ", "نَصَرْتِ", "نَصَرْتُمَا", "نَصَرْتُنَّ", "نَصَرْتُ", "نَصَرْنَا"],
+        mudlori: ["يَنْصُرُ", "يَنْصُرَانِ", "يَنْصُرُونَ", "تَنْصُرُ", "تَنْصُرَانِ", "يَنْصُرْنَ", "تَنْصُرُ", "تَنْصُرَانِ", "تَنْصُرُونَ", "تَنْصُرِينَ", "تَنْصُرَانِ", "تَنْصُرْنَ", "أَنْصُرُ", "نَنْصُرُ"],
+        fail: shSix(["نَاصِرٌ", "نَاصِرَانِ", "نَاصِرُونَ", "نَاصِرَةٌ", "نَاصِرَتَانِ", "نَاصِرَاتٌ"]),
+        maful: shSix(["مَنْصُورٌ", "مَنْصُورَانِ", "مَنْصُورُونَ", "مَنْصُورَةٌ", "مَنْصُورَتَانِ", "مَنْصُورَاتٌ"]),
+        amar: ["لِيَنْصُرْ", "لِيَنْصُرَا", "لِيَنْصُرُوا", "لِتَنْصُرْ", "لِتَنْصُرَا", "لِيَنْصُرْنَ", "اُنْصُرْ", "اُنْصُرَا", "اُنْصُرُوا", "اُنْصُرِي", "اُنْصُرَا", "اُنْصُرْنَ", null, null],
+        nahi: ["لَايَنْصُرْ", "لَايَنْصُرَا", "لَايَنْصُرُوا", "لَاتَنْصُرْ", "لَاتَنْصُرَا", "لَايَنْصُرْنَ", "لَاتَنْصُرْ", "لَاتَنْصُرَا", "لَاتَنْصُرُوا", "لَاتَنْصُرِي", "لَاتَنْصُرَا", "لَاتَنْصُرْنَ", null, null],
+        istilahi: [
+          ["Madli", "نَصَرَ", "فَعَلَ", "Dia satu laki-laki telah menolong"],
+          ["Mudlori'", "يَنْصُرُ", "يَفْعُلُ", "Dia satu laki-laki sedang / akan menolong"],
+          ["Mashdar", "نَصْرٌ", "فَعْلٌ", "Pertolongan"],
+          ["Mashdar mim", "مَنْصَرٌ", "مَفْعَلٌ", "Pertolongan"],
+          ["Isim fa'il", "نَاصِرٌ", "فَاعِلٌ", "Orang yang menolong"],
+          ["Isim maf'ul", "مَنْصُورٌ", "مَفْعُولٌ", "Yang ditolong"],
+          ["Amar", "اُنْصُرْ", "اُفْعُلْ", "Tolonglah!"],
+          ["Nahi", "لَاتَنْصُرْ", "لَاتَفْعُلْ", "Janganlah kamu menolong"],
+          ["Zaman / Makan", "مَنْصَرٌ", "مَفْعَلٌ", "Waktu atau tempat menolong"],
+          ["Alat", "مِنْصَرٌ", "مِفْعَلٌ", "Alat untuk menolong"],
+          ["Madli majhul", "نُصِرَ", "فُعِلَ", "Telah ditolong"],
+          ["Mudlori' majhul", "يُنْصَرُ", "يُفْعَلُ", "Sedang / akan ditolong"],
+          ["Mudlori' + nun taukid", "يَنْصُرَنَّ", "يَفْعُلَنَّ", "Pasti akan menolong"]
+        ],
+        catatan: [
+          ["Dlomir نَحْنُ bisa menunjukkan mutsanna atau jamak, baik mudzakkar maupun muannats. Contoh mutsanna: نَاصِرَانِ / نَاصِرَتَانِ. Contoh jamak: نَاصِرُونَ / نَاصِرَاتٌ.", []],
+          ["هُمْ ، أَنْتُمْ ، نَحْنُ juga bisa memakai jamak taksir.", []]
+        ]
+      },
+      {
+        ar: "مَدَّ", arti: "memanjangkan", bina: "Mudlo'af",
+        v: { akt: "memanjangkan", imp: "panjangkanlah", pelaku: "yang memanjangkan", objek: "yang dipanjangkan" },
+        madli: ["مَدَّ", "مَدَّا", "مَدُّوا", "مَدَّتْ", "مَدَّتَا", "مَدَدْنَ", "مَدَدْتَ", "مَدَدْتُمَا", "مَدَدْتُمْ", "مَدَدْتِ", "مَدَدْتُمَا", "مَدَدْتُنَّ", "مَدَدْتُ", "مَدَدْنَا"],
+        mudlori: ["يَمُدُّ", "يَمُدَّانِ", "يَمُدُّونَ", "تَمُدُّ", "تَمُدَّانِ", "يَمْدُدْنَ", "تَمُدُّ", "تَمُدَّانِ", "تَمُدُّونَ", "تَمُدِّينَ", "تَمُدَّانِ", "تَمْدُدْنَ", "أَمُدُّ", "نَمُدُّ"],
+        fail: shSix(["مَادٌّ", "مَادَّانِ", "مَادُّونَ", "مَادَّةٌ", "مَادَّتَانِ", "مَادَّاتٌ"]),
+        maful: shSix(["مَمْدُودٌ", "مَمْدُودَانِ", "مَمْدُودُونَ", "مَمْدُودَةٌ", "مَمْدُودَتَانِ", "مَمْدُودَاتٌ"]),
+        amar: ["لِيَمُدَّ", "لِيَمُدَّا", "لِيَمُدُّوا", "لِتَمُدَّ", "لِتَمُدَّا", "لِيَمْدُدْنَ", "مُدَّ", "مُدَّا", "مُدُّوا", "مُدِّي", "مُدَّا", "اُمْدُدْنَ", null, null],
+        nahi: ["لَايَمُدَّ", "لَايَمُدَّا", "لَايَمُدُّوا", "لَاتَمُدَّ", "لَاتَمُدَّا", "لَايَمْدُدْنَ", "لَاتَمُدَّ", "لَاتَمُدَّا", "لَاتَمُدُّوا", "لَاتَمُدِّي", "لَاتَمُدَّا", "لَاتَمْدُدْنَ", null, null],
+        istilahi: [
+          ["Madli", "مَدَّ", "فَعَلَ", "Dia satu laki-laki telah memanjangkan"],
+          ["Mudlori'", "يَمُدُّ", "يَفْعُلُ", "Dia satu laki-laki sedang / akan memanjangkan"],
+          ["Mashdar", "مَدٌّ", "فَعْلٌ", "Pemanjangan"],
+          ["Mashdar mim", "مَمَدٌّ", "مَفْعَلٌ", "Pemanjangan"],
+          ["Isim fa'il", "مَادٌّ", "فَاعِلٌ", "Orang yang memanjangkan"],
+          ["Isim maf'ul", "مَمْدُودٌ", "مَفْعُولٌ", "Yang dipanjangkan"],
+          ["Amar", "مُدَّ", "اُفْعُلْ", "Panjangkanlah!"],
+          ["Nahi", "لَاتَمُدَّ", "لَاتَفْعُلْ", "Janganlah kamu memanjangkan"],
+          ["Zaman / Makan", "مَمَدٌّ", "مَفْعَلٌ", "Waktu atau tempat memanjangkan"],
+          ["Alat", "مِمَدٌّ", "مِفْعَلٌ", "Alat untuk memanjangkan"],
+          ["Madli majhul", "مُدَّ", "فُعِلَ", "Telah dipanjangkan"],
+          ["Mudlori' majhul", "يُمَدُّ", "يُفْعَلُ", "Sedang / akan dipanjangkan"],
+          ["Mudlori' + nun taukid", "يَمُدَّنَّ", "يَفْعُلَنَّ", "Pasti akan memanjangkan"]
+        ],
+        catatan: [
+          ["Madli mudlo'af yang bertemu dlomir rafa' mutaharrik (نَ ، تَ ، تُمَا ، تُمْ ، تُنَّ) tidak diidghomkan. Contoh: مَدَدْنَ ، مَدَدْتَ ، مَدَدْتُمْ.", []],
+          ["Madli: dal pertama disukun supaya bisa diidghomkan, lalu diidghomkan.", [["مَدَدَ", "مَدْدَ", "مَدَّ"]]],
+          ["Mudlori': harokat dal dipindah ke mim, lalu diidghomkan.", [["يَمْدُدُ", "يَمُدْدُ", "يَمُدُّ"]]],
+          ["Isim fa'il: dal awal disukun, lalu diidghomkan. Jamak taksir dari مَادَّةٌ adalah مَوَادُّ (shighat muntaha jumu').", [["مَادِدٌ", "مَادْدٌ", "مَادٌّ"]]],
+          ["Nahi: harokat dal dipindah, lalu dal kedua difathah dan diidghomkan.", [["لَاتَمْدُدْ", "لَاتَمُدْدْ", "لَاتَمُدَّ"]]],
+          ["Amar: harokat dal dipindah ke huruf di depannya. Karena ada dua huruf mati, dal kedua difathah. Lalu diidghomkan dan hamzah dibuang karena tidak dibutuhkan.", [["اُمْدُدْ", "اُمُدْدْ", "اُمُدَّ", "مُدَّ"]]]
+        ]
+      }
+    ];
+
+    // ---- Daftar bab Shorfiyah (digabung ke materi bawaan) ----
+    const SHORFIYAH_MODULES = [
+      Object.assign(M('sh1', 'shorfiyah', 1,
+        "Bab 1: Mengenal Shorfiyah & Istilah Bina'",
+        "Kitab pendamping Amtsilati, 8 jenis bentuk kata, dan cara membaca i'lal",
+        "Shorfiyah adalah kitab pendamping Amtsilati karya H. Taufiqul Hakim. Dipakai mulai Jilid 4 sebagai tabel: kalau bertemu kata yang sulit, qiyaskan dengan kata sejenis. Bab ini mengenalkan dua jenis tashrif dan 8 istilah bina' (bentuk kata).",
+        '', null, ''), { render: 'sh1' }),
+      Object.assign(M('sh2', 'shorfiyah', 2,
+        "Bab 2: Petunjuk Belajar & 16 Kaidah I'lal",
+        "Cara membaca tabel, cara memberi makna, dan 16 kaidah perubahan huruf",
+        "Pelajari dulu cara membaca tabel dan cara memberi makna. Setelah itu buka satu per satu 16 kaidah i'lal. Setiap kaidah punya contoh perubahan kata yang dibaca dari kanan ke kiri.",
+        '', null, ''), { render: 'sh2' }),
+      Object.assign(M('sh3', 'shorfiyah', 3,
+        "Bab 3: Tashrif Nashara (Shohih) & Madda (Mudlo'af)",
+        "Perubahan kata per dlomir: madli, mudlori', isim fa'il, isim maf'ul, amar, nahi",
+        "Dua contoh tabel tashrif: نَصَرَ (bentuk shohih) dan مَدَّ (bentuk mudlo'af). Pilih kata, lalu pilih dlomir untuk melihat semua perubahan kata dalam satu kartu.",
+        '', null, ''), { render: 'sh3' })
+    ];
+    FALLBACK_MODULES.push(...SHORFIYAH_MODULES);
+
+    // ---- Penyaji tampilan ----
+    window._sh = { v: 0, d: 0 };
+    const shChain = (arr) =>
+      `<div class="sh-chain">${arr.map((x, i) =>
+        (i ? '<span class="sh-arrow">←</span>' : '') + `<span class="sh-ar sh-chip">${x}</span>`).join('')}</div>`;
+
+    function shRenderSh1() {
+      return `
+        <div class="sh-box">
+          <div class="sh-h">📖 Tentang Kitab Shorfiyah</div>
+          <p class="sh-p">Kitab ini mendampingi Amtsilati. Tujuan utamanya: mengetahui perubahan kata, baik <b>lughowi</b> maupun <b>istilahi</b>.</p>
+          <div class="sh-two">
+            <div class="sh-mini"><div class="sh-ar sh-mini-ar">لُغَوِي</div><b>Tashrif Lughowi</b><span>Untuk mengetahui jumlah dan jenis pelakunya (dia, mereka, kamu, saya, kita).</span></div>
+            <div class="sh-mini"><div class="sh-ar sh-mini-ar">اِصْطِلَاحِي</div><b>Tashrif Istilahi</b><span>Untuk mengetahui bentuk-bentuk lain yang sering dipakai (isim fa'il, maf'ul, amar, dan lainnya).</span></div>
+          </div>
+          <p class="sh-p">Dipakai mulai <b>Jilid 4</b> sebagai tabel. Kalau menemui kata yang sulit, <b>qiyaskan</b> dengan kata-kata yang sejenis.</p>
+          <p class="sh-note">Penulis: H. Taufiqul Hakim, Bangsri, 10 Muharram 1425 H / 2 Maret 2004.</p>
+        </div>
+
+        <div class="sh-box">
+          <div class="sh-h">🏷️ Istilah Bina' (بِنَاء / Bentuk)</div>
+          <p class="sh-p">Bina' ditentukan dari huruf asli fi'ilnya (fa', a'in, lam). Hafalkan 8 jenis ini.</p>
+          ${SH_BINA.map((b, i) => `
+            <div class="sh-bina">
+              <div class="sh-bina-no">${i + 1}</div>
+              <div class="sh-bina-body">
+                <div class="sh-bina-top"><b>${b[0]}</b><span class="sh-ar sh-bina-ar">${b[1]}</span></div>
+                <div class="sh-bina-ket">${b[2]}</div>
+                <div class="sh-ar sh-bina-contoh">${b[3]}</div>
+              </div>
+            </div>`).join('')}
+        </div>
+
+        <div class="sh-box">
+          <div class="sh-h">🔎 Cara Membaca I'lal</div>
+          <p class="sh-p">Panah menunjukkan tahap perubahan. Bacalah dari kanan ke kiri, mengikuti arah tulisan Arab.</p>
+          ${SH_CARA_ILAL.map(c => `
+            <div class="sh-ilal">
+              <div class="sh-ilal-t">${c.judul}</div>
+              ${shChain(c.rantai)}
+              <p class="sh-p sh-ilal-u">${c.uraian}</p>
+            </div>`).join('')}
+        </div>
+
+        <details class="sh-acc sh-hadlaroh">
+          <summary><span>🤲 Contoh Hadlaroh (bacaan Al-Fatihah)</span></summary>
+          <div class="sh-acc-body">
+            <p class="sh-p">Bacaan hadiah Al-Fatihah sebelum belajar, ditujukan kepada Nabi ﷺ, keluarga, para wali dan ulama, juga pengarang kitab.</p>
+            <div class="sh-ar sh-hadlaroh-ar">${SH_HADLAROH}</div>
+          </div>
+        </details>`;
+    }
+
+    function shRenderSh2() {
+      return `
+        <div class="sh-box">
+          <div class="sh-h">🧭 Petunjuk Mempelajari</div>
+          <div class="sh-step"><b>1. Cara Membaca</b>
+            <ol class="sh-ol">
+              <li>Bacalah mulai <b>madli sampai isim alat</b> saja. (Madli majhul, mudlori' majhul dan mudlori' tambah nun taukid tidak harus dibaca.)</li>
+              <li>Bacalah <b>tashrif lughowi</b> dari madli, mudlori', amar dan nahi saja. Tashrif lughowi isim fa'il dan isim maf'ul tidak harus dibaca.</li>
+            </ol>
+          </div>
+          <div class="sh-step"><b>2. Cara Memberi Makna</b></div>
+
+          <details class="sh-acc" open>
+            <summary><span>Tashrif Lughowi (per dlomir)</span></summary>
+            <div class="sh-acc-body">
+              ${SH_MAKNA_LUGHOWI.map(r => `
+                <div class="sh-mk">
+                  <div class="sh-ar sh-mk-ar">${r[0]}</div>
+                  <div class="sh-mk-jw">${r[1]}</div>
+                  <div class="sh-mk-id">${r[2]}</div>
+                </div>`).join('')}
+            </div>
+          </details>
+          <details class="sh-acc">
+            <summary><span>Tashrif Istilahi (per bentuk)</span></summary>
+            <div class="sh-acc-body">
+              ${SH_MAKNA_ISTILAHI.map(r => `
+                <div class="sh-mk sh-mk-ist">
+                  <div class="sh-mk-ist-l"><div class="sh-ar sh-mk-ar">${r[0]}</div><div class="sh-ar sh-wazan">${r[1]}</div></div>
+                  <div class="sh-mk-ist-r"><div class="sh-mk-jw">${r[2]}</div><div class="sh-mk-id">${r[3]}</div></div>
+                </div>`).join('')}
+            </div>
+          </details>
+          <p class="sh-note">Untuk mudlori', ubah makna menjadi "sedang" atau "akan" / "lagi" atau "bakal". Tashrif lughowi dibaca langsung satu kelompok, sesuai dengan tabel.</p>
+        </div>
+
+        <div class="sh-box">
+          <div class="sh-h">📜 Kaidah I'lal <span class="sh-badge">16 kaidah</span></div>
+          <p class="sh-p">Ketuk satu kaidah untuk membukanya. Satu kaidah terbuka dalam satu waktu.</p>
+          <div id="sh-kaidah-list">
+            ${SH_KAIDAH.map((k, i) => `
+              <details class="sh-acc">
+                <summary><span class="sh-no">${i + 1}</span><span class="sh-sum">${k[0]}</span></summary>
+                <div class="sh-acc-body">
+                  <p class="sh-p">${k[1]}</p>
+                  ${k[2].map(shChain).join('')}
+                </div>
+              </details>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function shDetailHtml() {
+      const vb = SH_VERBS[window._sh.v], d = window._sh.d, dl = SH_DLOMIR[d], S = SH_SUBJ[d], v = vb.v;
+      const cnt = d < 12 ? SH_JML[d % 6] : (d === 12 ? 'satu orang' : 'dua orang atau banyak');
+      const mukh = d >= 6 && d < 12;
+      const rows = [
+        ['madli', "Madli", "telah", vb.madli[d], `${S} telah ${v.akt}`],
+        ['mudlori', "Mudlori'", "sedang / akan", vb.mudlori[d], `${S} sedang / akan ${v.akt}`],
+        ['fail', "Isim fa'il", "pelaku", vb.fail[d], `${cnt}, ${v.pelaku}`],
+        ['maful', "Isim maf'ul", "yang dikenai", vb.maful[d], `${cnt}, ${v.objek}`],
+        ['amar', "Amar", "perintah", vb.amar[d], d >= 12 ? '' : (mukh ? `${S}, ${v.imp}!` : `Hendaklah ${S} ${v.akt}`)],
+        ['nahi', "Nahi", "larangan", vb.nahi[d], d >= 12 ? '' : `Janganlah ${S} ${v.akt}`]
+      ];
+      return `
+        <div class="sh-dl-head">
+          <div class="sh-ar sh-dl-ar">${dl.ar}</div>
+          <div><b>${S}</b><span>${SH_GRUP[dl.g]} · ${dl.n}</span></div>
+        </div>
+        ${rows.map(r => r[3] ? `
+          <div class="sh-row t-${r[0]}">
+            <div class="sh-row-l"><span class="sh-tag">${r[1]}</span><small>${r[2]}</small></div>
+            <div class="sh-row-r"><div class="sh-ar sh-row-ar">${r[3]}</div><div class="sh-row-id">${r[4]}</div></div>
+          </div>` : `
+          <div class="sh-row sh-row-empty t-${r[0]}">
+            <div class="sh-row-l"><span class="sh-tag">${r[1]}</span></div>
+            <div class="sh-row-r"><div class="sh-row-id">Tidak ada ${r[1].toLowerCase()} untuk dlomir ini.</div></div>
+          </div>`).join('')}`;
+    }
+
+    function shChipsHtml() {
+      const d = window._sh.d;
+      return SH_GRUP.map((g, gi) => `
+        <div class="sh-grp">
+          <div class="sh-grp-t">${g}</div>
+          <div class="sh-grp-chips">
+            ${SH_DLOMIR.map((x, i) => x.g === gi ? `
+              <button class="sh-dl-btn btn-press ${i === d ? 'active' : ''}" onclick="shPickDl(${i})">
+                <span class="sh-ar">${x.ar}</span><small>${x.n}</small>
+              </button>` : '').join('')}
+          </div>
+        </div>`).join('');
+    }
+
+    function shRenderSh3() {
+      return `
+        <div class="sh-box">
+          <div class="sh-h">1️⃣ Pilih kata contoh</div>
+          <div class="sh-seg" id="sh-seg"></div>
+          <p class="sh-p sh-seg-ket" id="sh-seg-ket"></p>
+        </div>
+
+        <div class="sh-box">
+          <div class="sh-h">2️⃣ Tashrif Lughowi <span class="sh-badge">pilih dlomir</span></div>
+          <div id="sh-chips"></div>
+          <div class="sh-detail" id="sh-detail"></div>
+        </div>
+
+        <div class="sh-box">
+          <div class="sh-h">3️⃣ Tashrif Istilahi <span class="sh-badge">13 bentuk</span></div>
+          <div id="sh-ist"></div>
+        </div>
+
+        <div class="sh-box">
+          <div class="sh-h">📝 Catatan Penting</div>
+          <div id="sh-cat"></div>
+        </div>`;
+    }
+
+    function shPaint() {
+      const vb = SH_VERBS[window._sh.v];
+      const q = (id) => document.getElementById(id);
+      if (!q('sh-seg')) return;
+      q('sh-seg').innerHTML = SH_VERBS.map((x, i) => `
+        <button class="sh-seg-btn btn-press ${i === window._sh.v ? 'active' : ''}" onclick="shPickVerb(${i})">
+          <span class="sh-ar">${x.ar}</span><small>${x.bina} · ${x.arti}</small>
+        </button>`).join('');
+      q('sh-seg-ket').innerHTML = `Bina' <b>${vb.bina}</b>: ` +
+        (window._sh.v === 0 ? "semua huruf aslinya shohih (ن - ص - ر)." : "a'in dan lam fi'ilnya sama hurufnya (د - د), jadi diidghomkan.");
+      q('sh-chips').innerHTML = shChipsHtml();
+      q('sh-detail').innerHTML = shDetailHtml();
+      q('sh-ist').innerHTML = vb.istilahi.map(r => `
+        <div class="sh-mk sh-mk-ist">
+          <div class="sh-mk-ist-l"><small>${r[0]}</small><div class="sh-ar sh-mk-ar">${r[1]}</div></div>
+          <div class="sh-mk-ist-r"><div class="sh-ar sh-wazan">${r[2]}</div><div class="sh-mk-id">${r[3]}</div></div>
+        </div>`).join('');
+      q('sh-cat').innerHTML = vb.catatan.map(c => `
+        <div class="sh-cat-item"><p class="sh-p">${c[0]}</p>
+          ${c[1].map(x => Array.isArray(x) ? shChain(x) : '').join('')}</div>`).join('');
+    }
+    function shPickVerb(i) { window._sh.v = i; shPaint(); }
+    function shPickDl(i) {
+      window._sh.d = i;
+      document.getElementById('sh-chips').innerHTML = shChipsHtml();
+      document.getElementById('sh-detail').innerHTML = shDetailHtml();
+    }
+
+    function shRender(kind) {
+      if (kind === 'sh1') return shRenderSh1();
+      if (kind === 'sh2') return shRenderSh2();
+      if (kind === 'sh3') return shRenderSh3();
+      return '';
+    }
+    function shAfterRender(kind) {
+      if (kind === 'sh3') { window._sh = { v: 0, d: 0 }; shPaint(); }
+      // hanya satu kaidah terbuka dalam satu waktu
+      const list = document.getElementById('sh-kaidah-list');
+      if (list) {
+        list.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => {
+          if (d.open) list.querySelectorAll('details').forEach(o => { if (o !== d) o.open = false; });
+        }));
+      }
+    }
+
+    // Soal gratis: hanya Jilid 1. Soal kategori lain tersimpan di server (butuh voucher).
+    const FALLBACK_QUIZZES = [
+      {"id": "q2", "kategori": "jilid_1", "pertanyaan": "Mengapa lafadz الصُّدُوْرِ dibaca kasrah di huruf akhirnya?", "teks_arab": "الْعِلْمُ فِي الصُّدُوْرِ", "opsi_a": "Karena menjadi subjek", "opsi_b": "Karena didahului Huruf Jar فِي", "opsi_c": "Karena kata kerja lampau", "opsi_d": "Karena diawali Alif Lam", "jawaban_benar": "B", "pembahasan": "Huruf Jar فِي menyebabkan isim setelahnya dibaca Jer (kasrah)."},
+      {"id": "q10", "kategori": "jilid_1", "pertanyaan": "Isim Mutsanna dalam keadaan Rafa' berakhiran...", "teks_arab": "", "opsi_a": "ـُوْنَ", "opsi_b": "ـَانِ", "opsi_c": "ـَيْنِ", "opsi_d": "ـَاتُ", "jawaban_benar": "B", "pembahasan": "Mutsanna: Rafa' dengan alif (ـَانِ), Nashab dan Jar dengan ya' (ـَيْنِ)."},
+      {"id": "q11", "kategori": "jilid_1", "pertanyaan": "Pada kalimat ini, mengapa الْمُسْلِمَاتِ berharakat kasrah padahal berkedudukan Maf'ul Bih?", "teks_arab": "رَأَيْتُ الْمُسْلِمَاتِ", "opsi_a": "Karena didahului huruf jar", "opsi_b": "Karena Jamak Mu'annats Salim, Nashab-nya memakai kasrah", "opsi_c": "Karena Mubtada'", "opsi_d": "Karena Fi'il Amr", "jawaban_benar": "B", "pembahasan": "Pada Jamak Mu'annats Salim, tanda Nashab adalah kasrah sebagai pengganti fathah."},
+      {"id": "q12", "kategori": "jilid_1", "pertanyaan": "Manakah yang termasuk isim Mu'annats?", "teks_arab": "", "opsi_a": "الْمَسْجِدُ", "opsi_b": "كِتَابٌ", "opsi_c": "مَدْرَسَةٌ", "opsi_d": "قَلَمٌ", "jawaban_benar": "C", "pembahasan": "Ta' marbuthah (ـة) adalah salah satu tanda Mu'annats."},
+      {"id": "q13", "kategori": "jilid_1", "pertanyaan": "Pada كِتَابُ الطَّالِبِ, lafadz الطَّالِبِ berkedudukan sebagai...", "teks_arab": "كِتَابُ الطَّالِبِ", "opsi_a": "Mudhaf", "opsi_b": "Mudhaf Ilaih", "opsi_c": "Fa'il", "opsi_d": "Khabar", "jawaban_benar": "B", "pembahasan": "Isim kedua dalam Idhafah adalah Mudhaf Ilaih dan selalu dibaca Jer (kasrah)."},
+      {"id": "q14", "kategori": "jilid_1", "pertanyaan": "Pada الْعِلْمُ نُوْرٌ, lafadz نُوْرٌ berkedudukan sebagai...", "teks_arab": "الْعِلْمُ نُوْرٌ", "opsi_a": "Khabar", "opsi_b": "Fa'il", "opsi_c": "Maf'ul Bih", "opsi_d": "Huruf Jar", "jawaban_benar": "A", "pembahasan": "الْعِلْمُ adalah Mubtada' dan نُوْرٌ adalah Khabar; keduanya Rafa'."}
+    ];
+
+    const NAV_BUBBLE_ICONS = {
+      home: '<svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-6h6v6"/></svg>',
+      learn: '<svg viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>',
+      quiz: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>',
+      ustadz: '<svg viewBox="0 0 24 24"><path d="M12 2l7 4v6c0 5-3.5 9.5-7 10-3.5-.5-7-5-7-10V6l7-4z"/></svg>',
+      profile: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M6.8 18.2a6 6 0 0 1 10.4 0"/></svg>'
+    };
+
+    let currentUser = null;
+    let modulesData = [];
+    let quizzesData = [];
+    let completedIds = [];
+    let activeModule = null;
+    let activeCategoryFilter = 'all';
+    let currentTab = 'home';
+    let tabHistory = ['home'];
+    let isHandlingPopState = false;
+    let notchCurrentCx = null;
+    let notchAnimFrame = null;
+
+    const NOTCH_DURATION = 260;
+    let navMetrics = { w: 0, h: 0 };
+    let notchEls = null;
+
+    function buildNotchPath(w, h, cx) {
+      const r = 20;
+      const notchHalf = 42;
+      const depth = 25;
+      const c1 = Math.max(r + 6, cx - notchHalf);
+      const c2 = Math.min(w - r - 6, cx + notchHalf);
+      const mid = (c1 + c2) / 2;
+
+      return [
+        `M ${r} 0`,
+        `L ${c1 - 14} 0`,
+        `C ${c1 - 2} 0, ${c1 + 4} ${depth}, ${mid} ${depth}`,
+        `C ${c2 - 4} ${depth}, ${c2 + 2} 0, ${c2 + 14} 0`,
+        `L ${w - r} 0`,
+        `Q ${w} 0 ${w} ${r}`,
+        `L ${w} ${h - r}`,
+        `Q ${w} ${h} ${w - r} ${h}`,
+        `L ${r} ${h}`,
+        `Q 0 ${h} 0 ${h - r}`,
+        `L 0 ${r}`,
+        `Q 0 0 ${r} 0`,
+        `Z`
+      ].join(' ');
+    }
+
+    // Dibuat SEKALI (bukan tiap frame): 3 elemen path yang hanya diubah atribut "d"-nya saat animasi.
+    function setupNotchSvg() {
+      const shell = document.getElementById('bottom-nav-shell');
+      const svg = document.getElementById('nav-notch-svg');
+      if (!shell || !svg) return false;
+      const w = shell.clientWidth;
+      const h = shell.clientHeight;
+      if (!w || !h) return false;
+      if (notchEls && navMetrics.w === w && navMetrics.h === h) return true;
+
+      navMetrics = { w, h };
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.innerHTML =
+        '<path class="np-s2" fill="none" stroke-linejoin="round"></path>' +
+        '<path class="np-s1" fill="none" stroke-linejoin="round"></path>' +
+        '<path class="np-main" stroke-width="1"></path>';
+      notchEls = {
+        s2: svg.querySelector('.np-s2'),
+        s1: svg.querySelector('.np-s1'),
+        main: svg.querySelector('.np-main'),
+        bubble: document.getElementById('nav-floating-bubble')
+      };
+      applyNotchTheme();
+      if (notchCurrentCx !== null) setNotchX(notchCurrentCx);
+      return true;
+    }
+
+    function applyNotchTheme() {
+      if (!notchEls) return;
+      const night = document.body.classList.contains('night-mode');
+      notchEls.main.setAttribute('fill', night ? '#132c25' : '#ffffff');
+      notchEls.main.setAttribute('stroke', night ? 'rgba(245,158,11,0.22)' : 'rgba(6,78,59,0.08)');
+      const sh = night ? '0,0,0' : '6,78,59';
+      notchEls.s1.setAttribute('stroke', `rgba(${sh},0.10)`);
+      notchEls.s1.setAttribute('stroke-width', '6');
+      notchEls.s2.setAttribute('stroke', `rgba(${sh},0.05)`);
+      notchEls.s2.setAttribute('stroke-width', '14');
+    }
+
+    function setNotchX(cx) {
+      if (!notchEls) return;
+      const d = buildNotchPath(navMetrics.w, navMetrics.h, cx);
+      notchEls.main.setAttribute('d', d);
+      notchEls.s1.setAttribute('d', d);
+      notchEls.s2.setAttribute('d', d);
+      notchEls.bubble.style.transform = `translate3d(${cx}px, 0, 0)`;
+      notchCurrentCx = cx;
+    }
+
+    function updateBottomNavNotch(instant = false) {
+      const activeBtn = document.getElementById('nav-' + currentTab);
+      if (!activeBtn || !activeBtn.offsetWidth || !setupNotchSvg()) return;
+
+      const targetCx = activeBtn.offsetLeft + activeBtn.offsetWidth / 2;
+      notchEls.bubble.innerHTML = NAV_BUBBLE_ICONS[currentTab] || NAV_BUBBLE_ICONS.home;
+
+      if (notchAnimFrame) { cancelAnimationFrame(notchAnimFrame); notchAnimFrame = null; }
+      if (instant || notchCurrentCx === null || Math.abs(targetCx - notchCurrentCx) < 0.5) {
+        setNotchX(targetCx);
+        return;
+      }
+
+      // Gelembung & coakan digerakkan dalam SATU loop yang sama (selalu sinkron, tanpa baca layout per frame)
+      const startCx = notchCurrentCx;
+      const delta = targetCx - startCx;
+      const startTime = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - startTime) / NOTCH_DURATION);
+        const ease = 1 - Math.pow(1 - t, 3);
+        setNotchX(startCx + delta * ease);
+        notchAnimFrame = t < 1 ? requestAnimationFrame(step) : null;
+      };
+      step(startTime);
+    }
+
+    const APP_VERSION = 'Ver. 2.1';
+
+    function toggleAppInfoPopup(show) {
+      const backdrop = document.getElementById('app-info-backdrop');
+      const verEl = document.getElementById('ui-app-version');
+      if (verEl) verEl.textContent = APP_VERSION;
+      if (!backdrop) return;
+      backdrop.classList.toggle('hidden', !show);
+    }
+
+    function applyNightDayUI(isNight) {
+      document.body.classList.toggle('night-mode', isNight);
+      document.documentElement.classList.toggle('night-mode', isNight);
+      document.documentElement.style.colorScheme = isNight ? 'dark' : 'light';
+      const btn = document.getElementById('btn-theme-toggle');
+      if (btn) btn.textContent = isNight ? '☀️' : '🌙';
+      applyNotchTheme();
+      updateBottomNavNotch(true);
+    }
+
+    function toggleNightDayMode() {
+      const nextNight = !document.body.classList.contains('night-mode');
+      localStorage.setItem('amtsilati_night_mode', nextNight ? '1' : '0');
+      applyNightDayUI(nextNight);
+    }
+
+    window.addEventListener('resize', () => updateBottomNavNotch(true));
+
+    function smoothScrollTop() {
+      window.scrollTo(0, 0); // instan: scroll animasi membuat perpindahan tab terasa berat
+      const as = document.getElementById('auth-scroll');
+      if (as) as.scrollTop = 0;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function pushAppHistoryState(tab) {
+      if (isHandlingPopState) return;
+      try {
+        history.pushState({ amtsilatiApp: true, tab }, '', '#tab-' + tab);
+      } catch (_) {}
+    }
+
+    function goBack() {
+      closeHomeMenuPopup();
+      document.getElementById('ask-popup').classList.add('hidden');
+
+      if (!currentUser) return;
+
+      if (tabHistory.length > 1) {
+        tabHistory.pop();
+        const prevTab = tabHistory[tabHistory.length - 1] || 'home';
+        switchTab(prevTab, { fromBack: true });
+      } else if (currentTab !== 'home') {
+        switchTab('home', { fromBack: true });
+      } else {
+        showToast('🏠 Anda berada di halaman Beranda.');
+      }
+    }
+
+    window.addEventListener('popstate', () => {
+      isHandlingPopState = true;
+      try {
+        if (!currentUser) return;
+
+        const fabWrap = document.getElementById('fab-stack-wrap');
+        const askPopup = document.getElementById('ask-popup');
+        if ((fabWrap && fabWrap.classList.contains('open')) || !askPopup.classList.contains('hidden')) {
+          closeHomeMenuPopup();
+          askPopup.classList.add('hidden');
+          try { history.pushState({ amtsilatiApp: true, tab: currentTab }, '', '#tab-' + currentTab); } catch (_) {}
+          return;
+        }
+
+        if (tabHistory.length > 1) {
+          tabHistory.pop();
+          const prevTab = tabHistory[tabHistory.length - 1] || 'home';
+          switchTab(prevTab, { fromBack: true });
+        } else if (currentTab !== 'home') {
+          switchTab('home', { fromBack: true });
+        } else {
+          try { history.pushState({ amtsilatiApp: true, tab: 'home' }, '', '#tab-home'); } catch (_) {}
+          showToast('🏠 Anda berada di halaman Beranda.');
+        }
+      } finally {
+        isHandlingPopState = false;
+      }
+    });
+
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    // Mencegah teks buatan pengguna (nama, alamat, chat) dieksekusi sebagai HTML
+    function esc(s) {
+      const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+      return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => map[c]);
+    }
+
+    function onlyDigits(el) {
+      el.value = el.value.replace(/\D/g, '').slice(0, 4);
+    }
+
+    // ---------- Overlay animasi loading (login / registrasi) ----------
+    function showLoader(title, text) {
+      const overlay = document.getElementById('entry-transition');
+      document.getElementById('entry-title').textContent = title;
+      document.getElementById('entry-status-text').textContent = text;
+      overlay.classList.remove('fade-out', 'hidden');
+      const bar = overlay.querySelector('.entry-bar span');
+      if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
+    }
+
+    function hideLoader() {
+      const overlay = document.getElementById('entry-transition');
+      overlay.classList.add('fade-out');
+      return wait(440).then(() => {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('fade-out');
+      });
+    }
+
+    function paintIdentity() {
+      document.getElementById('ui-role-badge').textContent = '🎓 THOLIB AMTSILATI';
+      document.getElementById('ui-user-name').textContent = currentUser.nama_lengkap;
+      document.getElementById('ui-user-meta').textContent = 'Akun Nawa' + (currentUser.no_wa ? ` • ${currentUser.no_wa}` : '');
+
+      const profRows = [['Nama', currentUser.nama_lengkap]];
+      if (currentUser.no_wa) profRows.push(['No. WhatsApp', currentUser.no_wa]);
+      document.getElementById('profile-details').innerHTML =
+        profRows.map(([k, v]) => `<div><strong>${k}:</strong> ${esc(v)}</div>`).join('');
+    }
+
+    async function initApp() {
+      document.getElementById('view-auth').classList.add('hidden');
+      document.getElementById('view-app').classList.remove('hidden');
+
+      paintIdentity();
+
+      tabHistory = ['home'];
+      currentTab = 'home';
+      notchCurrentCx = null;
+      try { history.replaceState({ amtsilatiApp: true, tab: 'home' }, '', '#tab-home'); } catch (_) {}
+
+      await loadContentData();
+      switchTab('home', { fromBack: true, instantNotch: true });
+    }
+
+    function updateFloatingControlsVisibility() {
+      const isSantri = !!currentUser;
+      const isInOtherFeature = currentTab !== 'home';
+
+      const fabWrap = document.getElementById('fab-stack-wrap');
+      const askBubble = document.getElementById('btn-ask-bubble');
+
+      if (fabWrap) fabWrap.classList.toggle('hidden', !isInOtherFeature);
+      if (askBubble) askBubble.classList.toggle('hidden', !isSantri || isInOtherFeature);
+
+      if (!isInOtherFeature) {
+        closeHomeMenuPopup();
+      } else {
+        document.getElementById('ask-popup').classList.add('hidden');
+      }
+    }
+
+    function toggleHomeMenuPopup() {
+      const wrap = document.getElementById('fab-stack-wrap');
+      const backdrop = document.getElementById('fab-backdrop');
+      if (!wrap) return;
+      const willOpen = !wrap.classList.contains('open');
+      wrap.classList.toggle('open', willOpen);
+      if (backdrop) backdrop.classList.toggle('hidden', !willOpen);
+    }
+
+    function closeHomeMenuPopup() {
+      const wrap = document.getElementById('fab-stack-wrap');
+      const backdrop = document.getElementById('fab-backdrop');
+      if (wrap) wrap.classList.remove('open');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+
+    function selectHomeMenuAction(cat) {
+      closeHomeMenuPopup();
+      switchTab('home');
+      openCategory(cat);
+    }
+
+    function mergeById(base, extra) {
+      const map = new Map(base.map(x => [String(x.id), x]));
+      (Array.isArray(extra) ? extra : []).forEach(x => map.set(String(x.id), x));
+      return Array.from(map.values());
+    }
+
+    // Materi & soal tambahan: file materi-tambahan.json di GitHub (diedit pemilik, tanpa server)
+    const KATEGORI_OK = ['rumus_qoidah', 'jilid_1', 'jilid_2', 'tatimmah', 'shorfiyah'];
+    const EXTRA_CACHE_KEY = 'amtsilati_extra_cache';
+    const str = (v, d = '') => (v == null ? d : String(v));
+
+    function cleanExtraModules(list) {
+      const out = [];
+      (Array.isArray(list) ? list : []).forEach((m, i) => {
+        if (!m || typeof m !== 'object' || !KATEGORI_OK.includes(m.kategori) || !str(m.judul).trim()) return;
+        out.push({
+          id: 'x_' + str(m.id, 'm' + i).replace(/[^A-Za-z0-9_-]/g, ''),
+          kategori: m.kategori,
+          urutan: Number.isFinite(+m.urutan) ? +m.urutan : 100 + i,
+          judul: str(m.judul).trim(),
+          subjudul: str(m.subjudul, 'Materi Tambahan'),
+          ringkasan_materi: str(m.ringkasan_materi),
+          teks_arab: str(m.teks_arab),
+          catatan_tatimmah: str(m.catatan_tatimmah),
+          bedah_kata: (Array.isArray(m.bedah_kata) ? m.bedah_kata : [])
+            .filter(w => w && str(w.kata).trim())
+            .map(w => ({ kata: str(w.kata), arti: str(w.arti), rumus: str(w.rumus) }))
+        });
+      });
+      return out;
+    }
+
+    function cleanExtraQuizzes(list) {
+      const out = [];
+      (Array.isArray(list) ? list : []).forEach((q, i) => {
+        if (!q || typeof q !== 'object' || !str(q.pertanyaan).trim()) return;
+        const jb = str(q.jawaban_benar).trim().toUpperCase();
+        if (!['A', 'B', 'C', 'D'].includes(jb)) return;
+        out.push({
+          id: 'xq_' + str(q.id, 'q' + i).replace(/[^A-Za-z0-9_-]/g, ''),
+          kategori: str(q.kategori, 'rumus_qoidah'),
+          pertanyaan: str(q.pertanyaan),
+          teks_arab: str(q.teks_arab),
+          opsi_a: str(q.opsi_a), opsi_b: str(q.opsi_b), opsi_c: str(q.opsi_c), opsi_d: str(q.opsi_d),
+          jawaban_benar: jb,
+          pembahasan: str(q.pembahasan)
+        });
+      });
+      return out;
+    }
+
+    async function fetchExtra() {
+      try {
+        const r = await fetch('./materi-tambahan.json', { cache: 'no-cache' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const j = await r.json();
+        try { localStorage.setItem(EXTRA_CACHE_KEY, JSON.stringify(j)); } catch (_) {}
+        return j;
+      } catch (_) {
+        // offline / file belum ada: pakai salinan terakhir di HP
+        try { return JSON.parse(localStorage.getItem(EXTRA_CACHE_KEY)) || {}; } catch (__) { return {}; }
+      }
+    }
+
+    const progKey = () => 'amtsilati_prog_' + (currentUser ? currentUser.id : 'anon');
+    function loadProgress() {
+      try {
+        const a = JSON.parse(localStorage.getItem(progKey()));
+        return Array.isArray(a) ? a.filter(x => typeof x === 'string') : [];
+      } catch (_) { return []; }
+    }
+    function saveProgress() {
+      try { localStorage.setItem(progKey(), JSON.stringify(completedIds)); } catch (_) {}
+    }
+
+    // ==================== VOUCHER: konten berbayar (diambil dari server, hanya online) ====================
+    // Hanya Jilid 1 yang gratis. Kategori lain butuh voucher per konten, berlaku selamanya untuk akun Nawa ini.
+    const FREE_CATS = ['jilid_1'];
+    const productOf = cat => 'amtsilati_' + cat;
+    let owned = new Set();      // produk yang sudah dibuka akun ini
+    let paidMods = [], paidQuiz = [];
+    let vcNet = true;           // false bila server tak terjangkau (offline)
+    const isLocked = cat => !FREE_CATS.includes(cat) && !owned.has(productOf(cat));
+    const NAMA_KAT = { rumus_qoidah: 'Rumus Qoidah', jilid_2: 'Jilid 2', tatimmah: 'Tatimmah', shorfiyah: 'Shorfiyah' };
+    const LOCK_SVG = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.12em"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
+    function nawaSb() {
+      try { return window.parent && window.parent.NW && window.parent.NW.sb || null; } catch (_) { return null; }
+    }
+    async function loadPaid() {
+      const sb = nawaSb();
+      paidMods = []; paidQuiz = []; owned = new Set();
+      if (!sb) { vcNet = false; return; }
+      try {
+        const my = await sb.rpc('vc_my');
+        if (my.error) throw my.error;
+        owned = new Set(Array.isArray(my.data) ? my.data : []);
+        vcNet = true;
+        const mine = [...owned].filter(k => k.indexOf('amtsilati_') === 0);
+        if (mine.length) {
+          const r = await sb.from('vc_content').select('kind,data,urutan').eq('feature', 'amtsilati').in('product', mine);
+          if (r.error) throw r.error;
+          (r.data || []).forEach(x => { if (x && x.data) (x.kind === 'quiz' ? paidQuiz : paidMods).push(x.data); });
+        }
+      } catch (_) { vcNet = false; }
+    }
+    function paintLocks() {
+      document.querySelectorAll('.subject-card[onclick^="openCategory("]').forEach(el => {
+        const m = /openCategory\('([a-z0-9_]+)'\)/.exec(el.getAttribute('onclick') || '');
+        if (!m) return;
+        const h = el.querySelector('h4'); if (!h) return;
+        const old = h.querySelector('.vc-lock'); if (old) old.remove();
+        if (isLocked(m[1])) h.insertAdjacentHTML('beforeend', ' <span class="vc-lock" style="color:var(--gold-lux,#b45309);">' + LOCK_SVG + '</span>');
+      });
+    }
+    function lockCardHtml(cat) {
+      const nm = NAMA_KAT[cat] || 'konten ini';
+      if (!vcNet) return `<div class="card-box" style="text-align:center;"><div style="font-size:22px;color:var(--muted);">${LOCK_SVG}</div>
+        <h4 class="arab-display" style="color:var(--emerald-deep);margin:6px 0 4px;">${nm}</h4>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Materi berbayar hanya bisa dibuka saat tersambung internet.</p>
+        <button class="btn-primary btn-press" onclick="vcReload()">Coba lagi</button></div>`;
+      return `<div class="card-box" style="text-align:center;"><div style="font-size:24px;color:var(--gold-lux,#b45309);">${LOCK_SVG}</div>
+        <h4 class="arab-display" style="color:var(--emerald-deep);margin:6px 0 4px;">${nm} terkunci</h4>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Masukkan kode voucher untuk membuka. Sekali dibuka, berlaku selamanya di akun Nawa ini.</p>
+        <input id="vc-in" class="form-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="Kode voucher" style="text-align:center;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;">
+        <button id="vc-go" class="btn-primary btn-press" onclick="vcRedeem()">Buka</button></div>`;
+    }
+    async function vcReload() {
+      await loadPaid(); applyContent(); renderModuleList(); renderQuiz(); paintLocks();
+    }
+    async function vcRedeem() {
+      const inp = document.getElementById('vc-in'), btn = document.getElementById('vc-go');
+      const code = (inp && inp.value || '').trim();
+      if (!code) return showToast('Tulis kode vouchernya dulu ya.');
+      const sb = nawaSb(); if (!sb) return showToast('Buka lewat Nawa ya.');
+      btn.disabled = true; btn.textContent = 'Memeriksa...';
+      try {
+        const r = await sb.rpc('vc_redeem', { p_code: code });
+        if (r.error) throw r.error;
+        if (r.data && r.data.ok) {
+          showToast('Alhamdulillah, ' + (r.data.nama || 'konten') + ' terbuka.');
+          await vcReload();
+          return;
+        }
+        showToast((r.data && r.data.msg) || 'Kode tidak bisa dipakai.');
+      } catch (_) { showToast('Tidak bisa terhubung. Cek internet lalu coba lagi.'); }
+      const b2 = document.getElementById('vc-go'); if (b2) { b2.disabled = false; b2.textContent = 'Buka'; }
+    }
+
+    function applyContent() {
+      modulesData = mergeById(FALLBACK_MODULES.concat(paidMods), cleanExtraModules(extraCache && extraCache.modules));
+      quizzesData = mergeById(FALLBACK_QUIZZES.concat(paidQuiz), cleanExtraQuizzes(extraCache && extraCache.quizzes));
+      // Bab Shorfiyah ada di aplikasi: tetap disembunyikan sampai voucher dipakai
+      modulesData = modulesData.filter(m => !isLocked(m.kategori));
+      const catOrder = { rumus_qoidah: 1, jilid_1: 2, jilid_2: 3, tatimmah: 4, shorfiyah: 5 };
+      modulesData = [...modulesData].sort((a, b) =>
+        (catOrder[a.kategori] || 9) - (catOrder[b.kategori] || 9) || (a.urutan || 0) - (b.urutan || 0));
+      updateProgressUI();
+    }
+    let extraCache = null;
+
+    async function loadContentData() {
+      extraCache = await fetchExtra();
+      await loadPaid();
+      completedIds = loadProgress();
+      applyContent();
+      paintLocks();
+      return renderAfterLoad();
+    }
+    function renderAfterLoad() {
+      renderModuleList();
+      renderQuiz();
+    }
+    function updateProgressUI() {
+      const total = modulesData.length || 1;
+      const done = completedIds.length;
+      const pct = Math.min(100, Math.round((done / total) * 100));
+      document.getElementById('ui-progress-pct').textContent = pct + '%';
+      document.getElementById('ui-progress-bar').style.width = pct + '%';
+      document.getElementById('ui-progress-text').textContent =
+        `${done} dari ${total} bab selesai dikuasai. Terus istiqamah!`;
+    }
+
+    function openCategory(cat) {
+      activeCategoryFilter = cat;
+      const labels = {
+        all: 'Semua Materi Pilihan',
+        rumus_qoidah: '🧭 Materi Rumus Qoidah',
+        jilid_1: '📘 Materi Kitab Jilid 1',
+        jilid_2: '📙 Materi Kitab Jilid 2',
+        tatimmah: '🧪 Resep Tatimmah',
+        shorfiyah: '📚 Kitab Shorfiyah'
+      };
+      document.getElementById('active-cat-title').textContent = labels[cat] || 'Materi';
+      renderModuleList();
+    }
+
+    function renderModuleList() {
+      const listEl = document.getElementById('module-list');
+      if (activeCategoryFilter !== 'all' && isLocked(activeCategoryFilter)) { listEl.innerHTML = lockCardHtml(activeCategoryFilter); return; }
+      const filtered = activeCategoryFilter === 'all'
+        ? modulesData
+        : modulesData.filter(m => m.kategori === activeCategoryFilter);
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="card-box" style="text-align:center; color:var(--muted); font-size:13px;">Belum ada materi pada kategori ini.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(m => {
+        const isDone = completedIds.includes(m.id);
+        return `
+          <div class="card-box btn-press" onclick="openModuleDetail('${m.id}')" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span class="badge-status ${isDone ? 'badge-approved' : 'badge-pending'}">${m.kategori.replace('_', ' ').toUpperCase()}</span>
+              <h4 class="arab-display" style="font-size:17px; font-weight:700; margin-top:6px; color:var(--emerald-deep);">${m.judul}</h4>
+              <p style="font-size:12px; color:var(--muted); margin-top:2px;">${m.subjudul || ''}</p>
+            </div>
+            <div style="font-size:20px;">${isDone ? '✅' : '➡️'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openModuleDetail(id) {
+      const mod = modulesData.find(m => m.id === id);
+      if (!mod || isLocked(mod.kategori)) return;
+      activeModule = mod;
+
+      document.getElementById('learn-cat-badge').textContent = mod.kategori.replace('_', ' ').toUpperCase();
+      document.getElementById('learn-title').textContent = mod.judul;
+      document.getElementById('learn-sub').textContent = mod.subjudul || '';
+      document.getElementById('learn-summary').textContent = mod.ringkasan_materi;
+      document.getElementById('learn-tatimmah').innerHTML = `<strong>🧪 Resep Tatimmah:</strong> ${mod.catatan_tatimmah || 'Terapkan rumus qoidah sesuai posisi kata.'}`;
+
+      // Bab bertampilan khusus (Kitab Shorfiyah) memakai penyaji sendiri
+      const customEl = document.getElementById('learn-custom');
+      const stageEl = document.getElementById('learn-stage');
+      const tatEl = document.getElementById('learn-tatimmah');
+      document.getElementById('btn-complete-module').textContent =
+        mod.render ? '✅ Tandai Paham' : '✅ Tandai Paham & Lanjut Latihan';
+      if (mod.render) {
+        customEl.innerHTML = shRender(mod.render);
+        customEl.classList.remove('hidden');
+        stageEl.classList.add('hidden');
+        tatEl.classList.add('hidden');
+        shAfterRender(mod.render);
+        window._currentBedahWords = [];
+        switchTab('learn');
+        return;
+      }
+      customEl.classList.add('hidden');
+      customEl.innerHTML = '';
+      stageEl.classList.remove('hidden');
+      tatEl.classList.remove('hidden');
+
+      const words = Array.isArray(mod.bedah_kata) && mod.bedah_kata.length
+        ? mod.bedah_kata
+        : (mod.teks_arab || '').split(' ').filter(Boolean).map(w => ({ kata: w, arti: 'Lafadz Arab', rumus: 'Analisis jenis kata (Isim / Fi\'il / Huruf)' }));
+
+      const wordsEl = document.getElementById('learn-arab-words');
+      const detailEl = document.getElementById('learn-bedah-detail');
+      detailEl.classList.add('hidden');
+
+      wordsEl.innerHTML = words.map((w, idx) => `
+        <span class="word-chip" onclick="inspectWord(${idx})">${w.kata}</span>
+      `).join('');
+
+      window._currentBedahWords = words;
+      switchTab('learn');
+    }
+
+    function inspectWord(idx) {
+      const item = window._currentBedahWords[idx];
+      if (!item) return;
+      document.querySelectorAll('.word-chip').forEach((el, i) => el.classList.toggle('active', i === idx));
+      const detailEl = document.getElementById('learn-bedah-detail');
+      detailEl.classList.remove('hidden');
+      detailEl.innerHTML = `
+        <div style="font-size:11px; color:#fbbf24; font-weight:700;">BEDAH LAFADZ AMTSILATI</div>
+        <div style="font-size:15px; font-weight:800; margin:4px 0;">Arti: "${item.arti}"</div>
+        <div style="font-size:12.5px; color:#ecfdf5;">📌 <strong>Rumus Qoidah:</strong> ${item.rumus}</div>
+      `;
+    }
+
+    async function markModuleComplete() {
+      if (!activeModule) return;
+      if (!completedIds.includes(activeModule.id)) {
+        completedIds.push(activeModule.id);
+        saveProgress();
+        updateProgressUI();
+        renderModuleList();
+      }
+      showToast('🎉 Alhamdulillah! Materi ditandai paham.');
+      switchTab(activeModule.render ? 'home' : 'quiz');
+    }
+
+    function renderQuiz() {
+      const filter = document.getElementById('quiz-filter').value;
+      const container = document.getElementById('quiz-container');
+      if (filter !== 'all' && isLocked(filter)) { container.innerHTML = lockCardHtml(filter); return; }
+      const list = filter === 'all' ? quizzesData : quizzesData.filter(q => q.kategori === filter);
+
+      if (!list.length) {
+        container.innerHTML = `<p style="font-size:13px; color:var(--muted);">Belum ada soal untuk kategori ini.</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map((q, idx) => `
+        <div style="padding-bottom:16px; margin-bottom:16px; border-bottom:1px solid var(--border);">
+          <div style="font-size:12px; font-weight:800; color:var(--emerald-mid); margin-bottom:4px;">Soal #${idx + 1} (${q.kategori.replace('_', ' ').toUpperCase()})</div>
+          <p style="font-size:13.5px; font-weight:700; margin-bottom:8px;">${q.pertanyaan}</p>
+          ${q.teks_arab ? `<div class="arabic" style="font-size:24px; text-align:center; background:#f8fafc; padding:10px; border-radius:12px; margin-bottom:10px;">${q.teks_arab}</div>` : ''}
+          ${['A', 'B', 'C', 'D'].map(opt => `
+            <button class="quiz-opt btn-press" onclick="answerQuiz(this, '${q.id}', '${opt}', '${q.jawaban_benar}')">
+              ${opt}. ${q['opsi_' + opt.toLowerCase()]}
+            </button>
+          `).join('')}
+          <div id="explain-${q.id}" class="tatimmah-box hidden">💡 <strong>Pembahasan:</strong> ${q.pembahasan || ''}</div>
+        </div>
+      `).join('');
+    }
+
+    function answerQuiz(btn, qId, chosen, correct) {
+      const parent = btn.parentElement;
+      parent.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+      if (chosen === correct) {
+        btn.classList.add('correct');
+        showToast('✅ Jawaban Tepat! Mumtaz!');
+      } else {
+        btn.classList.add('wrong');
+        showToast('❌ Kurang tepat, cek pembahasannya ya.');
+      }
+      document.getElementById('explain-' + qId).classList.remove('hidden');
+    }
+
+    // ==================== SU'ALUN LIL-USTADZ (lewat WhatsApp) ====================
+    function toggleAskPopup() {
+      const popup = document.getElementById('ask-popup');
+      popup.classList.toggle('hidden');
+      if (!popup.classList.contains('hidden')) {
+        const inp = document.getElementById('santri-chat-input');
+        if (inp) setTimeout(() => inp.focus(), 50);
+      }
+    }
+
+    function sendSantriQuestion() {
+      const input = document.getElementById('santri-chat-input');
+      const pesan = input.value.trim().slice(0, 800);
+      if (!pesan || !currentUser) return showToast('⚠️ Tulis pertanyaan dulu ya.');
+
+      const teks = `Assalamu'alaikum Ustadz, saya ${currentUser.nama_lengkap} (santri Amtsilati).\n\nPertanyaan: ${pesan}`;
+      // Nomor Ustadz diisi di config.js (USTADZ_WA). Bila kosong, WhatsApp membuka daftar kontak untuk dipilih.
+      const url = `https://wa.me/${USTADZ_WA}?text=${encodeURIComponent(teks)}`;
+      const w = window.open(url, '_blank', 'noopener');
+      if (!w) window.location.href = url;
+      input.value = '';
+      document.getElementById('ask-popup').classList.add('hidden');
+      showToast('💬 Membuka WhatsApp...');
+    }
+
+    // ==================== AKUN: MEMAKAI SESI NAWA ====================
+    // Amtsilati tidak punya login sendiri. Orang hanya bisa masuk bila sudah login di Nawa
+    // (akun Google) dan membuka Amtsilati dari dalam Nawa. Sesi Nawa tersimpan di
+    // alamat dasar yang sama (uronly1one.github.io), jadi cukup dibaca langsung dari penyimpanan HP (tanpa server).
+    const NAWA_ORIGIN = APP_CFG.NAWA_ORIGIN || 'https://uronly1one.github.io';
+    const NAWA_URL = APP_CFG.NAWA_URL || 'https://uronly1one.github.io/nawa/';
+    const PLAY_URL = APP_CFG.PLAY_URL || 'https://play.google.com/store/apps/details?id=io.github.uronly1one.nawa';
+    const ANDROID_PKG = APP_CFG.ANDROID_PACKAGE || 'io.github.uronly1one.nawa';
+    const IS_ANDROID = /Android/i.test(navigator.userAgent);
+    function openExternal(url) { window.location.href = url; }
+    const IN_FRAME = (() => { try { return window.self !== window.top; } catch (_) { return true; } })();
+    const FROM_NAWA = (() => {
+      if (!IN_FRAME) return false;
+      const ao = window.location.ancestorOrigins;
+      if (ao && ao.length) return ao[0] === NAWA_ORIGIN;
+      return true; // peramban tanpa ancestorOrigins: tetap wajib punya sesi Nawa
+    })();
+    let gateKind = 'check';
+    let booting = false;
+
+    function showGate(kind) {
+      gateKind = kind;
+      currentUser = null;
+      closeHomeMenuPopup();
+      ['ask-popup', 'fab-stack-wrap', 'btn-ask-bubble', 'view-app'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.classList.add('hidden');
+      });
+      document.getElementById('view-auth').classList.remove('hidden');
+      const G = {
+        check: ['⏳', 'Memeriksa akun Nawa...', 'Mohon tunggu sebentar.', ''],
+        login: ['🔐', 'Masuk ke Nawa dulu', 'Amtsilati memakai akun Nawa. Tutup jendela ini, masuk ke Nawa dengan akun Google, lalu buka Amtsilati lagi dari Beranda.', ''],
+        frame: IS_ANDROID
+          ? ['📱', 'Buka lewat Nawa', 'Amtsilati hanya bisa dibuka dari aplikasi Nawa. Buka Nawa (atau pasang dulu dari Play Store), masuk dengan akun Google, lalu pilih Amtsilati di Beranda.', 'Buka / Pasang Nawa']
+          : ['📱', 'Buka lewat Nawa', 'Amtsilati hanya bisa dibuka dari aplikasi Nawa. Buka Nawa, masuk dengan akun Google, lalu pilih Amtsilati di Beranda.', 'Buka Nawa'],
+        offline: ['📡', 'Terjadi kendala', 'Amtsilati belum bisa dibuka. Tutup lalu buka lagi dari Nawa, atau coba lagi.', 'Coba lagi']
+      }[kind];
+      document.getElementById('gate-icon').textContent = G[0];
+      document.getElementById('gate-title').textContent = G[1];
+      document.getElementById('gate-text').textContent = G[2];
+      const btn = document.getElementById('gate-btn');
+      btn.textContent = G[3];
+      btn.classList.toggle('hidden', !G[3]);
+    }
+
+    function gateAction() {
+      if (gateKind === 'frame') {
+        if (IS_ANDROID) {
+          // Nawa terpasang -> langsung terbuka; belum terpasang -> langsung ke halaman Nawa di Play Store
+          const target = NAWA_URL.replace(/^https?:\/\//, '');
+          openExternal(`intent://${target}#Intent;scheme=https;package=${ANDROID_PKG};S.browser_fallback_url=${encodeURIComponent(PLAY_URL)};end`);
+          // cadangan untuk peramban di dalam aplikasi lain (mis. WhatsApp) yang mengabaikan intent
+          setTimeout(() => { if (!document.hidden) openExternal(PLAY_URL); }, 1800);
+        } else {
+          openExternal(NAWA_URL);
+        }
+        return;
+      }
+      bootFromNawa({ quiet: true });
+    }
+
+    // Nawa menyimpan sesi login & profil di penyimpanan HP pada alamat yang sama (uronly1one.github.io).
+    // Amtsilati hanya MEMBACANYA. Tidak ada panggilan ke server mana pun.
+    function readNawaSession() {
+      let tok = null, me = null;
+      try { tok = JSON.parse(localStorage.getItem(NAWA_STORAGE_KEY)); } catch (_) {}
+      try { me = JSON.parse(localStorage.getItem('nawa_me')); } catch (_) {}
+      const user = tok && (tok.user || (tok.currentSession && tok.currentSession.user));
+      if (!user || !user.id || !(tok.refresh_token || tok.access_token)) return null;
+      const prof = me && me.id === user.id ? me.profile : null;
+      return {
+        id: String(user.id),
+        nama: (prof && prof.nama) || (user.user_metadata && (user.user_metadata.nama || user.user_metadata.name)) || 'Anggota Nawa',
+        wa: (prof && prof.wa) || user.phone || ''
+      };
+    }
+
+    let bootAgain = false;
+    async function bootFromNawa(opts = {}) {
+      if (booting) { bootAgain = true; return; }
+      booting = true;
+      bootAgain = false;
+      let loading = false;
+      try {
+        if (!FROM_NAWA) { showGate('frame'); return; }
+        const sess = readNawaSession();
+        if (!sess) { showGate('login'); return; }
+        if (currentUser && currentUser.id === sess.id) {
+          // akun sama: cukup segarkan nama/nomor bila profil Nawa baru terisi atau berubah
+          if (currentUser.nama_lengkap !== sess.nama || currentUser.no_wa !== sess.wa) {
+            currentUser.nama_lengkap = sess.nama; currentUser.no_wa = sess.wa; paintIdentity();
+          }
+          return;
+        }
+
+        if (!opts.quiet) { showLoader('أَهْلًا وَسَهْلًا بِطَالِبِ الْعِلْمِ', 'Memeriksa akun Nawa...'); loading = true; }
+        const t0 = Date.now();
+        currentUser = { id: sess.id, nis: sess.id, role: 'santri', nama_lengkap: sess.nama, no_wa: sess.wa };
+        if (loading) document.getElementById('entry-status-text').textContent =
+          `Ahlan wa sahlan, ${currentUser.nama_lengkap}...`;
+        await Promise.all([initApp(), loading ? wait(Math.max(0, 1500 - (Date.now() - t0))) : Promise.resolve()]);
+        smoothScrollTop();
+      } catch (e) {
+        console.error(e);
+        showGate('offline');
+      } finally {
+        booting = false;
+        if (loading) await hideLoader();
+        if (bootAgain) { bootAgain = false; bootFromNawa({ quiet: true }); }
+      }
+    }
+
+    // Bila akun Nawa berganti / keluar di jendela induk, Amtsilati ikut menyesuaikan
+    window.addEventListener('storage', (e) => {
+      if (e.key === null || e.key === 'nawa_me' || e.key === NAWA_STORAGE_KEY) bootFromNawa();
+    });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && gateKind !== 'frame') bootFromNawa(); });
+
+    function switchTab(tab, opts = {}) {
+      const fromBack = Boolean(opts && opts.fromBack);
+      const instantNotch = Boolean(opts && opts.instantNotch);
+      closeHomeMenuPopup();
+      document.getElementById('ask-popup').classList.add('hidden');
+
+      currentTab = tab;
+      if (!fromBack) {
+        if (tabHistory[tabHistory.length - 1] !== tab) {
+          tabHistory.push(tab);
+        }
+        pushAppHistoryState(tab);
+      }
+
+      ['home', 'learn', 'quiz', 'profile'].forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        const isActive = t === tab;
+        el.classList.toggle('hidden', !isActive);
+        if (isActive) {
+          el.classList.remove('screen');
+          void el.offsetWidth;
+          el.classList.add('screen');
+        }
+        const nav = document.getElementById('nav-' + t);
+        if (nav) nav.classList.toggle('active', isActive);
+      });
+
+      updateFloatingControlsVisibility();
+      requestAnimationFrame(() => updateBottomNavNotch(instantNotch));
+
+      smoothScrollTop();
+    }
+
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('btn-install-pwa').classList.remove('hidden');
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('btn-install-pwa').classList.add('hidden');
+    }
+
+    if ('serviceWorker' in navigator) {
+      /* service worker diurus Nawa */
+    }
+
+    // ---------- Teks tidak bisa diblok di mana saja (kecuali kolom isian agar tetap bisa mengetik) ----------
+    function isEditableTarget(t) {
+      const el = t && t.nodeType === 3 ? t.parentElement : t;
+      return !!(el && el.closest && el.closest('input, textarea'));
+    }
+    document.addEventListener('selectstart', (e) => { if (!isEditableTarget(e.target)) e.preventDefault(); });
+    document.addEventListener('contextmenu', (e) => { if (!isEditableTarget(e.target)) e.preventDefault(); });
+    document.addEventListener('dragstart', (e) => e.preventDefault());
+
+    // ---------- Flash screen tiap membuka app ----------
+    const SPLASH_MIN = 1500;
+    const splashT0 = performance.now();
+
+    async function dismissSplash() {
+      const el = document.getElementById('splash');
+      if (!el) return;
+      const left = SPLASH_MIN - (performance.now() - splashT0);
+      if (left > 0) await wait(left);
+      el.classList.add('hide');
+      setTimeout(() => el.remove(), 600);
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      applyNightDayUI(localStorage.getItem('amtsilati_night_mode') === '1');
+      // sisa data versi lama tidak dipakai lagi
+      ['amtsilati_session', 'amtsilati_users', 'amtsilati_chats', 'amtsilati_custom_mods'].forEach(k => localStorage.removeItem(k));
+      try { history.replaceState({ amtsilatiAuth: true }, '', '#nawa'); } catch (_) {}
+
+      await bootFromNawa({ quiet: true });
+      dismissSplash();
+    });
+  </script>
+</body>
+</html>

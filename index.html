@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- © 2026 Nawa - Teman Ibadahmu. Seluruh hak dilindungi. Dilarang menyalin atau memakai ulang tanpa izin tertulis. -->
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e3e4e8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nawa">
+<meta name="format-detection" content="telephone=no">
+<title>Nawa - Teman Ibadahmu</title>
+<link rel="canonical" href="https://uronly1one.github.io/nawa/">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="DvPF0icxNSDfgg-_IIMrT_DvlHE2vwSR_mbeF1CUp1o" />
+<meta name="keywords" content="aplikasi muslim, jadwal sholat, sholawat, agenda ibadah, teman ibadah, Nawa, Nawa App">
+<meta name="description" content="Nawa, teman ibadahmu: jadwal sholat sesuai lokasi, agenda pribadi, ebook dan audio sholawat, film, serta komunitas dalam satu aplikasi. Gratis, tanpa iklan.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nawa">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Nawa - Teman Ibadahmu">
+<meta property="og:description" content="Teman ibadahmu: jadwal sholat sesuai lokasi, agenda pribadi, dan sholawat. Gratis, tanpa iklan.">
+<meta property="og:url" content="https://uronly1one.github.io/nawa/">
+<meta property="og:image" content="https://uronly1one.github.io/nawa/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tampilan aplikasi Nawa di HP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="milky.css" id="tonecss">
+<script>try{var _t=localStorage.getItem("nawa_tone");if(_t==="pastel"||_t==="noir"||_t==="circuit"||_t==="retrobit"){document.getElementById("tonecss").media="not all";document.documentElement.dataset.tone=_t}}catch(e){}</script>
+<link rel="stylesheet" href="fn.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Nawa - Teman Ibadahmu","alternateName":["Nawa","Nawa App","Nawa - Jama'ah Nariyah Bawean"],"url":"https://uronly1one.github.io/nawa/","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS","inLanguage":"id","description":"Aplikasi muslim: jadwal sholat sesuai lokasi, agenda pribadi, ebook dan audio sholawat, film, dan komunitas.","offers":{"@type":"Offer","price":"0","priceCurrency":"IDR"}}</script>
+<link rel="stylesheet" href="fitur/fitur.css">
+<link rel="stylesheet" href="fitur/drawer.css">
+</head>
+<body>
+<div id="splash"><img class="wm" src="logo.png" alt=""><svg class="hw" id="hw" viewBox="0 0 400 120" aria-hidden="true"><text id="hwt" x="200" y="74" text-anchor="middle"></text></svg></div>
+<script>
+/* Layar pembuka: sapaan tulisan tangan dalam beberapa bahasa (tiap kali Nawa dibuka). Ketuk untuk melewati. */
+(function () {
+  var G = [['Hello', 'l'], ['Bonjour', 'l'], ['こんにちは', 'n'], ['مرحبا', 'r'], ["Assalamu'alaikum", 'l']];
+  try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) G = [G[4]]; } catch (e) { }
+  var STEP = 560, END = 600, sp = document.getElementById('splash'), svg = document.getElementById('hw'), tx = document.getElementById('hwt'), i = 0;
+  window.__spTotal = G.length * STEP + END; window.__spSkip = false;
+  function show() {
+    if (!document.getElementById('splash') || window.__spSkip) return;
+    var g = G[i];
+    tx.textContent = g[0]; tx.setAttribute('direction', g[1] === 'r' ? 'rtl' : 'ltr');
+    svg.setAttribute('class', 'hw ' + g[1]);
+    tx.style.fontSize = '60px';
+    try { var w = tx.getComputedTextLength(); if (w > 350) tx.style.fontSize = Math.floor(60 * 350 / w) + 'px'; } catch (e) { }
+    void svg.getBoundingClientRect();
+    svg.setAttribute('class', 'hw go ' + g[1]);
+    i++; if (i < G.length) setTimeout(show, STEP);
+  }
+  show();
+  sp.addEventListener('click', function () { window.__spSkip = true; if (window.__spGo) window.__spGo(); });
+})();
+</script>
+<div id="app"></div>
+<noscript><h1>Nawa - Teman Ibadahmu</h1><p>Aplikasi muslim: jadwal sholat sesuai lokasi, agenda pribadi, ebook dan audio sholawat, film, dan komunitas. Gratis. Aktifkan JavaScript untuk membuka aplikasi.</p></noscript>
+<script>try{if(localStorage.getItem('nawa_lang')==='en')document.write('<script src="lang-en.js"><\/script>')}catch(e){}</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="changelog.js"></script>
+<script src="fitur/fitur.js"></script>
+<script src="fitur/drawer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

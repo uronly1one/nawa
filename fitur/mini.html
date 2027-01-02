@@ -1,0 +1,13 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nawa</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);user-select:none}main{display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px 18px;max-width:380px;margin:auto}
+button,input,.k{border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:18px;font:inherit;padding:13px 16px;box-shadow:var(--sh);box-sizing:border-box}input,.k{width:100%}input{margin-top:6px}label{width:100%;font-size:13px;color:var(--mu)}
+button{cursor:pointer;transition:transform .18s cubic-bezier(.2,.95,.3,1.4)}button:active{transform:scale(.93)}
+#tap{width:200px;height:200px;border-radius:50%;background:var(--pr);color:var(--on);font-size:54px;font-weight:700}.k{text-align:center}small{color:var(--mu);text-align:center}</style>
+<main id="m"></main><script>
+const m=document.getElementById('m'),q=s=>m.querySelector(s);
+if(location.search==='?tasbih'){m.innerHTML='<button id="tap"></button><small>Ketuk lingkaran untuk menghitung</small><button id="r">Ulangi dari 0</button>';
+let n=+localStorage.getItem('nawa_tasbih')||0;const s=()=>{q('#tap').textContent=n;localStorage.setItem('nawa_tasbih',n)};s();
+q('#tap').onclick=()=>{n++;s();navigator.vibrate&&navigator.vibrate(n%33?15:120)};q('#r').onclick=()=>{n=0;s()};}
+else{m.innerHTML='<label>Jumlah jiwa<input id="j" type="number" min="1" value="1"></label><label>Harga beras per kg (Rp)<input id="h" type="number" min="0" value="15000"></label><div class="k" id="o"></div><small>2,5 kg beras per jiwa. Ikuti ketetapan lembaga zakat atau ustadz setempat.</small>';
+const f=()=>{const j=Math.max(0,+q('#j').value||0);q('#o').textContent=(j*2.5).toLocaleString('id-ID')+' kg beras, setara Rp '+(j*2.5*(+q('#h').value||0)).toLocaleString('id-ID')};m.oninput=f;f();}
+</script></html>

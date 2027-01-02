@@ -1,0 +1,5 @@
+{
+  "_petunjuk": "Tambah materi baru di dalam daftar modules, dan soal baru di dalam daftar quizzes. Pisahkan tiap item dengan koma, tanda kutip harus lurus (\"). kategori: rumus_qoidah, jilid_1, jilid_2, tatimmah, atau shorfiyah. jawaban_benar: A, B, C, atau D. bedah_kata boleh dikosongkan ([]).",
+  "modules": [],
+  "quizzes": []
+}
